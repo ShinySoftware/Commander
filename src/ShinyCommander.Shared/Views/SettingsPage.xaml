@@ -78,9 +78,10 @@
                         </shiny:TableSection.ItemTemplate>
                     </shiny:TableSection>
 
-                    <shiny:TableSection Title="{l:Tr Settings_Operations}">
+                    <shiny:TableSection x:Name="OperationsSection" Title="{l:Tr Settings_Operations}">
                         <shiny:SwitchCell Title="{l:Tr Settings_ConfirmDelete}" On="{Binding ConfirmDelete, Mode=TwoWay}" />
                         <shiny:SwitchCell Title="{l:Tr Settings_UseTrash}" Description="{l:Tr Settings_UseTrashDesc}" On="{Binding UseTrash, Mode=TwoWay}" />
+                        <shiny:SwitchCell x:Name="SystemFileOpsCell" Title="{Binding SystemFileOperationsTitle}" Description="{l:Tr Settings_SystemFileOpsDesc}" On="{Binding SystemFileOperations, Mode=TwoWay}" AutomationId="SettingsSystemFileOps" />
                         <shiny:SwitchCell Title="{l:Tr Settings_ExtractPerArchive}" On="{Binding ExtractToFolderPerArchive, Mode=TwoWay}" />
                         <shiny:EntryCell Title="{l:Tr Settings_ExternalEditor}" Placeholder="{l:Tr Settings_ExternalEditorBuiltIn}" ValueText="{Binding ExternalEditor, Mode=TwoWay}" />
                     </shiny:TableSection>

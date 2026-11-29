@@ -11,6 +11,9 @@ public partial class AppSettings
     [Bind] public partial bool ShowHidden { get; set; }
     [Bind] public partial bool ConfirmDelete { get; set; }
     [Bind] public partial bool UseTrash { get; set; }
+
+    /// <summary>Copy and move of local files handed to Finder / Explorer (ISystemFileOperations) instead of a job here.</summary>
+    [Bind] public partial bool SystemFileOperations { get; set; }
     [Bind] public partial bool FriendlySizes { get; set; }
     [Bind] public partial bool ExtractToFolderPerArchive { get; set; }
     [Bind] public partial bool OpenFoldersInNewTabOnMiddle { get; set; }

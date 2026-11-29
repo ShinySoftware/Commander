@@ -11,6 +11,9 @@ public partial class MainPage : ContentPage
         // lays out - use the ribbon-styled bar generated from the same command table (tools/ribbon.py).
         ((Grid)this.MainRibbon.Parent).Children.Remove(this.MainRibbon);
         this.AppKitRibbon.IsVisible = true;
+
+        // Finder has no cut for files - ⌘X stays with the command line and out of the cheat sheet
+        Shiny.Maui.Controls.KeyboardShortcuts.GetShortcuts(this).Remove(this.CutFilesShortcut);
 #endif
     }
 

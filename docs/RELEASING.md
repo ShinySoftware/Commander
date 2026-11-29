@@ -38,8 +38,8 @@ Set on the `ShinySoftware/Commander` repository (or the org). The Windows and Li
 
 ## Moving parts
 
-- **macOS signing.** `src/ShinyCommander.MacOS` turns on the hardened runtime and `Entitlements.plist` (just
-  `allow-jit`, for CoreCLR) in Release **only when `CodesignKey` is set**, which CI does. A local `-c Release` build
+- **macOS signing.** `src/ShinyCommander.MacOS` turns on the hardened runtime and `Entitlements.plist`
+  (`allow-jit` for CoreCLR, and `automation.apple-events` for "Copy and move with Finder") in Release **only when `CodesignKey` is set**, which CI does. A local `-c Release` build
   stays ad-hoc signed without the hardened runtime: library validation refuses ad-hoc signed dylibs, so an ad-hoc
   hardened app dies in dyld before it starts.
 - **Pinned toolchain.** `WORKLOAD_VERSION` and the Xcode the macOS job selects (27.1) have to agree: each macOS

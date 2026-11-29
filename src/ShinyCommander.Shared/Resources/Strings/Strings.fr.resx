@@ -426,6 +426,21 @@
   <data name="Key_CopyPaths" xml:space="preserve">
     <value>Copier les chemins complets dans le presse-papiers</value>
   </data>
+  <data name="Key_CopyFiles" xml:space="preserve">
+    <value>Copier les fichiers pour les coller dans une autre app</value>
+  </data>
+  <data name="Main_CopiedFilesFormat" xml:space="preserve">
+    <value>{0} copié(s) - collez-les dans le Finder, l'Explorateur ou sur le bureau</value>
+  </data>
+  <data name="Main_CopyFilesOnlyLocal" xml:space="preserve">
+    <value>Seuls les fichiers de cet ordinateur peuvent aller dans le presse-papiers - copiez-les d'abord hors de l'archive ou du serveur</value>
+  </data>
+  <data name="Key_CutFiles" xml:space="preserve">
+    <value>Couper les fichiers pour les déplacer là où ils sont collés</value>
+  </data>
+  <data name="Main_CutFilesFormat" xml:space="preserve">
+    <value>{0} coupé(s) - collez-les dans un gestionnaire de fichiers ou un panneau pour les déplacer</value>
+  </data>
   <data name="Key_PasteFiles" xml:space="preserve">
     <value>Coller les fichiers copiés dans une autre app</value>
   </data>
@@ -929,6 +944,18 @@ Quitter les arrête en cours de route et met fin à tous les partages. Ce qui a 
   </data>
   <data name="Settings_UseTrashDesc" xml:space="preserve">
     <value>Maj+F8 supprime toujours définitivement</value>
+  </data>
+  <data name="Settings_SystemFileOpsFormat" xml:space="preserve">
+    <value>Copier et déplacer avec {0}</value>
+  </data>
+  <data name="Settings_SystemFileOpsDesc" xml:space="preserve">
+    <value>Le système fait le travail dans son propre processus, avec sa propre fenêtre de progression, et continue si ShinyCommander quitte. Les archives, les serveurs et les renommages restent des tâches ici.</value>
+  </data>
+  <data name="SystemOps_NotAllowedFormat" xml:space="preserve">
+    <value>ShinyCommander n'est pas autorisé à piloter {0} - activez-le dans Réglages Système › Confidentialité et sécurité › Automatisation</value>
+  </data>
+  <data name="SystemOps_FailedFormat" xml:space="preserve">
+    <value>{0} s'est arrêté avec l'erreur {1}</value>
   </data>
   <data name="Settings_KeepAwake" xml:space="preserve">
     <value>Empêcher la mise en veille</value>

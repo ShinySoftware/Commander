@@ -1,7 +1,7 @@
 namespace ShinyCommander.ViewModels;
 
 [ShellMap<SettingsPage>("Settings")]
-public partial class SettingsViewModel(AppSettings settings, KeepAwakeService keepAwake, UpdateService updates, INavigator navigator, IAppDialogs dialogs, FilePreviewers previewers, PreviewPaneViewModel preview, FileColumns fileColumns, FolderSetups folderSetups) : ObservableObject
+public partial class SettingsViewModel(AppSettings settings, KeepAwakeService keepAwake, UpdateService updates, INavigator navigator, IAppDialogs dialogs, FilePreviewers previewers, PreviewPaneViewModel preview, FileColumns fileColumns, FolderSetups folderSetups, ISystemFileOperations? systemOps = null) : ObservableObject
 {
     /// <summary>The folders with their own columns, sort and view mode; tapping one offers to forget it.</summary>
     public ObservableCollection<FolderSetupItem> FolderSetupItems => this.folderSetupItems ??= new(folderSetups.All.Select(x => new FolderSetupItem(x, fileColumns, this.ForgetFolderSetupCommand)));
@@ -71,6 +71,9 @@ public partial class SettingsViewModel(AppSettings settings, KeepAwakeService ke
     public bool ShowTabs { get => !settings.HideTabs; set { settings.HideTabs = !value; this.OnPropertyChanged(); } }
     public bool ConfirmDelete { get => settings.ConfirmDelete; set { settings.ConfirmDelete = value; this.OnPropertyChanged(); } }
     public bool UseTrash { get => settings.UseTrash; set { settings.UseTrash = value; this.OnPropertyChanged(); } }
+    /// <summary>"Copy and move with Finder" - the cell is only there when the head registered ISystemFileOperations.</summary>
+    public string SystemFileOperationsTitle => L.Settings_SystemFileOpsFormat(systemOps?.Name ?? String.Empty);
+    public bool SystemFileOperations { get => settings.SystemFileOperations; set { settings.SystemFileOperations = value; this.OnPropertyChanged(); } }
     public bool FriendlySizes { get => settings.FriendlySizes; set { settings.FriendlySizes = value; this.OnPropertyChanged(); } }
     public bool MotionFileIcons { get => settings.MotionFileIcons; set { settings.MotionFileIcons = value; this.OnPropertyChanged(); } }
     public bool ExtractToFolderPerArchive { get => settings.ExtractToFolderPerArchive; set { settings.ExtractToFolderPerArchive = value; this.OnPropertyChanged(); } }

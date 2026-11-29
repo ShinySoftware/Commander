@@ -44,6 +44,7 @@
         <PartialAppManifest Include="AppIcon.plist" />
         <!-- Bonjour service types + the Local Network prompt for Connections' network list -->
         <PartialAppManifest Include="Network.plist" />
+        <PartialAppManifest Include="Automation.plist" />
     </ItemGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">

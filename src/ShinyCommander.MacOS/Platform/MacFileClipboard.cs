@@ -6,7 +6,7 @@ using ShinyCommander.Services;
 
 namespace ShinyCommander;
 
-/// <summary>The general pasteboard's file URLs - what Finder's Copy (⌘C) puts there.</summary>
+/// <summary>The general pasteboard's file URLs - what Finder's Copy (⌘C) reads and writes.</summary>
 [Singleton]
 sealed class MacFileClipboard : IFileClipboard
 {
@@ -17,7 +17,10 @@ sealed class MacFileClipboard : IFileClipboard
 
     public bool HasFiles => NSPasteboard.GeneralPasteboard.CanReadItemWithDataConformingToTypes(FileUrl);
 
-    public Task<IReadOnlyList<string>> GetFilesAsync()
+    // Finder has no cut for files - it moves what was copied with ⌥⌘V
+    public bool CanCut => false;
+
+    public Task<ClipboardFiles> GetFilesAsync()
     {
         var urls = NSPasteboard.GeneralPasteboard.ReadObjectsForClasses(Urls, new NSDictionary()) ?? [];
         IReadOnlyList<string> paths = urls
@@ -27,6 +30,18 @@ sealed class MacFileClipboard : IFileClipboard
             .Where(x => !String.IsNullOrEmpty(x))
             .Select(x => x!)
             .ToList();
-        return Task.FromResult(paths);
+        return Task.FromResult(new ClipboardFiles(paths, false));
     }
+
+    public Task SetFilesAsync(IReadOnlyList<string> paths, bool cut)
+    {
+        // file URLs, as Finder writes them - Finder pastes them (⌘V copies, ⌥⌘V moves), and other apps read them too
+        var urls = paths.Select(x => (INSPasteboardWriting)NSUrl.CreateFileUrl(x, Directory.Exists(x), null)).ToArray();
+        var pasteboard = NSPasteboard.GeneralPasteboard;
+        pasteboard.ClearContents();
+        pasteboard.WriteObjects(urls);
+        return Task.CompletedTask;
+    }
+
+    public void Clear() => NSPasteboard.GeneralPasteboard.ClearContents();
 }

@@ -66,6 +66,8 @@
         <shiny:KeyboardShortcut Gesture="Primary+Shift+J" Command="{Binding ToggleSharingCommand}" Description="{l:Tr Key_Sharing}" Category="{l:Tr Cat_View}" />
         <shiny:KeyboardShortcut Gesture="Alt+F9" Command="{Binding UnpackCommand}" Description="{l:Tr Key_Unpack}" Category="{l:Tr Cat_Files}" />
         <shiny:KeyboardShortcut Gesture="Primary+Shift+C" Command="{Binding CopyPathsToClipboardCommand}" Description="{l:Tr Key_CopyPaths}" Category="{l:Tr Cat_Files}" />
+        <shiny:KeyboardShortcut Gesture="Primary+C" Command="{Binding CopyFilesToClipboardCommand}" Description="{l:Tr Key_CopyFiles}" Category="{l:Tr Cat_Files}" />
+        <shiny:KeyboardShortcut x:Name="CutFilesShortcut" Gesture="Primary+X" Command="{Binding CutFilesToClipboardCommand}" Description="{l:Tr Key_CutFiles}" Category="{l:Tr Cat_Files}" />
         <shiny:KeyboardShortcut Gesture="Primary+V" Command="{Binding PasteFilesCommand}" Description="{l:Tr Key_PasteFiles}" Category="{l:Tr Cat_Files}" />
         <shiny:KeyboardShortcut Gesture="Primary+Enter" Command="{Binding CopyNameToCommandLineCommand}" Description="{l:Tr Key_NameToCommandLine}" Category="{l:Tr Cat_Files}" />
         <shiny:KeyboardShortcut Gesture="Primary+Shift+Enter" Command="{Binding CopyPathToCommandLineCommand}" Description="{l:Tr Key_PathToCommandLine}" Category="{l:Tr Cat_Files}" />

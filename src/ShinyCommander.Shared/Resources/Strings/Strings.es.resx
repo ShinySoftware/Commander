@@ -426,6 +426,21 @@
   <data name="Key_CopyPaths" xml:space="preserve">
     <value>Copiar las rutas completas al portapapeles</value>
   </data>
+  <data name="Key_CopyFiles" xml:space="preserve">
+    <value>Copiar archivos para pegarlos en otra app</value>
+  </data>
+  <data name="Main_CopiedFilesFormat" xml:space="preserve">
+    <value>{0} copiado(s): pégalos en el Finder, el Explorador o en el escritorio</value>
+  </data>
+  <data name="Main_CopyFilesOnlyLocal" xml:space="preserve">
+    <value>Solo los archivos de este equipo pueden ir al portapapeles: cópialos antes fuera del archivo comprimido o del servidor</value>
+  </data>
+  <data name="Key_CutFiles" xml:space="preserve">
+    <value>Cortar archivos para moverlos donde se peguen</value>
+  </data>
+  <data name="Main_CutFilesFormat" xml:space="preserve">
+    <value>{0} cortado(s): pégalos en un gestor de archivos o un panel para moverlos</value>
+  </data>
   <data name="Key_PasteFiles" xml:space="preserve">
     <value>Pegar los archivos copiados en otra app</value>
   </data>
@@ -929,6 +944,18 @@ Salir las detiene a medias y termina todas las carpetas compartidas. Lo que ya s
   </data>
   <data name="Settings_UseTrashDesc" xml:space="preserve">
     <value>Mayús+F8 siempre elimina de forma permanente</value>
+  </data>
+  <data name="Settings_SystemFileOpsFormat" xml:space="preserve">
+    <value>Copiar y mover con {0}</value>
+  </data>
+  <data name="Settings_SystemFileOpsDesc" xml:space="preserve">
+    <value>El sistema hace el trabajo en su propio proceso, con su propia ventana de progreso, y sigue aunque ShinyCommander se cierre. Los archivos comprimidos, los servidores y los cambios de nombre siguen ejecutándose aquí como tareas.</value>
+  </data>
+  <data name="SystemOps_NotAllowedFormat" xml:space="preserve">
+    <value>ShinyCommander no tiene permiso para controlar {0}: actívalo en Ajustes del Sistema › Privacidad y seguridad › Automatización</value>
+  </data>
+  <data name="SystemOps_FailedFormat" xml:space="preserve">
+    <value>{0} se detuvo con el error {1}</value>
   </data>
   <data name="Settings_KeepAwake" xml:space="preserve">
     <value>Mantener activo</value>

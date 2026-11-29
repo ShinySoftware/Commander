@@ -28,6 +28,7 @@ public partial class MainViewModel : ObservableObject,
     readonly FileColumns fileColumns;
     readonly FolderSetups folderSetups;
     readonly IFileClipboard? fileClipboard;
+    readonly ISystemFileOperations? systemOps;
     readonly IKeyModifiers? keyModifiers;
     CancellationTokenSource? commandCts;
     bool initialized;
@@ -51,9 +52,11 @@ public partial class MainViewModel : ObservableObject,
         FolderSetups folderSetups,
         SharingService sharing,
         IFileClipboard? fileClipboard = null,
-        IKeyModifiers? keyModifiers = null
+        IKeyModifiers? keyModifiers = null,
+        ISystemFileOperations? systemOps = null
     )
     {
+        this.systemOps = systemOps;
         this.keyModifiers = keyModifiers;
         this.Sharing = sharing;
         this.fileClipboard = fileClipboard;
@@ -1360,17 +1363,123 @@ public partial class MainViewModel : ObservableObject,
             return;
         }
 
-        var sourceDir = tab.Path;
+        this.StartTransfer(title, move, sources, target, [tab.Path, target.Directory]);
+        tab.MarkAll(false);
+    }
+
+    /// <summary>
+    /// Copy / move as a job here, or handed to Finder / Explorer when Settings says so and the system can do it: files on
+    /// this machine going into an existing folder under their own names. <paramref name="changed"/> are the folders to
+    /// refresh once it's over.
+    /// </summary>
+    void StartTransfer(string title, bool move, IReadOnlyList<FileEntry> sources, OperationTarget target, string?[] changed)
+    {
+        if (this.CanHandToSystem(sources, target))
+        {
+            _ = this.SystemTransfer(title, move, sources, target.Directory, changed);
+            return;
+        }
+
         var destination = new JobDestination(target.Directory, sources.Count == 1 ? target.RenameTo ?? sources[0].Name : null);
         this.RunOperation(title, move ? FileOperationKind.Move : FileOperationKind.Copy, destination, async (progress, ct) =>
         {
             var result = move
                 ? await this.ops.MoveAsync(sources, target, this.ResolveConflict, progress, ct)
                 : await this.ops.CopyAsync(sources, target, this.ResolveConflict, progress, ct);
-            await this.Changed(sourceDir, target.Directory);
+            await this.Changed(changed);
             return result;
         });
-        tab.MarkAll(false);
+    }
+
+    bool CanHandToSystem(IReadOnlyList<FileEntry> sources, OperationTarget target)
+    {
+        if (this.systemOps == null || !this.settings.SystemFileOperations)
+            return false;
+
+        // a new name (F6 rename, copy as) and a target folder still to be made are ours - the system copies into a folder
+        // as things are. An archive (a .zip, or a folder in one) isn't a directory on disk, so it stays here too.
+        var renamed = target.RenameTo != null && (sources.Count != 1 || target.RenameTo != sources[0].Name);
+        return !renamed
+            && !RemotePath.IsRemote(target.Directory)
+            && Directory.Exists(target.Directory)
+            && sources.All(x => !x.IsParentLink && !x.IsInArchive && !x.IsRemote);
+    }
+
+    // not a job: the system shows its own progress, and quitting doesn't stop it - so nothing for the quit guard to hold
+    async Task SystemTransfer(string title, bool move, IReadOnlyList<FileEntry> sources, string targetDir, string?[] changed)
+    {
+        string message;
+        var kind = ToastKind.Success;
+        try
+        {
+            var result = await this.systemOps!.TransferAsync(sources.Select(x => x.FullPath).ToList(), targetDir, move, this.ResolveConflict);
+            if (result.HasErrors)
+            {
+                message = L.Job_FailedFormat(title, result.Errors[0]);
+                kind = ToastKind.Error;
+            }
+            else
+            {
+                message = result.Skipped > 0 ? L.Job_DoneSkippedFormat(title, result.Processed, result.Skipped) : L.Job_DoneFormat(title, result.Processed);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            message = L.Job_StoppedFormat(title);
+            kind = ToastKind.Warning;
+        }
+        catch (Exception ex)
+        {
+            message = L.Job_FailedFormat(title, ex.Message);
+            kind = ToastKind.Error;
+        }
+
+        await MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            await this.Changed(changed);
+            await this.RefreshPanels();
+            await this.dialogs.Toast(message, kind);
+        });
+    }
+
+    async Task RefreshPanels()
+    {
+        await (this.Left.ActiveTab?.RefreshAsync() ?? Task.CompletedTask);
+        await (this.Right.ActiveTab?.RefreshAsync() ?? Task.CompletedTask);
+    }
+
+    // Primary+C puts the marked files (or the one under the cursor) on the system clipboard for Finder, Explorer or the
+    // desktop to paste. Only files on this machine - one in an archive or on a server has no path another app can open.
+    // With text in the command line the key stays with it (copying selected text).
+    bool CanCopyFilesToClipboard() => this.CommandLineEmpty() && this.fileClipboard != null;
+
+    [RelayCommand(CanExecute = nameof(CanCopyFilesToClipboard))]
+    Task CopyFilesToClipboard() => this.PutFilesOnClipboard(false);
+
+    // Primary+X: the same, cut - Explorer, a Linux file manager or a panel here moves them when they're pasted. Not on
+    // macOS: Finder has no cut for files, so the key stays with the command line there.
+    bool CanCutFilesToClipboard() => this.CommandLineEmpty() && this.fileClipboard?.CanCut == true;
+
+    [RelayCommand(CanExecute = nameof(CanCutFilesToClipboard))]
+    Task CutFilesToClipboard() => this.PutFilesOnClipboard(true);
+
+    async Task PutFilesOnClipboard(bool cut)
+    {
+        var entries = this.Tab?.SelectedEntries ?? [];
+        if (entries.Count == 0 || this.fileClipboard == null)
+            return;
+
+        if (entries.Any(x => x.IsInArchive || x.IsRemote))
+        {
+            await this.dialogs.Toast(L.Main_CopyFilesOnlyLocal, ToastKind.Warning);
+            return;
+        }
+
+        await this.Try(cut ? L.Cmd_Move : L.Cmd_Copy, async () =>
+        {
+            await this.fileClipboard.SetFilesAsync(entries.Select(x => x.FullPath).ToList(), cut);
+            await this.dialogs.Toast(cut ? L.Main_CutFilesFormat(What(entries)) : L.Main_CopiedFilesFormat(What(entries)), ToastKind.Success);
+        });
     }
 
     // Primary+V with files on the clipboard (copied in Finder or Explorer) copies them into the active panel - with
@@ -1384,8 +1493,8 @@ public partial class MainViewModel : ObservableObject,
         if (tab == null || this.fileClipboard == null)
             return;
 
-        var paths = await this.fileClipboard.GetFilesAsync();
-        var sources = paths
+        var clip = await this.fileClipboard.GetFilesAsync();
+        var sources = clip.Paths
             .Select(x => Directory.Exists(x) ? (FileSystemInfo)new DirectoryInfo(x) : new FileInfo(x))
             .Where(x => x.Exists)
             .Select(FileEntry.FromInfo)
@@ -1393,14 +1502,16 @@ public partial class MainViewModel : ObservableObject,
         if (sources.Count == 0)
             return;
 
-        var targetDir = tab.Path;
-        var title = L.Op_CopyTitleFormat(What(sources));
-        this.RunOperation(title, FileOperationKind.Copy, new JobDestination(targetDir, sources.Count == 1 ? sources[0].Name : null), async (progress, ct) =>
+        if (!clip.Cut)
         {
-            var result = await this.ops.CopyAsync(sources, new OperationTarget(targetDir), this.ResolveConflict, progress, ct);
-            await this.Changed(targetDir);
-            return result;
-        });
+            this.StartTransfer(L.Op_CopyTitleFormat(What(sources)), false, sources, new OperationTarget(tab.Path), [tab.Path]);
+            return;
+        }
+
+        // cut files move, and leave the clipboard - pasting them again would find nothing where they were
+        var sourceDirs = sources.Select(x => Path.GetDirectoryName(x.FullPath)).Distinct();
+        this.StartTransfer(L.Op_MoveTitleFormat(What(sources)), true, sources, new OperationTarget(tab.Path), [.. sourceDirs, tab.Path]);
+        this.fileClipboard.Clear();
     }
 
     /// <summary>
@@ -1419,16 +1530,8 @@ public partial class MainViewModel : ObservableObject,
 
         var what = What(sources);
         var title = move ? L.Op_MoveTitleFormat(what) : L.Op_CopyTitleFormat(what);
-        var sourceDirs = sources.Select(x => Path.GetDirectoryName(x.FullPath)).Distinct().ToArray();
-        this.RunOperation(title, move ? FileOperationKind.Move : FileOperationKind.Copy, new JobDestination(targetDir, sources.Count == 1 ? sources[0].Name : null), async (progress, ct) =>
-        {
-            var target = new OperationTarget(targetDir);
-            var result = move
-                ? await this.ops.MoveAsync(sources, target, this.ResolveConflict, progress, ct)
-                : await this.ops.CopyAsync(sources, target, this.ResolveConflict, progress, ct);
-            await this.Changed([.. sourceDirs, targetDir]);
-            return result;
-        });
+        var sourceDirs = sources.Select(x => Path.GetDirectoryName(x.FullPath)).Distinct();
+        this.StartTransfer(title, move, sources, new OperationTarget(targetDir), [.. sourceDirs, targetDir]);
         return true;
     }
 
@@ -1678,8 +1781,7 @@ public partial class MainViewModel : ObservableObject,
         => this.Jobs.Start(title, kind, destination, work, async job =>
         {
             finished?.Invoke();
-            await (this.Left.ActiveTab?.RefreshAsync() ?? Task.CompletedTask);
-            await (this.Right.ActiveTab?.RefreshAsync() ?? Task.CompletedTask);
+            await this.RefreshPanels();
 
             switch (job.State)
             {

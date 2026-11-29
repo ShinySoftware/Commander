@@ -426,6 +426,21 @@
   <data name="Key_CopyPaths" xml:space="preserve">
     <value>Copy full paths to clipboard</value>
   </data>
+  <data name="Key_CopyFiles" xml:space="preserve">
+    <value>Copy files for pasting in another app</value>
+  </data>
+  <data name="Main_CopiedFilesFormat" xml:space="preserve">
+    <value>Copied {0} - paste them in Finder, Explorer or on the desktop</value>
+  </data>
+  <data name="Main_CopyFilesOnlyLocal" xml:space="preserve">
+    <value>Only files on this computer can go on the clipboard - copy them out of the archive or server first</value>
+  </data>
+  <data name="Key_CutFiles" xml:space="preserve">
+    <value>Cut files to move where they're pasted</value>
+  </data>
+  <data name="Main_CutFilesFormat" xml:space="preserve">
+    <value>Cut {0} - paste them in a file manager or a panel to move them</value>
+  </data>
   <data name="Key_PasteFiles" xml:space="preserve">
     <value>Paste files copied in another app</value>
   </data>
@@ -942,6 +957,18 @@ Quitting stops them part-way and ends every shared folder. What's already been c
   </data>
   <data name="Settings_UseTrashDesc" xml:space="preserve">
     <value>Shift+F8 always deletes permanently</value>
+  </data>
+  <data name="Settings_SystemFileOpsFormat" xml:space="preserve">
+    <value>Copy and move with {0}</value>
+  </data>
+  <data name="Settings_SystemFileOpsDesc" xml:space="preserve">
+    <value>The system does the work in its own process with its own progress window, and keeps going if ShinyCommander quits. Archives, servers and renames still run here as jobs.</value>
+  </data>
+  <data name="SystemOps_NotAllowedFormat" xml:space="preserve">
+    <value>ShinyCommander isn't allowed to control {0} - turn it on in System Settings › Privacy &amp; Security › Automation</value>
+  </data>
+  <data name="SystemOps_FailedFormat" xml:space="preserve">
+    <value>{0} stopped with error {1}</value>
   </data>
   <data name="Settings_KeepAwake" xml:space="preserve">
     <value>Keep awake</value>

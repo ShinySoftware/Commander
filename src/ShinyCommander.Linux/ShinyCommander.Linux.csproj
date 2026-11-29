@@ -9,6 +9,8 @@
         <OutputType>Exe</OutputType>
         <AssemblyName>ShinyCommander</AssemblyName>
         <DefineConstants>$(DefineConstants);LINUX_GTK</DefineConstants>
+        <!-- LinuxFileClipboard calls GDK directly (LibraryImport, a function pointer callback) -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <Import Project="..\ShinyCommander.Shared\ShinyCommander.Shared.props" />

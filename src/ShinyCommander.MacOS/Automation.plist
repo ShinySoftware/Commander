@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Settings > "Copy and move with Finder" hands copies and moves to Finder - macOS asks once, with this reason -->
+    <key>NSAppleEventsUsageDescription</key>
+    <string>ShinyCommander asks Finder to copy and move your files, so Finder's progress window shows and the work carries on if ShinyCommander quits.</string>
+</dict>
+</plist>

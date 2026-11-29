@@ -12,6 +12,10 @@ public partial class SettingsPage : ContentPage
         if (IPlatformApplication.Current?.Services.GetService<UpdateService>() is not { IsSupported: true })
             this.AboutSection.Cells.Remove(this.UpdateCell);
 
+        // copy and move by Finder / Explorer - only where the head can hand them over
+        if (IPlatformApplication.Current?.Services.GetService<ISystemFileOperations>() == null)
+            this.OperationsSection.Cells.Remove(this.SystemFileOpsCell);
+
         // "even on battery" means nothing on a machine without one
         if (IPlatformApplication.Current?.Services.GetService<KeepAwakeService>() is { HasBattery: false })
             this.KeepAwakeSection.Cells.Remove(this.KeepAwakeAlwaysCell);

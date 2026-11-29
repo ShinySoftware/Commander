@@ -1185,7 +1185,8 @@ public sealed class FileOperationService(VirtualFileSystem vfs, ITrashService? t
             throw new ArgumentException($"'{name}' is not a valid name");
     }
 
-    static string UniqueName(string path)
+    /// <summary>"name (2).ext" beside <paramref name="path"/> - the first one not taken. What "keep both" names the copy.</summary>
+    public static string UniqueName(string path)
     {
         var dir = Path.GetDirectoryName(path)!;
         var name = Path.GetFileNameWithoutExtension(path);
