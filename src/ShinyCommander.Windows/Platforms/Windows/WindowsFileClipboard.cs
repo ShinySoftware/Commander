@@ -4,6 +4,9 @@ using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
 // MAUI's own Clipboard (text only) is imported everywhere too
 using WinClipboard = Windows.ApplicationModel.DataTransfer.Clipboard;
+// and MAUI's drag and drop has a DataPackage / DataPackageOperation of its own
+using WinDataPackage = Windows.ApplicationModel.DataTransfer.DataPackage;
+using WinDataPackageOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation;
 
 namespace ShinyCommander;
 
@@ -28,7 +31,7 @@ sealed class WindowsFileClipboard : IFileClipboard
             .ToList();
 
         // Explorer's Cut (Ctrl+X) asks for a move
-        return new ClipboardFiles(paths, content.RequestedOperation.HasFlag(DataPackageOperation.Move));
+        return new ClipboardFiles(paths, content.RequestedOperation.HasFlag(WinDataPackageOperation.Move));
     }
 
     public async Task SetFilesAsync(IReadOnlyList<string> paths, bool cut)
@@ -42,7 +45,7 @@ sealed class WindowsFileClipboard : IFileClipboard
             items.Add(item);
         }
 
-        var package = new DataPackage { RequestedOperation = cut ? DataPackageOperation.Move : DataPackageOperation.Copy };
+        var package = new WinDataPackage { RequestedOperation = cut ? WinDataPackageOperation.Move : WinDataPackageOperation.Copy };
         package.SetStorageItems(items);
         WinClipboard.SetContent(package);
         // still there for Explorer after ShinyCommander quits
