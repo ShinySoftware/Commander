@@ -39,6 +39,8 @@
         <!-- remote file systems (ShinyCommander.Remote) -->
         <PackageVersion Include="SSH.NET" Version="2026.0.1" />
         <PackageVersion Include="FluentFTP" Version="55.1.0" />
+        <!-- SMB2/3 client (pure .NET - phones have no OS SMB mounts) -->
+        <PackageVersion Include="SMBLibrary" Version="1.5.5" />
         <PackageVersion Include="AWSSDK.S3" Version="4.1.2.1" />
         <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.2" />
         <PackageVersion Include="Shiny.Net.Discovery" Version="7.0.1" />

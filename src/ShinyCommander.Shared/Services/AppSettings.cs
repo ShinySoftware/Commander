@@ -132,7 +132,8 @@ public partial class AppSettings
 
         this.ConfirmDelete = true;
         this.UseTrash = true;
-        this.FriendlySizes = false;
+        // TC's exact byte counts on a computer; "20 KB" on a phone's narrow row
+        this.FriendlySizes = OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
         this.ExtractToFolderPerArchive = true;
         this.Theme = "System";
         this.ViewerFontSize = 13;

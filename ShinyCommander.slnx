@@ -7,6 +7,8 @@
     <Project Path="src/ShinyCommander.MacOS/ShinyCommander.MacOS.csproj" />
     <Project Path="src/ShinyCommander.Linux/ShinyCommander.Linux.csproj" />
     <Project Path="src/ShinyCommander.Windows/ShinyCommander.Windows.csproj" />
+    <Project Path="src/ShinyCommander.Mobile/ShinyCommander.Mobile.csproj" />
+    <Project Path="src/ShinyCommander.FileProvider/ShinyCommander.FileProvider.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ShinyCommander.Core.Tests/ShinyCommander.Core.Tests.csproj" />

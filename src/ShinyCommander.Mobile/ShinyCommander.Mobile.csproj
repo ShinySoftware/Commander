@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- iOS + Android: the mobile edition. One pane (two when the window is wide - foldables, tablets, iPad), the
+         folder tree in the flyout, the preview as a sheet. Core, Remote and Share are the same libraries desktop uses. -->
+    <PropertyGroup>
+        <TargetFrameworks>$(BaseTargetFramework)-ios;$(BaseTargetFramework)-android</TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <AssemblyName>ShinyCommander</AssemblyName>
+
+        <ApplicationTitle>ShinyCommander</ApplicationTitle>
+        <ApplicationId>org.shiny.commander</ApplicationId>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+        <DefineConstants>$(DefineConstants);MOBILE</DefineConstants>
+        <!-- Shared.props: leave out the desktop main page, file panel and drag and drop - Views/MainPage here replaces them -->
+        <CommanderMobile>true</CommanderMobile>
+
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">17.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">29.0</SupportedOSPlatformVersion>
+    </PropertyGroup>
+
+    <!--
+        iOS: the File Provider extension (the connections in the Files app) needs an App Group, which a wildcard
+        development profile can't carry - it's on for the simulator, and for a device build with
+        -p:EnableFileProvider=true once org.shiny.commander and org.shiny.commander.fileprovider have profiles with the
+        group.org.shiny.commander App Group.
+    -->
+    <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+        <EnableFileProvider Condition="'$(EnableFileProvider)' == '' and $(RuntimeIdentifier.StartsWith('iossimulator'))">true</EnableFileProvider>
+        <CodesignEntitlements Condition="'$(EnableFileProvider)' == 'true'">Platforms\iOS\Entitlements.FileProvider.plist</CodesignEntitlements>
+        <CodesignEntitlements Condition="'$(EnableFileProvider)' != 'true'">Platforms\iOS\Entitlements.plist</CodesignEntitlements>
+        <DefineConstants Condition="'$(EnableFileProvider)' == 'true'">$(DefineConstants);FILE_PROVIDER</DefineConstants>
+    </PropertyGroup>
+
+    <Import Project="..\ShinyCommander.Shared\ShinyCommander.Shared.props" />
+
+    <ItemGroup>
+        <MauiIcon Include="..\ShinyCommander.Shared\Resources\AppIcon\appicon.png" />
+    </ItemGroup>
+
+    <!-- iOS: the File Provider extension - the saved connections in the Files app -->
+    <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' and '$(EnableFileProvider)' == 'true'">
+        <ProjectReference Include="..\ShinyCommander.FileProvider\ShinyCommander.FileProvider.csproj" IsAppExtension="true" IsWatchApp="false" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+        <!-- `maui devflow ui ...` drives the simulator / emulator: taps, screenshots, the visual tree -->
+        <PackageReference Include="Microsoft.Maui.DevFlow.Agent" />
+    </ItemGroup>
+</Project>

@@ -92,7 +92,9 @@ public static class MauiProgramExtensions
         return builder;
     }
 
-    static void TryAddSingleton<TService, TImpl>(this IServiceCollection services)
+    // the annotation keeps TImpl's constructors through trimming (iOS device builds trim Core) - without it the
+    // container can't build OsSecretStore / TrashService and the app dies at launch
+    static void TryAddSingleton<TService, [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)] TImpl>(this IServiceCollection services)
         where TService : class
         where TImpl : class, TService
     {

@@ -295,11 +295,22 @@ public partial class PanelViewModel : ObservableObject
         }
     }
 
+    // on a phone the trail starts at the place ("ShinyCommander › Notes"), not at the sandbox's absolute path
+    public static IReadOnlyList<PathCrumb> PlaceCrumbs(string path)
+    {
+        var crumbs = Core.Util.PathCrumbs.Split(path);
+        if (DriveService.TopPlaceFor(path) is not { } place)
+            return crumbs;
+
+        var root = new PathCrumb(place.Name, place.RootPath, path.Length <= place.RootPath.Length);
+        return [root, .. crumbs.Where(x => x.Path.Length > place.RootPath.Length)];
+    }
+
     void UpdateLocation()
     {
         var path = this.ActiveTab?.Path ?? String.Empty;
         this.PathText = path;
-        this.PathCrumbs = Core.Util.PathCrumbs.Split(path);
+        this.PathCrumbs = PlaceCrumbs(path);
         string physical;
         try
         {
@@ -352,7 +363,9 @@ public partial class PanelViewModel : ObservableObject
     public event EventHandler? TabsChanged;
 
     /// <param name="index">Where the tab goes; the end when null.</param>
-    public async Task<PanelTabViewModel> AddTabAsync(string path, bool activate = true, string? focusName = null, bool locked = false, int? index = null)
+    /// <param name="loadInBackground">Don't wait for the listing - a server tab restored at startup shouldn't hold the
+    /// app up while it connects (or times out); it shows its error if the server isn't there.</param>
+    public async Task<PanelTabViewModel> AddTabAsync(string path, bool activate = true, string? focusName = null, bool locked = false, int? index = null, bool loadInBackground = false)
     {
         var tab = new PanelTabViewModel(this.vfs, this.settings, this.Columns, this.fileColumns, this.folderSetups, VirtualFileSystem.Normalize(path));
         tab.OpenInNewTabRequested += this.OnOpenInNewTabRequested;
@@ -363,10 +376,18 @@ public partial class PanelViewModel : ObservableObject
         if (activate)
             this.ActiveTab = tab;
 
+        if (loadInBackground)
+        {
+            _ = tab.LoadAsync(focusName);
+            tab.IsLocked = locked && !tab.IsFirst;
+            this.TabsChanged?.Invoke(this, EventArgs.Empty);
+            return tab;
+        }
+
         if (!await tab.LoadAsync(focusName))
         {
             // folder vanished since last run - fall back to home
-            await tab.NavigateAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), addHistory: false);
+            await tab.NavigateAsync(DriveService.HomeFolder, addHistory: false);
         }
         // locked once it's where it belongs: the fallback above has to be able to move it. The first tab never is.
         tab.IsLocked = locked && !tab.IsFirst;
@@ -475,7 +496,7 @@ public partial class PanelViewModel : ObservableObject
     Task GoRoot() => this.ActiveTab?.GoRootAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
-    Task GoHome() => this.NavigateAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+    Task GoHome() => this.NavigateAsync(DriveService.HomeFolder);
 
     [RelayCommand]
     Task GoBack() => this.ActiveTab?.GoBackAsync() ?? Task.CompletedTask;

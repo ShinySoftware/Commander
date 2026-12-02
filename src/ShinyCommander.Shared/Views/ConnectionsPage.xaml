@@ -17,13 +17,14 @@
         <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             <Label Grid.Column="1" Text="{l:Tr Connections_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
-            <shiny:ShinyButton Grid.Column="2" AutomationId="ConnectShare" Text="{l:Tr Connections_Share}" LeftMotionIcon="link" Command="{Binding ConnectShareCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
-            <shiny:ShinyButton Grid.Column="3" AutomationId="NewConnection" Text="{l:Tr Connections_New}" LeftMotionIcon="plus" Command="{Binding NewCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
+            <shiny:ShinyButton Grid.Column="2" AutomationId="ConnectShare" Text="{OnPlatform Default={l:Tr Connections_Share}, iOS='', Android=''}" LeftMotionIcon="link" Command="{Binding ConnectShareCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
+            <shiny:ShinyButton Grid.Column="3" AutomationId="NewConnection" Text="{OnPlatform Default={l:Tr Connections_New}, iOS='', Android=''}" LeftMotionIcon="plus" Command="{Binding NewCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
         </Grid>
 
         <Label Grid.Row="1" Style="{StaticResource Subtle}" Padding="16,12,16,4" Text="{l:Tr Connections_Intro}" />
 
-        <Grid Grid.Row="2" ColumnDefinitions="3*,2*" ColumnSpacing="12" Padding="12,8,12,12">
+        <!-- side by side on a computer; stacked on a phone (the header buttons are icons alone there, to leave room for the title) -->
+        <Grid Grid.Row="2" ColumnDefinitions="{OnPlatform Default='3*,2*', iOS='*', Android='*'}" RowDefinitions="{OnPlatform Default='*', iOS='3*,2*', Android='3*,2*'}" ColumnSpacing="12" RowSpacing="12" Padding="12,8,12,12">
             <!-- saved servers and storage accounts -->
             <Border Style="{StaticResource Card}" Padding="0">
                 <Grid RowDefinitions="Auto,*">
@@ -45,7 +46,7 @@
                                         <Label Text="{Binding Address}" Style="{StaticResource Subtle}" FontSize="11" LineBreakMode="MiddleTruncation" />
                                     </VerticalStackLayout>
                                     <shiny:PillView Grid.Column="2" Text="{l:Tr Connections_Connected}" IsVisible="{Binding IsConnected}" Type="Success" FontSize="10" VerticalOptions="Center" />
-                                    <shiny:ShinyButton Grid.Column="3" LeftMotionIcon="arrow-right" Appearance="Text" ContentPadding="4,0" IconSize="13" ToolTipProperties.Text="{l:Tr Connections_Open}"
+                                    <shiny:ShinyButton Grid.Column="3" LeftMotionIcon="arrow-right" Appearance="Text" ContentPadding="4,0" IconSize="13" ToolTipProperties.Text="{l:Tr Connections_Open}" AutomationId="{Binding Name, StringFormat='ConnOpen:{0}'}"
                                                        Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:ConnectionsViewModel}}, x:DataType=vm:ConnectionsViewModel}" CommandParameter="{Binding .}" />
                                     <shiny:ShinyButton Grid.Column="4" LeftMotionIcon="edit" Appearance="Text" ContentPadding="4,0" IconSize="13" ToolTipProperties.Text="{l:Tr Connections_Edit}"
                                                        Command="{Binding EditCommand, Source={RelativeSource AncestorType={x:Type vm:ConnectionsViewModel}}, x:DataType=vm:ConnectionsViewModel}" CommandParameter="{Binding .}" />
@@ -63,7 +64,7 @@
             </Border>
 
             <!-- found on the local network (Bonjour) -->
-            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0">
+            <Border Grid.Column="{OnPlatform Default=1, iOS=0, Android=0}" Grid.Row="{OnPlatform Default=0, iOS=1, Android=1}" Style="{StaticResource Card}" Padding="0">
                 <Grid RowDefinitions="Auto,Auto,*">
                     <Grid ColumnDefinitions="*,Auto" Padding="14,4,8,0">
                         <Label Text="{l:Tr Connections_Nearby}" Style="{StaticResource SectionTitle}" FontSize="11" VerticalOptions="Center" Padding="0,6,0,2" />

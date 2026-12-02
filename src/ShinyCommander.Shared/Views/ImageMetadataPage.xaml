@@ -15,10 +15,11 @@
     </shiny:KeyboardShortcuts.Shortcuts>
 
     <Grid RowDefinitions="Auto,*,Auto">
-        <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <!-- the header: Back, the title and the page's buttons on one row on a computer; the buttons on a second row on a phone -->
+        <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="{OnPlatform Default=44, iOS=-1, Android=-1}" RowDefinitions="{OnPlatform Default='Auto', iOS='Auto,Auto', Android='Auto,Auto'}" RowSpacing="4" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" LineBreakMode="MiddleTruncation" />
-            <HorizontalStackLayout Grid.Column="2" Spacing="10">
+            <HorizontalStackLayout Grid.Column="{OnPlatform Default=2, iOS=0, Android=0}" Grid.Row="{OnPlatform Default=0, iOS=1, Android=1}" Grid.ColumnSpan="{OnPlatform Default=1, iOS=3, Android=3}" Spacing="10">
                 <shiny:ShinyButton AutomationId="ImageMetaSave" Text="{l:Tr Page_Save}" Command="{Binding SaveCommand}" IsVisible="{Binding IsMetadata}" Appearance="Filled" FontSize="12" ContentPadding="10,3" />
                 <shiny:ButtonGroup AutomationId="ImageMetaMode" SelectionMode="Single" SelectedIndex="{Binding ModeIndex, Mode=TwoWay}" VerticalOptions="Center">
                     <shiny:ShinyButton Text="{l:Tr ImageMeta_ModeMetadata}" FontSize="12" ContentPadding="10,2" />

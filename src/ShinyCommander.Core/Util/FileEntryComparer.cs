@@ -21,7 +21,23 @@ public enum SortColumn
 /// </summary>
 public sealed class FileEntryComparer(SortColumn column, bool descending, Func<FileEntry, IComparable?>? customValue = null) : IComparer<FileEntry>
 {
-    static readonly StringComparer NameComparer = StringComparer.Create(System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.NumericOrdering);
+    static readonly StringComparer NameComparer = CreateNameComparer();
+
+    // "file2" before "file10": the culture's own numeric ordering where the platform has it - iOS's globalization
+    // (hybrid or app-local ICU) throws on CompareOptions.NumericOrdering, so it gets NaturalStringComparer instead
+    static StringComparer CreateNameComparer()
+    {
+        var culture = StringComparer.Create(System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.NumericOrdering);
+        try
+        {
+            culture.Compare("a2", "a10");
+            return culture;
+        }
+        catch (Exception ex) when (ex is PlatformNotSupportedException or ArgumentException or NotSupportedException)
+        {
+            return NaturalStringComparer.Instance;
+        }
+    }
 
     public int Compare(FileEntry? x, FileEntry? y)
     {

@@ -137,6 +137,11 @@ public class DriveIconConverter : IValueConverter
             "Downloads" => "download",
             "Documents" => "file-text",
             "Applications" => "rocket",
+            // Android's shared storage
+            "Download" => "download",
+            "DCIM" or "Pictures" => "image",
+            "Music" => "music",
+            "Internal storage" => "database",
             _ => "folder"
         },
         _ => "database"

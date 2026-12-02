@@ -45,7 +45,7 @@ public partial class KeepAwakeService : ObservableObject, IDisposable
         this.jobs = jobs;
         this.sharing = sharing;
         this.time = time;
-        this.HasBattery = PowerSource.Read().HasBattery;
+        this.HasBattery = OnBatteryNow() is not null;
         jobs.PropertyChanged += this.OnJobsChanged;
         sharing.Changed += this.OnSharingChanged;
         this.Refresh();
@@ -84,7 +84,22 @@ public partial class KeepAwakeService : ObservableObject, IDisposable
         this.Apply();
     }
 
+#if MOBILE
+    bool screenHeld;
+#endif
+
     void OnPowerTimer(object? state) => this.Apply();
+
+    // on battery right now: null when there's no battery at all (most desktops)
+    static bool? OnBatteryNow()
+    {
+#if MOBILE
+        return Battery.Default.PowerSource == BatteryPowerSource.Battery;
+#else
+        var power = PowerSource.Read();
+        return power.HasBattery ? power.OnBattery : null;
+#endif
+    }
 
     void Apply()
     {
@@ -98,11 +113,21 @@ public partial class KeepAwakeService : ObservableObject, IDisposable
             var hold = busy && policy switch
             {
                 KeepAwakePolicy.Always => true,
-                KeepAwakePolicy.PluggedIn => !PowerSource.Read().OnBattery,
+                KeepAwakePolicy.PluggedIn => OnBatteryNow() != true,
                 _ => false
             };
 
+#if MOBILE
+            // a phone sleeps when its screen turns off (iOS suspends the app, and the share server with it) - keep the
+            // display on instead. Only on a change: the first Apply runs at startup, before Android has an activity.
+            if (hold != this.screenHeld)
+            {
+                this.screenHeld = hold;
+                MainThread.BeginInvokeOnMainThread(() => DeviceDisplay.Current.KeepScreenOn = hold);
+            }
+#else
             this.sleep.Set(hold, "ShinyCommander is working");
+#endif
 
             // only "plugged in" depends on the power source - watch it while there's work to hold for
             var watch = busy && policy == KeepAwakePolicy.PluggedIn;

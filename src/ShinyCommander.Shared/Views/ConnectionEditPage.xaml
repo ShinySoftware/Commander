@@ -37,7 +37,8 @@
         <ScrollView Grid.Row="1">
             <!-- the content fills the width and the columns centre the form: on AppKit the scroll view's document view
                  takes the content's size, so a Center-aligned 640 form left the controls on its right outside it and deaf to clicks -->
-            <Grid ColumnDefinitions="*,640,*">
+            <!-- a 640pt column on a computer; the screen's width (less a margin) on a phone -->
+            <Grid ColumnDefinitions="{OnPlatform Default='*,640,*', iOS='10,*,10', Android='10,*,10'}">
             <Grid Grid.Column="1" Padding="0,16" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
                 <Border Style="{StaticResource Card}" Padding="16,12">
                     <VerticalStackLayout Spacing="6">

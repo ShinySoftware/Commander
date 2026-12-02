@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- the connections, shared with the File Provider extension (FileProviderDomains) -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.org.shiny.commander</string>
+    </array>
+    <!-- connection passwords, in the keychain group the extension shares (KeychainSecretStore) -->
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)org.shiny.commander</string>
+    </array>
+</dict>
+</plist>

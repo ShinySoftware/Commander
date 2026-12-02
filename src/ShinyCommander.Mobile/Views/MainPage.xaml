@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+             xmlns:views="clr-namespace:ShinyCommander.Views"
+             xmlns:local="clr-namespace:ShinyCommander"
+             x:Class="ShinyCommander.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Shell.NavBarIsVisible="False"
+             SafeAreaEdges="Container"
+             BackgroundColor="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}">
+
+    <ContentPage.Resources>
+        <!-- a toolbar button: line icon over a small label -->
+        <Style x:Key="ToolButton" TargetType="VerticalStackLayout">
+            <Setter Property="Spacing" Value="3" />
+            <Setter Property="Padding" Value="0,6,0,4" />
+            <Setter Property="HorizontalOptions" Value="Fill" />
+        </Style>
+        <Style x:Key="ToolText" TargetType="Label">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="MaxLines" Value="1" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        </Style>
+        <Style x:Key="TopChip" TargetType="Border" BasedOn="{StaticResource Chip}">
+            <Setter Property="HeightRequest" Value="38" />
+            <Setter Property="MinimumWidthRequest" Value="38" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+        <!-- top bar: the flyout (locations + folder tree), the folder's name, view and find - or, while selecting, the count -->
+        <Grid Grid.Row="0" Padding="6,2,6,4" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="2">
+            <Border x:Name="MenuChip" Style="{StaticResource TopChip}" AutomationId="Menu">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnMenuTapped" /></Border.GestureRecognizers>
+                <shiny:MotionIconView Icon="menu" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+            </Border>
+            <Label x:Name="TitleLabel" Grid.Column="1" Text="{Binding ActivePanel.ActiveTab.Title}" FontSize="17" FontAttributes="Bold" VerticalTextAlignment="Center" Padding="6,0" LineBreakMode="MiddleTruncation" MaxLines="1" />
+            <Border x:Name="FindChip" Grid.Column="2" Style="{StaticResource TopChip}" ClassId="Find" AutomationId="TopFind">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></Border.GestureRecognizers>
+                <shiny:MotionIconView Icon="search" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" VerticalOptions="Center" />
+            </Border>
+            <Border x:Name="ConnectChip" Grid.Column="3" Style="{StaticResource TopChip}" ClassId="Connections" AutomationId="TopServers">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></Border.GestureRecognizers>
+                <shiny:MotionIconView Icon="wifi" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" VerticalOptions="Center" />
+            </Border>
+
+            <!-- selection mode covers the bar: cancel, "3 selected", all -->
+            <Grid x:Name="SelectionBar" Grid.ColumnSpan="4" IsVisible="False" ColumnDefinitions="Auto,*,Auto"
+                  BackgroundColor="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}">
+                <Border Style="{StaticResource TopChip}" AutomationId="CancelSelection">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCancelSelectionTapped" /></Border.GestureRecognizers>
+                    <shiny:MotionIconView Icon="x-circle" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                </Border>
+                <Label x:Name="SelectedLabel" AutomationId="SelectedCount" Grid.Column="1" FontSize="17" FontAttributes="Bold" VerticalTextAlignment="Center" Padding="6,0" />
+                <Border Grid.Column="2" Style="{StaticResource TopChip}" ClassId="SelectAll" AutomationId="SelectAllButton">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6">
+                        <shiny:MotionIconView Icon="check-circle" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                        <Label Text="{local:Tr Mobile_SelectAll}" TextColor="{StaticResource Accent}" FontSize="15" VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- one pane, or both side by side when the window is wide (an unfolded foldable, a tablet, an iPad) -->
+        <Grid x:Name="PanelsGrid" Grid.Row="1" ColumnSpacing="0" SizeChanged="OnPanelsSizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="0" />
+            </Grid.ColumnDefinitions>
+            <views:MobilePanelView x:Name="LeftPanel" BindingContext="{Binding Left}" />
+            <views:MobilePanelView x:Name="RightPanel" Grid.Column="1" BindingContext="{Binding Right}" IsVisible="False" />
+        </Grid>
+
+        <!-- background jobs: what's running, tap for the list -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="6,6,6,0" Padding="12,8" IsVisible="{Binding Jobs.HasJobs}">
+            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnJobsTapped" /></Border.GestureRecognizers>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <shiny:MotionIconView Icon="hourglass" IsPlaying="{Binding Jobs.IsBusy}" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Jobs.Summary}" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" MaxLines="1" />
+                <Label Grid.Column="2" Text="›" FontSize="18" VerticalTextAlignment="Center" Style="{StaticResource Subtle}" />
+            </Grid>
+        </Border>
+
+        <!-- the toolbar in place of the ribbon: the everyday commands, then More for every other one -->
+        <Grid Grid.Row="3" Padding="4,2,4,0" Style="{StaticResource Toolbar}">
+            <Grid x:Name="BrowseTools" ColumnDefinitions="*,*,*,*,*,*" AutomationId="BrowseTools">
+                <VerticalStackLayout Style="{StaticResource ToolButton}" ClassId="MakeDirectory" AutomationId="Tool_MakeDirectory">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="folder" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Main_NewFolder}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Style="{StaticResource ToolButton}" ClassId="NewFile" AutomationId="Tool_NewFile">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="file" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Main_NewFile}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2" Style="{StaticResource ToolButton}" AutomationId="Tool_Select">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnSelectTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="check-circle" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Mobile_Select}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="3" Style="{StaticResource ToolButton}" AutomationId="Tool_Sort">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnSortTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="sort" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Mobile_Sort}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="4" Style="{StaticResource ToolButton}" AutomationId="Tool_View">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnViewTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="image" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Mobile_View}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="5" Style="{StaticResource ToolButton}" AutomationId="Tool_More">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnMoreTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <Label Text="•••" FontSize="16" HeightRequest="22" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" TextColor="{StaticResource Accent}" />
+                    <Label Text="{local:Tr Mobile_More}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Grid x:Name="SelectionTools" ColumnDefinitions="*,*,*,*,*,*" IsVisible="False" AutomationId="SelectionTools">
+                <VerticalStackLayout Style="{StaticResource ToolButton}" ClassId="Copy" AutomationId="Tool_Copy">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="copy" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Cmd_Copy}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Style="{StaticResource ToolButton}" ClassId="Move" AutomationId="Tool_Move">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="arrow-right" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Cmd_Move}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2" Style="{StaticResource ToolButton}" ClassId="Rename" AutomationId="Tool_Rename">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="edit" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Cmd_Rename}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="3" Style="{StaticResource ToolButton}" ClassId="Delete" AutomationId="Tool_Delete">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="trash" Trigger="Press" Color="{StaticResource MarkedLight}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Cmd_Delete}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="4" Style="{StaticResource ToolButton}" ClassId="Share" AutomationId="Tool_Share">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <shiny:MotionIconView Icon="share" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" />
+                    <Label Text="{local:Tr Cmd_Share}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="5" Style="{StaticResource ToolButton}" AutomationId="Tool_MoreSelected">
+                    <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnMoreTapped" /></VerticalStackLayout.GestureRecognizers>
+                    <Label Text="•••" FontSize="16" HeightRequest="22" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" TextColor="{StaticResource Accent}" />
+                    <Label Text="{local:Tr Mobile_More}" Style="{StaticResource ToolText}" />
+                </VerticalStackLayout>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -21,14 +21,15 @@
     </shiny:KeyboardShortcuts.Shortcuts>
 
     <Grid RowDefinitions="Auto,*,Auto">
-        <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+        <!-- the header: Back, the title and the page's buttons on one row on a computer; the buttons on a second row on a phone -->
+        <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="{OnPlatform Default=44, iOS=-1, Android=-1}" RowDefinitions="{OnPlatform Default='Auto', iOS='Auto,Auto', Android='Auto,Auto'}" RowSpacing="4" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" LineBreakMode="MiddleTruncation" />
-            <HorizontalStackLayout Grid.Column="2" Spacing="4" IsVisible="{Binding IsDiagram}">
+            <HorizontalStackLayout Grid.Column="{OnPlatform Default=2, iOS=0, Android=0}" Grid.Row="{OnPlatform Default=0, iOS=1, Android=1}" Grid.ColumnSpan="{OnPlatform Default=1, iOS=4, Android=4}" Spacing="4" IsVisible="{Binding IsDiagram}">
                 <shiny:ShinyButton AutomationId="DbDiagramFit" Text="{l:Tr Database_Fit}" Clicked="OnFitDiagram" Appearance="Text" FontSize="12" ContentPadding="6,2" />
                 <shiny:ShinyButton AutomationId="DbDiagramDelete" Text="{l:Tr Database_DeleteSelected}" Clicked="OnDeleteInDiagram" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             </HorizontalStackLayout>
-            <HorizontalStackLayout Grid.Column="2" Spacing="4" IsVisible="{Binding IsData}">
+            <HorizontalStackLayout Grid.Column="{OnPlatform Default=2, iOS=0, Android=0}" Grid.Row="{OnPlatform Default=0, iOS=1, Android=1}" Grid.ColumnSpan="{OnPlatform Default=1, iOS=4, Android=4}" Spacing="4" IsVisible="{Binding IsData}">
                 <shiny:ShinyButton AutomationId="DbRefresh" Text="{l:Tr Database_Refresh}" Command="{Binding RefreshCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
                 <shiny:ShinyButton AutomationId="DbInsert" Text="{l:Tr Database_InsertRow}" Command="{Binding BeginInsertCommand}" IsEnabled="{Binding CanEditRows}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
                 <shiny:ShinyButton AutomationId="DbDelete" Text="{l:Tr Database_DeleteRow}" Command="{Binding DeleteRowCommand}" IsEnabled="{Binding HasCurrentRow}" Appearance="Text" FontSize="12" ContentPadding="6,2" />

@@ -17,7 +17,8 @@
             <Label Grid.Column="1" Text="{l:Tr Settings_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
         </Grid>
 
-        <Grid Grid.Row="1" HorizontalOptions="Center" WidthRequest="680" Padding="0,8">
+        <!-- a 680pt column on a computer; the screen's width on a phone -->
+        <Grid Grid.Row="1" HorizontalOptions="{OnPlatform Default=Center, iOS=Fill, Android=Fill}" WidthRequest="{OnPlatform Default=680, iOS=-1, Android=-1}" Padding="0,8">
             <shiny:TableView CellAccentColor="{StaticResource Accent}"
                              CellBackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}"
                              CellTitleColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}"
@@ -34,13 +35,13 @@
                              HeaderFontAttributes="Bold"
                              HeaderPadding="16,18,16,6"
                              ShowSectionSeparator="False">
-                <shiny:TableRoot>
-                    <shiny:TableSection Title="{l:Tr Settings_Panels}">
+                <shiny:TableRoot x:Name="Root">
+                    <shiny:TableSection x:Name="PanelsSection" Title="{l:Tr Settings_Panels}">
                         <shiny:SwitchCell Title="{l:Tr Settings_ShowHidden}" Description="{l:Tr Settings_ShowHiddenDesc}" On="{Binding ShowHidden, Mode=TwoWay}" />
                         <shiny:SwitchCell Title="{l:Tr Settings_ShowTabs}" Description="{l:Tr Settings_ShowTabsDesc}" On="{Binding ShowTabs, Mode=TwoWay}" AutomationId="SettingsShowTabs" />
                         <shiny:SwitchCell Title="{l:Tr Settings_FriendlySizes}" Description="{l:Tr Settings_FriendlySizesDesc}" On="{Binding FriendlySizes, Mode=TwoWay}" />
                         <shiny:SwitchCell Title="{l:Tr Settings_MotionFileIcons}" Description="{l:Tr Settings_MotionFileIconsDesc}" On="{Binding MotionFileIcons, Mode=TwoWay}" />
-                        <shiny:ButtonCell Title="{l:Tr Settings_CustomizeToolbar}" ButtonTextColor="{StaticResource Accent}" Command="{Binding CustomizeToolbarCommand}" />
+                        <shiny:ButtonCell x:Name="CustomizeToolbarCell" Title="{l:Tr Settings_CustomizeToolbar}" ButtonTextColor="{StaticResource Accent}" Command="{Binding CustomizeToolbarCommand}" />
                     </shiny:TableSection>
 
                     <shiny:TableSection x:Name="PreviewSection" Title="{l:Tr Settings_PreviewPosition}" shiny:RadioCell.SelectedValue="{Binding PreviewPosition, Mode=TwoWay}">
@@ -56,12 +57,12 @@
                         </shiny:TableSection.ItemTemplate>
                     </shiny:TableSection>
 
-                    <shiny:TableSection Title="{l:Tr Settings_Columns}">
+                    <shiny:TableSection x:Name="ColumnsSection" Title="{l:Tr Settings_Columns}">
                         <shiny:ButtonCell Title="{l:Tr Settings_ChooseColumns}" ButtonTextColor="{StaticResource Accent}" Command="{Binding ChooseColumnsCommand}" AutomationId="SettingsChooseColumns" />
                         <shiny:ButtonCell Title="{l:Tr Settings_ColumnSetsEdit}" ButtonTextColor="{StaticResource Accent}" Command="{Binding EditColumnSetsCommand}" AutomationId="SettingsEditColumnSets" />
                     </shiny:TableSection>
 
-                    <shiny:TableSection Title="{l:Tr Settings_ColumnSets}" FooterText="{l:Tr Settings_ColumnSetsDesc}" ItemsSource="{Binding ColumnSets}">
+                    <shiny:TableSection x:Name="ColumnSetsSection" Title="{l:Tr Settings_ColumnSets}" FooterText="{l:Tr Settings_ColumnSetsDesc}" ItemsSource="{Binding ColumnSets}">
                         <shiny:TableSection.ItemTemplate>
                             <DataTemplate x:DataType="vm:ColumnSetToggle">
                                 <shiny:SwitchCell Title="{Binding Title}" Description="{Binding Description}" On="{Binding IsEnabled, Mode=TwoWay}" AutomationId="{Binding Key, StringFormat='SettingsColumnSet_{0}'}" />
@@ -83,7 +84,7 @@
                         <shiny:SwitchCell Title="{l:Tr Settings_UseTrash}" Description="{l:Tr Settings_UseTrashDesc}" On="{Binding UseTrash, Mode=TwoWay}" />
                         <shiny:SwitchCell x:Name="SystemFileOpsCell" Title="{Binding SystemFileOperationsTitle}" Description="{l:Tr Settings_SystemFileOpsDesc}" On="{Binding SystemFileOperations, Mode=TwoWay}" AutomationId="SettingsSystemFileOps" />
                         <shiny:SwitchCell Title="{l:Tr Settings_ExtractPerArchive}" On="{Binding ExtractToFolderPerArchive, Mode=TwoWay}" />
-                        <shiny:EntryCell Title="{l:Tr Settings_ExternalEditor}" Placeholder="{l:Tr Settings_ExternalEditorBuiltIn}" ValueText="{Binding ExternalEditor, Mode=TwoWay}" />
+                        <shiny:EntryCell x:Name="ExternalEditorCell" Title="{l:Tr Settings_ExternalEditor}" Placeholder="{l:Tr Settings_ExternalEditorBuiltIn}" ValueText="{Binding ExternalEditor, Mode=TwoWay}" />
                     </shiny:TableSection>
 
                     <shiny:TableSection x:Name="KeepAwakeSection" Title="{l:Tr Settings_KeepAwake}" FooterText="{l:Tr Settings_KeepAwakeDesc}" shiny:RadioCell.SelectedValue="{Binding KeepAwake, Mode=TwoWay}">

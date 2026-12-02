@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:views="clr-namespace:ShinyCommander.Views"
+             xmlns:local="clr-namespace:ShinyCommander"
+             xmlns:conv="clr-namespace:ShinyCommander.Converters"
+             xmlns:util="clr-namespace:ShinyCommander.Core.Util;assembly=ShinyCommander.Core"
+             xmlns:core="clr-namespace:ShinyCommander.Core.Models;assembly=ShinyCommander.Core"
+             x:Class="ShinyCommander.Views.DestinationPage"
+             SafeAreaEdges="Container"
+             BackgroundColor="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}">
+
+    <ContentPage.Resources>
+        <conv:DriveIconConverter x:Key="DriveIcon" />
+        <conv:BoolToBoldConverter x:Key="CrumbFont" />
+    </ContentPage.Resources>
+
+    <!-- Copy / Move: browse to the folder it goes into - the other pane, a tab, a place or a server to start from -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid Padding="12,8" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+            <Label x:Name="TitleLabel" FontSize="18" FontAttributes="Bold" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" MaxLines="1" />
+            <Border Grid.Column="1" Style="{StaticResource Chip}" HeightRequest="36" WidthRequest="40" Padding="0" AutomationId="DestinationNewFolder">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNewFolderTapped" /></Border.GestureRecognizers>
+                <shiny:MotionIconView Icon="folder" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Chip}" HeightRequest="36" Padding="8,0" AutomationId="DestinationCancel">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCancelTapped" /></Border.GestureRecognizers>
+                <Label Text="{local:Tr Common_Cancel}" TextColor="{StaticResource Accent}" FontSize="16" VerticalTextAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <!-- where to start: the other pane, the open tabs, the places and servers -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="44" Padding="8,0">
+            <HorizontalStackLayout x:Name="StartList" Spacing="6">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="views:DestinationStart">
+                        <Border StrokeShape="RoundRectangle 16" StrokeThickness="1" Padding="12,0" HeightRequest="34" VerticalOptions="Center"
+                                Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}"
+                                AutomationId="{Binding Text, StringFormat='Start:{0}'}">
+                            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnStartTapped" /></Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="6">
+                                <shiny:MotionIconView Icon="{Binding Icon}" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
+                                <Label Text="{Binding Text}" FontSize="14" VerticalTextAlignment="Center" MaxLines="1" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0" Margin="6,4,6,0">
+            <Grid RowDefinitions="Auto,*">
+                <ScrollView x:Name="CrumbScroll" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="42" Padding="8,0" Style="{StaticResource Toolbar}">
+                    <HorizontalStackLayout x:Name="CrumbList" Spacing="0" VerticalOptions="Center">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="util:PathCrumb">
+                                <HorizontalStackLayout Spacing="0" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}" FontSize="14" Padding="6,8" VerticalTextAlignment="Center" FontAttributes="{Binding IsCurrent, Converter={StaticResource CrumbFont}}">
+                                        <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnCrumbTapped" /></Label.GestureRecognizers>
+                                    </Label>
+                                    <Label Text="›" FontSize="14" VerticalTextAlignment="Center" Style="{StaticResource Subtle}" />
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+
+                <CollectionView x:Name="FolderList" Grid.Row="1" SelectionMode="None" ItemSizingStrategy="MeasureFirstItem">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="core:FileEntry">
+                            <Grid Padding="14,0,10,0" HeightRequest="50" ColumnDefinitions="30,*,Auto" ColumnSpacing="10" AutomationId="{Binding Name, StringFormat='Folder:{0}'}"
+                                  BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}">
+                                <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnFolderTapped" /></Grid.GestureRecognizers>
+                                <shiny:MotionIconView Icon="folder" Color="{StaticResource Accent}" StrokeWidth="1.75" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Name}" FontSize="15" VerticalTextAlignment="Center" LineBreakMode="MiddleTruncation" MaxLines="1" />
+                                <Label Grid.Column="2" Text="›" FontSize="20" VerticalTextAlignment="Center" Style="{StaticResource Subtle}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <Label x:Name="EmptyLabel" Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" Padding="24" />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </Grid>
+        </Border>
+
+        <shiny:ShinyButton x:Name="HereButton" Grid.Row="3" Margin="12,10" HeightRequest="48" HorizontalOptions="Fill" FontSize="16" Clicked="OnHereClicked" AutomationId="DestinationHere" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+             xmlns:local="clr-namespace:ShinyCommander"
+             x:Class="ShinyCommander.Views.PreviewSheetPage"
+             x:DataType="vm:PreviewPaneViewModel"
+             SafeAreaEdges="Container"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}">
+
+    <!-- the desktop's preview panel as a sheet: every previewer (images, Markdown, HTML, PDF, SQLite, audio / video,
+         Office), text or hex otherwise. Swipe left / right for the next / previous file in the folder. -->
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid.GestureRecognizers>
+            <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipedLeft" />
+            <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight" />
+        </Grid.GestureRecognizers>
+
+        <Grid Padding="8,6" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="6" Style="{StaticResource Toolbar}">
+            <Border Style="{StaticResource Chip}" HeightRequest="36" Padding="8,0" AutomationId="PreviewDone">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCloseTapped" /></Border.GestureRecognizers>
+                <Label Text="{local:Tr Common_Done}" TextColor="{StaticResource Accent}" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center" />
+            </Border>
+            <shiny:MotionIconView Grid.Column="1" Icon="{Binding MotionIcon}" Color="{Binding IconColor}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+            <Label Grid.Column="2" Text="{Binding Title}" FontAttributes="Bold" FontSize="15" VerticalTextAlignment="Center" LineBreakMode="MiddleTruncation" MaxLines="1" />
+            <Border Grid.Column="3" Style="{StaticResource Chip}" HeightRequest="36" WidthRequest="40" Padding="0" AutomationId="PreviewEdit">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnEditTapped" /></Border.GestureRecognizers>
+                <shiny:MotionIconView Icon="edit" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="4" Style="{StaticResource Chip}" HeightRequest="36" WidthRequest="40" Padding="0" AutomationId="PreviewShare">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnOpenInTapped" /></Border.GestureRecognizers>
+                <shiny:MotionIconView Icon="share" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <ContentView Content="{Binding PluginView}" IsVisible="{Binding IsPlugin}" />
+            <ScrollView IsVisible="{Binding IsText}" Orientation="Both">
+                <Label Text="{Binding Text}" FontFamily="{DynamicResource MonoFont}" FontSize="12" Margin="12" />
+            </ScrollView>
+            <VerticalStackLayout IsVisible="{Binding IsSummary}" Spacing="12" HorizontalOptions="Center" VerticalOptions="Center" Padding="20">
+                <shiny:MotionIconView Icon="{Binding MotionIcon}" Color="{Binding IconColor}" Trigger="Appear" StrokeWidth="1.5" WidthRequest="80" HeightRequest="80" HorizontalOptions="Center" />
+                <Label Text="{Binding Info}" Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+            <shiny:MotionIconView Icon="loader" IsPlaying="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Accent}" WidthRequest="32" HeightRequest="32" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <Label Grid.Row="2" Text="{Binding Info}" IsVisible="{Binding HasContent}" Style="{StaticResource Subtle}" Padding="12,6" LineBreakMode="TailTruncation" />
+    </Grid>
+</ContentPage>

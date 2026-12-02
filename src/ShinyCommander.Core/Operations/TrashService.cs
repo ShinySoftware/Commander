@@ -3,6 +3,12 @@ namespace ShinyCommander.Core.Operations;
 public interface ITrashService
 {
     bool TryMoveToTrash(string path);
+
+    /// <summary>
+    /// Whether this platform has a trash at all - when it hasn't, a delete is asked (and done) as a permanent one rather
+    /// than promising a trash and deleting anyway.
+    /// </summary>
+    bool IsAvailable => true;
 }
 
 /// <summary>
@@ -11,6 +17,9 @@ public interface ITrashService
 /// </summary>
 public sealed class TrashService : ITrashService
 {
+    // the mobile heads register their own (iOS: the Files app's Recently Deleted); Android has none for plain files
+    public bool IsAvailable => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux();
+
     public bool TryMoveToTrash(string path)
     {
         try

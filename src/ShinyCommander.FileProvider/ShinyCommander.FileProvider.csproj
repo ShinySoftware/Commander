@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        The File Provider extension: the saved servers and storage accounts (SFTP, FTP, WebDAV, SMB, S3, Azure) as
+        locations in the Files app and every app's document picker. Runs in its own process with Core and Remote - the
+        connections come from the App Group (the app writes them), the passwords from the shared keychain group.
+    -->
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)-ios</TargetFramework>
+        <OutputType>Library</OutputType>
+        <IsAppExtension>true</IsAppExtension>
+        <RootNamespace>ShinyCommander.FileProvider</RootNamespace>
+        <ApplicationId>org.shiny.commander.fileprovider</ApplicationId>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+        <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+        <CodesignEntitlements>Entitlements.plist</CodesignEntitlements>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\ShinyCommander.Core\ShinyCommander.Core.csproj" />
+        <ProjectReference Include="..\ShinyCommander.Remote\ShinyCommander.Remote.csproj" />
+        <!-- the same keychain store as the app, so a password saved there is found here -->
+        <Compile Include="..\ShinyCommander.Mobile\Platforms\iOS\KeychainSecretStore.cs" Link="KeychainSecretStore.cs" />
+    </ItemGroup>
+</Project>

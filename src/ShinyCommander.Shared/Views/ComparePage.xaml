@@ -26,13 +26,19 @@
                 <Label Grid.Column="2" Text="{l:Tr Compare_Right}" VerticalOptions="Center" />
                 <Entry Grid.Column="3" AutomationId="CompareRight" Text="{Binding RightPath}" FontFamily="{DynamicResource MonoFont}" />
 
-                <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="4" Spacing="16">
+                <!-- scrolls sideways when it doesn't fit (a phone) -->
+
+                <ScrollView Grid.Row="1" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+
+                <HorizontalStackLayout Spacing="16">
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding Recursive}" /><Label Text="{l:Tr Compare_Subfolders}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding CompareContent}" /><Label Text="{l:Tr Compare_ByContent}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding IgnoreDate}" /><Label Text="{l:Tr Compare_IgnoreDate}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding ShowEqual}" /><Label Text="{l:Tr Compare_ShowEqual}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="6"><Label Text="{l:Tr Compare_Mask}" VerticalOptions="Center" /><Entry Text="{Binding Mask}" WidthRequest="160" /></HorizontalStackLayout>
                 </HorizontalStackLayout>
+
+                </ScrollView>
 
                 <HorizontalStackLayout Grid.Row="2" Grid.ColumnSpan="4" Spacing="8">
                     <shiny:ShinyButton AutomationId="CompareRun" Text="{l:Tr Compare_Compare}" Command="{Binding CompareCommand}" Appearance="Filled" ContentPadding="18,4" />

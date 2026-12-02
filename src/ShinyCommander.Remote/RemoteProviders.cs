@@ -11,6 +11,7 @@ public static class RemoteProviders
         new FtpProvider(),
         new WebDavProvider(),
         new S3Provider(),
-        new AzureBlobProvider()
+        new AzureBlobProvider(),
+        new SmbProvider()
     ];
 }

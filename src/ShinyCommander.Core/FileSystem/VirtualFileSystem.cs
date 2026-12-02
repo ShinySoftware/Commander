@@ -89,7 +89,15 @@ public sealed class VirtualFileSystem(RemoteSessions remote)
     }
 
     /// <summary>Returns the parent of a panel path, or null at a drive/file-system root (or a connection's root).</summary>
-    public string? GetParent(string path) => GetDirectory(Normalize(path));
+    /// <summary>The folder above; null at a root - and on a phone at the top of a place (above it is the app's sandbox).</summary>
+    public string? GetParent(string path)
+    {
+        var normalized = Normalize(path);
+        if (Platform.DriveService.TopPlaceFor(normalized) is { } top && String.Equals(top.RootPath, normalized, StringComparison.Ordinal))
+            return null;
+
+        return GetDirectory(normalized);
+    }
 
     /// <summary>Path.GetDirectoryName that leaves URIs intact; null at a root.</summary>
     public static string? GetDirectory(string path)

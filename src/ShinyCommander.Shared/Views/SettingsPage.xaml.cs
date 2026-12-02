@@ -19,6 +19,15 @@ public partial class SettingsPage : ContentPage
         // "even on battery" means nothing on a machine without one
         if (IPlatformApplication.Current?.Services.GetService<KeepAwakeService>() is { HasBattery: false })
             this.KeepAwakeSection.Cells.Remove(this.KeepAwakeAlwaysCell);
+
+#if MOBILE
+        // a phone has no preview dock (it's a sheet), no path-row toolbar, no detail columns and no external editor
+        this.Root.Sections.Remove(this.PreviewSection);
+        this.Root.Sections.Remove(this.ColumnsSection);
+        this.Root.Sections.Remove(this.ColumnSetsSection);
+        this.PanelsSection.Cells.Remove(this.CustomizeToolbarCell);
+        this.OperationsSection.Cells.Remove(this.ExternalEditorCell);
+#endif
     }
 
     protected override void OnAppearing()

@@ -1825,7 +1825,7 @@ Try again.</value>
     <comment>Section header: servers found by Bonjour</comment>
   </data>
   <data name="Connections_Empty" xml:space="preserve">
-    <value>No connections yet - add an SFTP, FTP, WebDAV, S3 or Azure one with New Connection.</value>
+    <value>No connections yet - add an SFTP, FTP, WebDAV, SMB, S3 or Azure one with New Connection.</value>
     <comment>Empty list</comment>
   </data>
   <data name="Connections_Connected" xml:space="preserve">
@@ -3035,5 +3035,97 @@ Try again.</value>
   </data>
   <data name="Sharing_ViaTunnel" xml:space="preserve">
     <value>public</value>
+  </data>
+  <data name="Mobile_SelectedFormat" xml:space="preserve">
+    <value>{0} selected</value>
+    <comment>Mobile top bar in selection mode: how many items are marked</comment>
+  </data>
+  <data name="Mobile_Select" xml:space="preserve">
+    <value>Select</value>
+    <comment>Mobile toolbar: start selection mode</comment>
+  </data>
+  <data name="Mobile_SelectAll" xml:space="preserve">
+    <value>All</value>
+    <comment>Mobile top bar in selection mode: mark every item</comment>
+  </data>
+  <data name="Mobile_More" xml:space="preserve">
+    <value>More</value>
+    <comment>Mobile toolbar: every other command</comment>
+  </data>
+  <data name="Mobile_View" xml:space="preserve">
+    <value>View</value>
+    <comment>Mobile toolbar: switch between list and thumbnails</comment>
+  </data>
+  <data name="Mobile_Locations" xml:space="preserve">
+    <value>Locations</value>
+    <comment>Mobile flyout: section title for places, picked folders and servers</comment>
+  </data>
+  <data name="Mobile_Folders" xml:space="preserve">
+    <value>Folders</value>
+    <comment>Mobile flyout: section title for the folder tree</comment>
+  </data>
+  <data name="Mobile_AddFolder" xml:space="preserve">
+    <value>Add Folder…</value>
+    <comment>Mobile flyout: pick a folder (iCloud Drive, On My iPhone, a cloud app) to browse</comment>
+  </data>
+  <data name="Mobile_RemoveFolderFormat" xml:space="preserve">
+    <value>Remove {0} from Locations?</value>
+    <comment>Mobile flyout: long-press a picked folder</comment>
+  </data>
+  <data name="Mobile_Servers" xml:space="preserve">
+    <value>Servers…</value>
+    <comment>Mobile flyout: saved connections (SFTP, FTP, WebDAV, SMB, S3, Azure, SMB)</comment>
+  </data>
+  <data name="Mobile_Commands" xml:space="preserve">
+    <value>Commands</value>
+    <comment>Mobile More sheet title</comment>
+  </data>
+  <data name="Mobile_ChooseDestination" xml:space="preserve">
+    <value>Where to?</value>
+    <comment>Mobile copy/move: pick the destination folder</comment>
+  </data>
+  <data name="Mobile_TypePath" xml:space="preserve">
+    <value>Type a path…</value>
+    <comment>Mobile copy/move destination: enter a path by hand</comment>
+  </data>
+  <data name="Mobile_OtherPane" xml:space="preserve">
+    <value>Other pane</value>
+    <comment>Mobile copy/move destination: the folder open in the other pane</comment>
+  </data>
+  <data name="Mobile_OpenIn" xml:space="preserve">
+    <value>Open In…</value>
+    <comment>Mobile preview sheet: hand the file to another app</comment>
+  </data>
+  <data name="Mobile_Jobs" xml:space="preserve">
+    <value>Jobs</value>
+    <comment>Mobile: background copy/move/delete jobs</comment>
+  </data>
+  <data name="Mobile_AllFilesTitle" xml:space="preserve">
+    <value>Allow access to all files</value>
+    <comment>Android: All files access prompt title</comment>
+  </data>
+  <data name="Mobile_AllFilesMessage" xml:space="preserve">
+    <value>ShinyCommander needs All files access to browse your phone's storage. Turn it on in the next screen.</value>
+    <comment>Android: why All files access is needed</comment>
+  </data>
+  <data name="Mobile_Sort" xml:space="preserve">
+    <value>Sort</value>
+    <comment>Mobile toolbar: choose the sort order</comment>
+  </data>
+  <data name="Mobile_NoFolders" xml:space="preserve">
+    <value>No folders here</value>
+    <comment>Mobile copy/move destination: the folder has no subfolders</comment>
+  </data>
+  <data name="Mobile_HereFormat" xml:space="preserve">
+    <value>{0} here</value>
+    <comment>Mobile copy/move destination button: 'Copy here' / 'Move here'</comment>
+  </data>
+  <data name="ConnectionEdit_SmbUser" xml:space="preserve">
+    <value>guest, or DOMAIN\user</value>
+    <comment>SMB connection: user name placeholder</comment>
+  </data>
+  <data name="Mobile_ReceivedFormat" xml:space="preserve">
+    <value>Received into {0}</value>
+    <comment>Mobile: files shared to the app landed in this folder</comment>
   </data>
 </root>

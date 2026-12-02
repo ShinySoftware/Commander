@@ -14,7 +14,9 @@ public enum RemoteProtocol
     /// <summary>WebDAV over https.</summary>
     WebDavs,
     S3,
-    AzureBlob
+    AzureBlob,
+    /// <summary>SMB 2/3 file shares (appended: connections are saved by number).</summary>
+    Smb
 }
 
 /// <summary>
@@ -61,6 +63,7 @@ public sealed record RemoteConnection
         RemoteProtocol.WebDav => "dav",
         RemoteProtocol.WebDavs => "davs",
         RemoteProtocol.S3 => "s3",
+        RemoteProtocol.Smb => "smb",
         _ => "az"
     };
 
@@ -70,6 +73,7 @@ public sealed record RemoteConnection
         RemoteProtocol.Ftp or RemoteProtocol.Ftps => 21,
         RemoteProtocol.WebDav => 80,
         RemoteProtocol.WebDavs => 443,
+        RemoteProtocol.Smb => 445,
         _ => 0
     };
 

@@ -12,6 +12,9 @@ namespace ShinyCommander.Core.Operations;
 /// </summary>
 public sealed class FileOperationService(VirtualFileSystem vfs, ITrashService? trash = null)
 {
+    /// <summary>Whether deletes can go to a trash here - false asks them as permanent deletes.</summary>
+    public bool CanTrash => trash?.IsAvailable == true;
+
     const int BufferSize = 1024 * 1024;
 
     sealed record PlanItem(

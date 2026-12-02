@@ -29,6 +29,9 @@ public partial class App : Application
         this.updates = updates;
         this.quitGuard = quitGuard;
         this.InitializeComponent();
+#if MOBILE
+        PickerSelectionFix.Apply(this);
+#endif
         this.Resources["MonoFont"] = OperatingSystem.IsWindows() ? "Consolas" : OperatingSystem.IsMacOS() ? "Menlo" : "Monospace";
         settings.EnsureDefaults();
         SettingsViewModel.ApplyTheme(settings.Theme);
@@ -50,6 +53,10 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
+#if MOBILE
+        // one full-screen window: the mobile shell (flyout tree + file pane), no sizes to remember
+        var window = new Window(new MobileShell());
+#else
         var window = new Window(new AppShell())
         {
             Title = "ShinyCommander",
@@ -67,6 +74,7 @@ public partial class App : Application
             this.settings.WindowWidth = (int)window.Width;
             this.settings.WindowHeight = (int)window.Height;
         };
+#endif
 #if MACOS_APPKIT
         // the default unified, full-size titlebar reserves a 52pt band above the ribbon with nothing in it -
         // a compact titlebar showing the title, with the content below it, reads as a normal Mac window
@@ -137,6 +145,11 @@ public partial class App : Application
         if (servePath != null)
             page.ViewModel.NewShare(servePath);
 
+#if MOBILE
+        // one window on a phone: the Sharing page comes up as a sheet over the panes (the shares carry on when it's closed)
+        page.Title = L.Sharing_Title;
+        this.ShowSheet(page);
+#else
         var window = new Window(page)
         {
             Title = L.Sharing_Title,
@@ -154,7 +167,32 @@ public partial class App : Application
         window.Destroying += this.OnSharingWindowDestroying;
         this.sharingWindow = window;
         this.OpenWindow(window);
+#endif
     }
+
+#if MOBILE
+    /// <summary>A page that's a window of its own on desktop, as a modal sheet with Done.</summary>
+    void ShowSheet(Page page)
+    {
+        var done = new ToolbarItem { Text = L.Common_Done };
+        done.Clicked += this.OnSheetDoneClicked;
+        page.ToolbarItems.Add(done);
+        var sheet = new NavigationPage(page)
+        {
+            BarBackgroundColor = ThemeColors.Get("Header"),
+            BarTextColor = ThemeColors.Get("Text")
+        };
+        _ = this.mainWindow?.Page?.Navigation.PushModalAsync(sheet);
+    }
+
+    async void OnSheetDoneClicked(object? sender, EventArgs e)
+    {
+        if (sender is ToolbarItem done)
+            done.Clicked -= this.OnSheetDoneClicked;
+        if (this.mainWindow?.Page?.Navigation is { ModalStack.Count: > 0 } navigation)
+            await navigation.PopModalAsync();
+    }
+#endif
 
     /// <summary>The Sharing window, while it's open.</summary>
     public Window? SharingWindow => this.sharingWindow;

@@ -2,8 +2,19 @@ namespace ShinyCommander.ViewModels;
 
 /// <summary>Adding or changing a saved connection. The password goes to the keychain, never to settings.</summary>
 [ShellMap<ConnectionEditPage>("ConnectionEdit")]
-public partial class ConnectionEditViewModel(RemoteConnections connections, INavigator navigator, IAppDialogs dialogs) : ObservableObject
+public partial class ConnectionEditViewModel(RemoteConnections connections, INavigator navigator, IAppDialogs dialogs) : ObservableObject, IRefreshBindings
 {
+    /// <summary>Every binding reads its value again (an empty property name is "all of them").</summary>
+    public void RefreshBindings() => this.OnPropertyChanged(String.Empty);
+
+    // a Picker that loses its items for a moment (its ItemsSource re-set while the page binds) reports -1 - nothing in
+    // these lists is ever "no choice", so the last real one is kept
+    partial void OnProtocolIndexChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+            this.ProtocolIndex = Math.Max(0, oldValue);
+    }
+
     static readonly RemoteProtocol[] ProtocolOrder =
     [
         RemoteProtocol.Sftp,
@@ -11,6 +22,7 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
         RemoteProtocol.Ftps,
         RemoteProtocol.WebDav,
         RemoteProtocol.WebDavs,
+        RemoteProtocol.Smb,
         RemoteProtocol.S3,
         RemoteProtocol.AzureBlob
     ];
@@ -79,7 +91,7 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     public string UserLabel => this.IsS3 ? L.ConnectionEdit_AccessKey : L.ConnectionEdit_User;
     public string UserPlaceholder => this.Protocol is RemoteProtocol.Ftp or RemoteProtocol.Ftps or RemoteProtocol.WebDav or RemoteProtocol.WebDavs || this.IsS3
         ? L.ConnectionEdit_Anonymous
-        : String.Empty;
+        : this.Protocol == RemoteProtocol.Smb ? L.ConnectionEdit_SmbUser : String.Empty;
     public string PortPlaceholder => new RemoteConnection { Name = "x", Protocol = this.Protocol }.DefaultPort.ToString();
 
     public string SecretLabel => this.Protocol switch

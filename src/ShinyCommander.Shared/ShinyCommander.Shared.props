@@ -14,12 +14,23 @@
         <CommanderSharedDir>$(MSBuildThisFileDirectory)</CommanderSharedDir>
     </PropertyGroup>
 
+    <!--
+        The mobile head (CommanderMobile=true) brings its own main page - one pane, or two side by side when the window
+        is wide - in place of the desktop's dual-panel page, its file panel and drag and drop, and a one-column Sharing
+        page (Views/SharingPage.xaml - the code-behind stays shared). It keeps the class name
+        ShinyCommander.Views.MainPage, so MainViewModel's [ShellMap<MainPage>] maps to whichever page the head has.
+    -->
+    <PropertyGroup>
+        <CommanderSharedExclude>$(CommanderSharedDir)bin\**;$(CommanderSharedDir)obj\**</CommanderSharedExclude>
+        <CommanderSharedExclude Condition="'$(CommanderMobile)' == 'true'">$(CommanderSharedExclude);$(CommanderSharedDir)Views\MainPage.xaml*;$(CommanderSharedDir)Views\FilePanelView.xaml*;$(CommanderSharedDir)Views\PanelDragDrop.cs;$(CommanderSharedDir)Views\SharingPage.xaml</CommanderSharedExclude>
+    </PropertyGroup>
+
     <ItemGroup>
         <Compile Include="$(CommanderSharedDir)**\*.cs"
-                 Exclude="$(CommanderSharedDir)bin\**;$(CommanderSharedDir)obj\**"
+                 Exclude="$(CommanderSharedExclude)"
                  Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
         <MauiXaml Include="$(CommanderSharedDir)**\*.xaml"
-                  Exclude="$(CommanderSharedDir)bin\**;$(CommanderSharedDir)obj\**"
+                  Exclude="$(CommanderSharedExclude)"
                   Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
         <!--
             UI strings (Resources/Strings). The logical name is spelled out because linked files don't get the usual

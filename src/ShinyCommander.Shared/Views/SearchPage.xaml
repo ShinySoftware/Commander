@@ -15,10 +15,11 @@
     </shiny:KeyboardShortcuts.Shortcuts>
 
     <Grid RowDefinitions="Auto,Auto,*,Auto">
-        <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <!-- the header: Back, the title and the page's buttons on one row on a computer; the buttons on a second row on a phone -->
+        <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="{OnPlatform Default=44, iOS=-1, Android=-1}" RowDefinitions="{OnPlatform Default='Auto', iOS='Auto,Auto', Android='Auto,Auto'}" RowSpacing="4" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             <Label Grid.Column="1" Text="{l:Tr Search_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" LineBreakMode="MiddleTruncation" />
-            <HorizontalStackLayout Grid.Column="2" Spacing="4">
+            <HorizontalStackLayout Grid.Column="{OnPlatform Default=2, iOS=0, Android=0}" Grid.Row="{OnPlatform Default=0, iOS=1, Android=1}" Grid.ColumnSpan="{OnPlatform Default=1, iOS=3, Android=3}" Spacing="4">
 
             </HorizontalStackLayout>
         </Grid>
@@ -33,13 +34,16 @@
                 <Label Grid.Row="1" Grid.Column="2" Text="{l:Tr Search_ContainingText}" VerticalOptions="Center" />
                 <Entry Grid.Row="1" Grid.Column="3" Text="{Binding ContainingText}" Placeholder="{l:Tr Search_Optional}" ReturnCommand="{Binding StartCommand}" />
 
-                <HorizontalStackLayout Grid.Row="2" Grid.ColumnSpan="4" Spacing="16">
+                <!-- scrolls sideways when it doesn't fit (a phone); the row's fixed height keeps AppKit from measuring it 0 tall -->
+                <ScrollView Grid.Row="2" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="16">
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding Recursive}" /><Label Text="{l:Tr Search_Subfolders}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding CaseSensitive}" /><Label Text="{l:Tr Search_CaseSensitive}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding IncludeHidden}" /><Label Text="{l:Tr Search_HiddenFiles}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="2"><CheckBox IsChecked="{Binding FoldersOnly}" /><Label Text="{l:Tr Search_FoldersOnly}" VerticalOptions="Center" /></HorizontalStackLayout>
                     <HorizontalStackLayout Spacing="6"><Label Text="{l:Tr Search_MinSize}" VerticalOptions="Center" /><Entry Text="{Binding MinSizeKb}" WidthRequest="80" Keyboard="Numeric" /></HorizontalStackLayout>
                 </HorizontalStackLayout>
+                </ScrollView>
 
                 <HorizontalStackLayout Grid.Row="3" Grid.ColumnSpan="4" Spacing="8">
                     <shiny:ShinyButton AutomationId="SearchStart" Text="{Binding StartText}" Command="{Binding StartCommand}" Appearance="Filled" ContentPadding="18,4" />
@@ -71,8 +75,9 @@
                 </shiny:DataGridTemplateColumn>
                 <shiny:DataGridColumn Title="{l:Tr Search_ColName}" PropertyName="Name" Width="2*" />
                 <shiny:DataGridColumn Title="{l:Tr Search_ColFolder}" PropertyName="Folder" Width="3*" />
-                <shiny:DataGridColumn Title="{l:Tr Search_ColSize}" PropertyName="Size" Width="100" StringFormat="{}{0:N0}" />
-                <shiny:DataGridColumn Title="{l:Tr Search_ColModified}" PropertyName="Modified" Width="150" StringFormat="{}{0:yyyy-MM-dd HH:mm}" />
+                <!-- a phone has room for the name and folder -->
+                <shiny:DataGridColumn Title="{l:Tr Search_ColSize}" PropertyName="Size" Width="100" StringFormat="{}{0:N0}" IsVisible="{OnPlatform Default=True, iOS=False, Android=False}" />
+                <shiny:DataGridColumn Title="{l:Tr Search_ColModified}" PropertyName="Modified" Width="150" StringFormat="{}{0:yyyy-MM-dd HH:mm}" IsVisible="{OnPlatform Default=True, iOS=False, Android=False}" />
             </shiny:DataGrid>
         </Border>
 

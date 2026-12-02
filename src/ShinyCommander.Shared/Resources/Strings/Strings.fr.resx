@@ -1642,7 +1642,7 @@ Réessayez.</value>
     <value>SUR CE RÉSEAU</value>
   </data>
   <data name="Connections_Empty" xml:space="preserve">
-    <value>Aucune connexion - ajoutez-en une (SFTP, FTP, WebDAV, S3 ou Azure) avec Nouvelle connexion.</value>
+    <value>Aucune connexion - ajoutez-en une (SFTP, FTP, WebDAV, SMB, S3 ou Azure) avec Nouvelle connexion.</value>
   </data>
   <data name="Connections_Connected" xml:space="preserve">
     <value>connecté</value>
@@ -2789,5 +2789,74 @@ Réessayez.</value>
   </data>
   <data name="Sharing_ViaTunnel" xml:space="preserve">
     <value>public</value>
+  </data>
+  <data name="Mobile_SelectedFormat" xml:space="preserve">
+    <value>{0} sélectionné(s)</value>
+  </data>
+  <data name="Mobile_Select" xml:space="preserve">
+    <value>Sélectionner</value>
+  </data>
+  <data name="Mobile_SelectAll" xml:space="preserve">
+    <value>Tout</value>
+  </data>
+  <data name="Mobile_More" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="Mobile_View" xml:space="preserve">
+    <value>Affichage</value>
+  </data>
+  <data name="Mobile_Locations" xml:space="preserve">
+    <value>Emplacements</value>
+  </data>
+  <data name="Mobile_Folders" xml:space="preserve">
+    <value>Dossiers</value>
+  </data>
+  <data name="Mobile_AddFolder" xml:space="preserve">
+    <value>Ajouter un dossier…</value>
+  </data>
+  <data name="Mobile_RemoveFolderFormat" xml:space="preserve">
+    <value>Retirer {0} des emplacements ?</value>
+  </data>
+  <data name="Mobile_Servers" xml:space="preserve">
+    <value>Serveurs…</value>
+  </data>
+  <data name="Mobile_Commands" xml:space="preserve">
+    <value>Commandes</value>
+  </data>
+  <data name="Mobile_ChooseDestination" xml:space="preserve">
+    <value>Vers où ?</value>
+  </data>
+  <data name="Mobile_TypePath" xml:space="preserve">
+    <value>Saisir un chemin…</value>
+  </data>
+  <data name="Mobile_OtherPane" xml:space="preserve">
+    <value>Autre volet</value>
+  </data>
+  <data name="Mobile_OpenIn" xml:space="preserve">
+    <value>Ouvrir dans…</value>
+  </data>
+  <data name="Mobile_Jobs" xml:space="preserve">
+    <value>Tâches</value>
+  </data>
+  <data name="Mobile_AllFilesTitle" xml:space="preserve">
+    <value>Autoriser l'accès à tous les fichiers</value>
+  </data>
+  <data name="Mobile_AllFilesMessage" xml:space="preserve">
+    <value>ShinyCommander a besoin de l'accès à tous les fichiers pour parcourir le stockage du téléphone. Activez-le sur l'écran suivant.</value>
+  </data>
+  <data name="Mobile_Sort" xml:space="preserve">
+    <value>Trier</value>
+  </data>
+  <data name="Mobile_NoFolders" xml:space="preserve">
+    <value>Aucun dossier ici</value>
+  </data>
+  <data name="Mobile_HereFormat" xml:space="preserve">
+    <value>{0} ici</value>
+  </data>
+  <data name="ConnectionEdit_SmbUser" xml:space="preserve">
+    <value>invité, ou DOMAINE\utilisateur</value>
+  </data>
+  <data name="Mobile_ReceivedFormat" xml:space="preserve">
+    <value>Reçu dans {0}</value>
   </data>
 </root>

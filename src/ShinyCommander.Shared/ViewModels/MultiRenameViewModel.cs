@@ -14,8 +14,19 @@ public sealed class RenamePreviewRow(RenamePreview preview)
 
 /// <summary>Ctrl+M multi-rename tool with TC's placeholder syntax and live preview.</summary>
 [ShellMap<MultiRenamePage>("MultiRename")]
-public partial class MultiRenameViewModel(IAppDialogs dialogs, INavigator navigator, IMediator mediator) : ObservableObject, IPageLifecycleAware
+public partial class MultiRenameViewModel(IAppDialogs dialogs, INavigator navigator, IMediator mediator) : ObservableObject, IPageLifecycleAware, IRefreshBindings
 {
+    /// <summary>Every binding reads its value again (an empty property name is "all of them").</summary>
+    public void RefreshBindings() => this.OnPropertyChanged(String.Empty);
+
+    // a Picker that loses its items for a moment (its ItemsSource re-set while the page binds) reports -1 - nothing in
+    // these lists is ever "no choice", so the last real one is kept
+    partial void OnCaseIndexChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+            this.CaseIndex = Math.Max(0, oldValue);
+    }
+
     IReadOnlyList<RenameUndoStep> lastUndo = [];
 
     [ShellProperty]

@@ -8,8 +8,37 @@ namespace ShinyCommander.ViewModels;
 /// moving right now with speed and time left, who has been connecting, the activity log, the Serve Folder form and the
 /// server's settings. Figures are re-read twice a second while the window is open.
 /// </summary>
-public partial class SharingViewModel : ObservableObject
+public partial class SharingViewModel : ObservableObject, IRefreshBindings
 {
+    /// <summary>Every binding reads its value again (an empty property name is "all of them").</summary>
+    public void RefreshBindings() => this.OnPropertyChanged(String.Empty);
+
+    // a Picker that loses its items for a moment (its ItemsSource re-set while the page binds) reports -1 - nothing in
+    // these lists is ever "no choice", so the last real one is kept
+    partial void OnFormAccessChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+            this.FormAccess = Math.Max(0, oldValue);
+    }
+
+    partial void OnFormExpiryChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+            this.FormExpiry = Math.Max(0, oldValue);
+    }
+
+    partial void OnFormBandwidthChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+            this.FormBandwidth = Math.Max(0, oldValue);
+    }
+
+    partial void OnSettingsKeepAwakeChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+            this.SettingsKeepAwake = Math.Max(0, oldValue);
+    }
+
     static readonly TimeSpan?[] Expiries = [null, TimeSpan.FromHours(1), TimeSpan.FromHours(4), TimeSpan.FromDays(1), TimeSpan.FromDays(7)];
     static readonly long[] Bandwidths = [0, 256 * 1024, 1024 * 1024, 5 * 1024 * 1024, 10 * 1024 * 1024, 50 * 1024 * 1024];
     const int FinishedShown = 8;
@@ -176,7 +205,8 @@ public partial class SharingViewModel : ObservableObject
         this.HasWebApp = server.HasWebApp;
         this.Error = server.LastError;
         this.StatusText = server.IsRunning ? L.Sharing_RunningFormat(server.Port) : L.Sharing_Stopped;
-        this.ShowFirewallHint = server.IsRunning && !this.settings.ShareFirewallHintSeen;
+        // a phone has no firewall to open
+        this.ShowFirewallHint = server.IsRunning && !this.settings.ShareFirewallHintSeen && !OperatingSystem.IsIOS() && !OperatingSystem.IsAndroid();
 
         Replace(this.LanUrls, server.LanUrls);
 
@@ -518,7 +548,7 @@ public partial class SharingViewModel : ObservableObject
     void NewShareHere()
     {
         var folder = this.CurrentFolder?.Invoke();
-        this.NewShare(folder is { Length: > 0 } && Directory.Exists(folder) ? folder : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        this.NewShare(folder is { Length: > 0 } && Directory.Exists(folder) ? folder : ShinyCommander.Core.Platform.DriveService.HomeFolder);
     }
 
     [RelayCommand]

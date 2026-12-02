@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+             xmlns:local="clr-namespace:ShinyCommander"
+             x:Class="ShinyCommander.Views.JobsPage"
+             x:DataType="vm:MainViewModel"
+             SafeAreaEdges="Container"
+             BackgroundColor="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}">
+
+    <!-- the background jobs (copy, move, delete, pack, unpack) with progress, Stop and Go To -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid Padding="12,8" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <Label Text="{local:Tr Mobile_Jobs}" FontSize="20" FontAttributes="Bold" VerticalTextAlignment="Center" />
+            <Border Grid.Column="1" Style="{StaticResource Chip}" HeightRequest="36" Padding="8,0">
+                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding ClearCompletedJobsCommand}" /></Border.GestureRecognizers>
+                <shiny:MotionIconView Icon="trash" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Chip}" HeightRequest="36" Padding="8,0" AutomationId="JobsDone">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCloseTapped" /></Border.GestureRecognizers>
+                <Label Text="{local:Tr Common_Done}" TextColor="{StaticResource Accent}" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Jobs.Jobs}" SelectionMode="None" Margin="8,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:JobViewModel">
+                    <Border Style="{StaticResource Card}" Padding="12,10" Margin="0,0,0,8">
+                        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" RowSpacing="6">
+                            <shiny:MotionIconView Icon="{Binding Icon}" IsPlaying="{Binding IsRunning}" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" LineBreakMode="MiddleTruncation" MaxLines="1" VerticalTextAlignment="Center" />
+                            <shiny:PillView Grid.Column="2" Text="{Binding StateLabel}" Type="{Binding StatePill}" />
+                            <shiny:ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Value="{Binding Progress}" Maximum="1" TrackHeight="6" UseGradient="True" PulseEnabled="True" IsVisible="{Binding IsRunning}" />
+                            <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Subtitle}" Style="{StaticResource Subtle}" LineBreakMode="TailTruncation" MaxLines="2" />
+                            <shiny:ShinyButton Grid.Row="2" Grid.Column="2" Text="{local:Tr Common_Stop}" IsVisible="{Binding IsRunning}" Appearance="Text" Clicked="OnStopClicked" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

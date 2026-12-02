@@ -16,13 +16,51 @@ public static class DriveService
 
     public static IReadOnlyList<DriveEntry> GetDrives() => [.. GetPlaces(), .. GetVolumes()];
 
+    static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
+
+    /// <summary>
+    /// Folders the head adds to the places - on iOS the folders picked in the system picker (iCloud Drive, On My
+    /// iPhone, a OneDrive or Dropbox folder...), which only open while the app holds their security-scoped bookmark.
+    /// </summary>
+    public static Func<IEnumerable<DriveEntry>>? ExtraPlaces { get; set; }
+
+    /// <summary>
+    /// Where "home" is: the user's folder on a computer; on a phone the first place (the app's Documents on iOS,
+    /// internal storage on Android) - the sandbox a phone calls home has nothing to browse and may not even list.
+    /// </summary>
+    public static string HomeFolder
+        => IsMobile && GetPlaces().FirstOrDefault() is { } first
+            ? first.RootPath
+            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    /// <summary>
+    /// On a phone, the outermost place a path is in (internal storage for its Download folder, the app's Documents, a
+    /// picked folder) - the top of what can be browsed there: no parent link above it, and the breadcrumbs start at
+    /// its name. Null on a computer, where everything goes up to its root.
+    /// </summary>
+    public static DriveEntry? TopPlaceFor(string path)
+    {
+        if (!IsMobile || String.IsNullOrEmpty(path))
+            return null;
+
+        return GetPlaces()
+            .Where(x => IsSameOrInside(path, x.RootPath))
+            .OrderBy(x => x.RootPath.Length)
+            .FirstOrDefault();
+    }
+
+    static bool IsSameOrInside(string path, string root)
+        => String.Equals(path, root, PathComparison)
+           || path.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, PathComparison);
+
     /// <summary>Home (unix only), the special folders and any cloud sync folders - the folders that open as tabs.</summary>
     public static IReadOnlyList<DriveEntry> GetPlaces()
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var places = new List<DriveEntry>();
 
-        if (!OperatingSystem.IsWindows())
+        // a phone's "home" is the app's sandbox - nothing to browse there
+        if (!OperatingSystem.IsWindows() && !IsMobile)
             places.Add(FromPath("~", home, "Home", DriveKind.Home));
 
         foreach (var (name, path) in SpecialFolders(home))
@@ -31,6 +69,12 @@ public static class DriveService
         foreach (var (name, path, label) in CloudFolders(home))
             AddPlace(places, name, path, label, DriveKind.Cloud);
 
+        foreach (var extra in ExtraPlaces?.Invoke() ?? [])
+        {
+            if (!places.Any(x => String.Equals(x.RootPath, extra.RootPath, PathComparison)))
+                places.Add(extra);
+        }
+
         return places;
     }
 
@@ -38,6 +82,10 @@ public static class DriveService
     public static IReadOnlyList<DriveEntry> GetVolumes()
     {
         var volumes = new List<DriveEntry>();
+        // iOS lists the system's own mounts and Android a pile of /proc entries - a phone's storage comes from its places
+        if (IsMobile)
+            return volumes;
+
         foreach (var d in SafeDrives())
         {
             try
@@ -146,7 +194,23 @@ public static class DriveService
 
     static IEnumerable<(string Name, string Path)> SpecialFolders(string home)
     {
-        if (OperatingSystem.IsWindows())
+        if (OperatingSystem.IsIOS())
+        {
+            // the app's Documents - "On My iPhone > ShinyCommander" in the Files app (UIFileSharingEnabled)
+            yield return ("ShinyCommander", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        }
+        else if (OperatingSystem.IsAndroid())
+        {
+            // shared storage - readable with All files access (MANAGE_EXTERNAL_STORAGE)
+            const string storage = "/storage/emulated/0";
+            yield return ("Internal storage", storage);
+            yield return ("Download", Path.Combine(storage, "Download"));
+            yield return ("DCIM", Path.Combine(storage, "DCIM"));
+            yield return ("Pictures", Path.Combine(storage, "Pictures"));
+            yield return ("Documents", Path.Combine(storage, "Documents"));
+            yield return ("Music", Path.Combine(storage, "Music"));
+        }
+        else if (OperatingSystem.IsWindows())
         {
             // known folders, so a Documents/Downloads that was moved (or redirected into OneDrive) is followed
             yield return ("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));

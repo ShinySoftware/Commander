@@ -388,7 +388,8 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
         var loc = this.vfs.Resolve(this.Path);
         var root = loc.IsRemote
             ? RemotePath.Split(loc.Path).Root + "/"
-            : System.IO.Path.GetPathRoot(loc.ArchiveFile ?? loc.Path) ?? "/";
+            : DriveService.TopPlaceFor(loc.ArchiveFile ?? loc.Path)?.RootPath
+              ?? System.IO.Path.GetPathRoot(loc.ArchiveFile ?? loc.Path) ?? "/";
         return this.NavigateAsync(root);
     }
 
@@ -473,6 +474,7 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
         RemoteProtocol.WebDav => "WebDAV",
         RemoteProtocol.WebDavs => "WebDAV (https)",
         RemoteProtocol.S3 => "S3",
+        RemoteProtocol.Smb => "SMB",
         _ => "Azure Blob"
     };
 
@@ -738,7 +740,8 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
     {
         this.watcher?.Dispose();
         this.watcher = null;
-        if (this.IsArchive || this.IsBranchView || !Directory.Exists(this.Path))
+        // iOS can't watch folders (the mobile shell rereads them when the app comes back instead)
+        if (OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || this.IsArchive || this.IsBranchView || !Directory.Exists(this.Path))
             return;
 
         try

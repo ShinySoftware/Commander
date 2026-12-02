@@ -363,7 +363,7 @@ public partial class MainViewModel : ObservableObject,
         this.initialized = true;
         this.settings.EnsureDefaults();
 
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = DriveService.HomeFolder;
         await this.RestoreTabs(this.Left, AppSettings.SplitLines(this.settings.LeftTabs), this.settings.LeftActiveTab, home);
         await this.RestoreTabs(this.Right, AppSettings.SplitLines(this.settings.RightTabs), this.settings.RightActiveTab, DefaultRightPath(home));
         if (!this.settings.PlaceTabsSeeded)
@@ -381,20 +381,29 @@ public partial class MainViewModel : ObservableObject,
 
     public void OnDisappearing() => this.listingSettings = (this.settings.ShowHidden, this.settings.FriendlySizes, this.settings.MotionFileIcons);
 
+    static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
+
     static string DefaultRightPath(string home)
     {
+        if (IsMobile)
+            return home;
+
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         return Directory.Exists(docs) && docs != home ? docs : home;
     }
 
     async Task RestoreTabs(PanelViewModel panel, IReadOnlyList<string> lines, int active, string fallback)
     {
+        // iOS moves the app's container on every install and update, so a saved folder inside it is gone - and a
+        // folder added with Add Folder may have been removed. Desktop keeps them (a volume may come back).
+        if (IsMobile)
+            lines = lines.Where(x => this.StillThere(TabState.Parse(x).Path)).ToList();
         if (lines.Count == 0)
             lines = [fallback];
 
         foreach (var state in lines.Select(TabState.Parse))
         {
-            var tab = await panel.AddTabAsync(state.Path, activate: false, locked: state.Locked);
+            var tab = await panel.AddTabAsync(state.Path, activate: false, locked: state.Locked, loadInBackground: RemotePath.IsRemote(state.Path));
             tab.Alias = state.Alias;
             tab.ColorKey = state.Color;
             tab.IconKey = state.Icon;
@@ -402,6 +411,20 @@ public partial class MainViewModel : ObservableObject,
         }
 
         panel.ActiveTab = panel.Tabs[Math.Clamp(active, 0, panel.Tabs.Count - 1)];
+    }
+
+    // a server is checked when the tab opens; a folder in an archive is there while the archive is
+    bool StillThere(string path)
+    {
+        try
+        {
+            // Resolve throws when there's neither a folder nor an archive on the way
+            return this.vfs.Resolve(path).Kind != VfsKind.Local || Directory.Exists(path);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return false;
+        }
     }
 
     // the places used to be drive bar buttons: they come back as locked tabs, after whatever was open already
@@ -669,6 +692,16 @@ public partial class MainViewModel : ObservableObject,
     }
 
     static bool CanBrowse(FileEntry entry) => entry.IsArchive && !entry.IsInArchive && !entry.IsRemote;
+
+    /// <summary>Whether opening the item goes into it (a folder, the parent link, an archive) rather than opening a file.</summary>
+    public static bool OpensAsFolder(FileItemViewModel item)
+        => item.Entry.IsParentLink || item.IsDirectory || CanBrowse(item.Entry) && !ArchiveFormats.IsDocument(item.Entry.Name);
+
+    /// <summary>
+    /// Where Copy / Move go: (title, suggested target, verb) to the target typed or picked, null to cancel. Unset, a
+    /// prompt asks for the path (the desktop's F5 / F6); the mobile head picks from its tabs and places instead.
+    /// </summary>
+    public Func<string, string, string, Task<string?>>? TargetPicker { get; set; }
 
     /// <summary>Primary+PageDown (TC's Ctrl+PgDn): into the archive under the cursor - for a .docx or .xlsx, which Enter opens in its app.</summary>
     [RelayCommand]
@@ -1009,7 +1042,7 @@ public partial class MainViewModel : ObservableObject,
     Task GoParent() => this.Tab?.GoUpAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
-    Task GoHome() => this.ActivePanel.NavigateAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+    Task GoHome() => this.ActivePanel.NavigateAsync(DriveService.HomeFolder);
 
     // ===========================================================================================
     // marking
@@ -1097,7 +1130,7 @@ public partial class MainViewModel : ObservableObject,
             var arg = text.Length > 2 ? text[3..].Trim().Trim('"') : "~";
             var target = arg switch
             {
-                "~" or "" => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "~" or "" => DriveService.HomeFolder,
                 "-" => tab.CanGoBack ? null : tab.Path,
                 _ => Path.IsPathRooted(arg) || arg.StartsWith('~') ? arg : Path.Combine(tab.Path, arg)
             };
@@ -1168,7 +1201,7 @@ public partial class MainViewModel : ObservableObject,
     void CloseOutput() => this.ShowOutput = false;
 
     [RelayCommand]
-    void OpenTerminal() => ShellLauncher.OpenTerminal(this.vfs.Resolve(this.ActivePanel.Path) is { IsArchive: false, IsRemote: false } l ? l.Path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+    void OpenTerminal() => ShellLauncher.OpenTerminal(this.vfs.Resolve(this.ActivePanel.Path) is { IsArchive: false, IsRemote: false } l ? l.Path : DriveService.HomeFolder);
 
     [RelayCommand]
     void RevealInFileManager()
@@ -1348,7 +1381,9 @@ public partial class MainViewModel : ObservableObject,
         if (sources.Count == 1 && move && this.InactivePanel.Path == tab.Path)
             defaultTarget = sources[0].Name; // F6 with both panels on the same folder == rename
 
-        var input = await this.dialogs.Prompt(title, move ? L.Op_MoveTo : L.Op_CopyTo, defaultTarget, verb);
+        var input = this.TargetPicker != null
+            ? await this.TargetPicker(title, defaultTarget, verb)
+            : await this.dialogs.Prompt(title, move ? L.Op_MoveTo : L.Op_CopyTo, defaultTarget, verb);
         if (String.IsNullOrWhiteSpace(input))
             return;
 
@@ -1593,8 +1628,8 @@ public partial class MainViewModel : ObservableObject,
         if (tab == null || items.Count == 0)
             return;
 
-        // servers have no trash - asked as a permanent delete
-        trash = trash && !tab.IsArchive && !tab.IsRemote;
+        // servers, archives and a platform without one (Android) have no trash - asked as a permanent delete
+        trash = trash && !tab.IsArchive && !tab.IsRemote && this.ops.CanTrash;
         var what = What(items);
         if (this.settings.ConfirmDelete || !trash)
         {
@@ -1884,7 +1919,7 @@ public partial class MainViewModel : ObservableObject,
     // ===========================================================================================
 
     [RelayCommand]
-    Task Find() => this.navigator.NavigateTo<SearchViewModel>(vm => vm.StartPath = this.vfs.Resolve(this.ActivePanel.Path) is { IsArchive: false, IsRemote: false } l ? l.Path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+    Task Find() => this.navigator.NavigateTo<SearchViewModel>(vm => vm.StartPath = this.vfs.Resolve(this.ActivePanel.Path) is { IsArchive: false, IsRemote: false } l ? l.Path : DriveService.HomeFolder);
 
     [RelayCommand]
     async Task MultiRename()

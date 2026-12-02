@@ -123,15 +123,19 @@ public partial class ConnectionsViewModel(
         }
     }
 
-    /// <summary>A server found on the network: SMB mounts through the OS, the rest become a new saved connection.</summary>
+    // phones have no OS-level SMB mounts: shares open through the app's own SMB client, as a saved connection
+    static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
+
+    /// <summary>A server found on the network: SMB mounts through the OS (a phone's own client), the rest become a new saved connection.</summary>
     [RelayCommand]
     Task ConnectNearby(NetworkServer server)
     {
-        if (server.Kind == NetworkServiceKind.Smb)
+        if (server.Kind == NetworkServiceKind.Smb && !IsMobile)
             return this.MountShare(server.Host, null);
 
         var protocol = server.Kind switch
         {
+            NetworkServiceKind.Smb => RemoteProtocol.Smb,
             NetworkServiceKind.Sftp => RemoteProtocol.Sftp,
             NetworkServiceKind.WebDav => RemoteProtocol.WebDav,
             NetworkServiceKind.WebDavs => RemoteProtocol.WebDavs,
@@ -164,7 +168,14 @@ public partial class ConnectionsViewModel(
             await dialogs.Alert(L.Connections_ShareTitle, L.Connections_ShareInvalid);
             return;
         }
-        await this.MountShare(uri.Host, Uri.UnescapeDataString(uri.AbsolutePath.Trim('/')));
+        var share = Uri.UnescapeDataString(uri.AbsolutePath.Trim('/'));
+        if (IsMobile)
+        {
+            var draft = new RemoteConnection { Name = uri.Host, Protocol = RemoteProtocol.Smb, Host = uri.Host, StartPath = "/" + share };
+            await navigator.NavigateTo<ConnectionEditViewModel>(vm => vm.Load(draft, isNew: true));
+            return;
+        }
+        await this.MountShare(uri.Host, share);
     }
 
     async Task MountShare(string host, string? share)

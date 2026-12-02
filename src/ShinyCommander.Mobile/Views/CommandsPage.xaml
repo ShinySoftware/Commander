@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:services="clr-namespace:ShinyCommander.Services"
+             xmlns:local="clr-namespace:ShinyCommander"
+             xmlns:views="clr-namespace:ShinyCommander.Views"
+             x:Class="ShinyCommander.Views.CommandsPage"
+             SafeAreaEdges="Container"
+             BackgroundColor="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}">
+
+    <!-- More: the ribbon's commands, grouped by its tabs (Files, Select, View, Go, Tools) -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid Padding="12,8" ColumnDefinitions="*,Auto">
+            <Label Text="{local:Tr Mobile_Commands}" FontSize="20" FontAttributes="Bold" VerticalTextAlignment="Center" />
+            <Border Grid.Column="1" Style="{StaticResource Chip}" HeightRequest="36" Padding="8,0" AutomationId="CommandsDone">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCloseTapped" /></Border.GestureRecognizers>
+                <Label Text="{local:Tr Common_Done}" TextColor="{StaticResource Accent}" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <CollectionView x:Name="List" AutomationId="CommandList" Grid.Row="1" IsGrouped="True" SelectionMode="None" Margin="8,0">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="views:CommandGroup">
+                    <Label Text="{Binding Name}" Style="{StaticResource SectionTitle}" Padding="10,16,10,6" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="services:AppCommand">
+                    <Grid Padding="12,0" HeightRequest="48" AutomationId="{Binding Key, StringFormat='Command:{0}'}" ColumnDefinitions="28,*" ColumnSpacing="12"
+                          BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}">
+                        <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></Grid.GestureRecognizers>
+                        <shiny:MotionIconView Icon="{Binding Icon}" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Text}" FontSize="16" VerticalTextAlignment="Center" />
+                        <BoxView Grid.ColumnSpan="2" Style="{StaticResource Hairline}" Margin="40,0,0,0" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

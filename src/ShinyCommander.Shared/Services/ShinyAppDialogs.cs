@@ -97,7 +97,12 @@ public class ShinyAppDialogs(IDialogService dialogs, IToaster toaster) : IAppDia
     public Task<string?> Prompt(string title, string message, string? initialValue = null, string okText = "OK", string? placeholder = null)
         => this.Run(async () =>
         {
-            var task = dialogs.Prompt(title, message, placeholder, Tr(okText), L.Common_Cancel, initialValue, configure: c => c.MaxWidth = 620);
+            // file and folder names, paths, masks, keys: no autocorrect or capitals on a phone's keyboard
+            var task = dialogs.Prompt(title, message, placeholder, Tr(okText), L.Common_Cancel, initialValue, configure: c =>
+            {
+                c.MaxWidth = 620;
+                c.Keyboard = Keyboard.Create(KeyboardFlags.None);
+            });
             var result = await task;
             return result.Ok ? result.Value : null;
         });

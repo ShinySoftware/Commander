@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<shell:ShinyShell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                  xmlns:shell="clr-namespace:Shiny;assembly=Shiny.Maui.Shell"
+                  xmlns:shiny="http://shiny.net/maui/controls"
+                  xmlns:views="clr-namespace:ShinyCommander.Views"
+                  xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+                  xmlns:conv="clr-namespace:ShinyCommander.Converters"
+                  xmlns:core="clr-namespace:ShinyCommander.Core.Models;assembly=ShinyCommander.Core"
+                  xmlns:local="clr-namespace:ShinyCommander"
+                  x:Class="ShinyCommander.MobileShell"
+                  FlyoutBehavior="Flyout"
+                  FlyoutWidth="300"
+                  FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}"
+                  Shell.NavBarIsVisible="False"
+                  Title="ShinyCommander">
+
+    <Shell.Resources>
+        <conv:DriveIconConverter x:Key="DriveIcon" />
+        <conv:BoolToThemeColorConverter x:Key="BoolColor" />
+    </Shell.Resources>
+
+    <!-- the flyout: where to go (places, picked folders, servers) and the folder tree of the active pane - the
+         desktop's drive chips and its folder tree (Primary+F8) -->
+    <Shell.FlyoutContent>
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="0,8,0,0">
+            <HorizontalStackLayout Grid.Row="0" Spacing="10" Padding="16,8,16,12">
+                <shiny:MotionIconView Icon="folder-open" Trigger="Appear" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                <Label Text="ShinyCommander" FontSize="18" FontAttributes="Bold" VerticalTextAlignment="Center" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout Grid.Row="1" Spacing="0">
+                <Label Text="{local:Tr Mobile_Locations}" Style="{StaticResource SectionTitle}" Padding="16,4,16,6" />
+                <VerticalStackLayout x:Name="LocationList" Spacing="0">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="core:DriveEntry">
+                            <Grid Padding="16,0" HeightRequest="42" ColumnDefinitions="24,*" ColumnSpacing="12" AutomationId="{Binding Name, StringFormat='Location:{0}'}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnLocationTapped" />
+                                    <LongPressGestureRecognizer LongPressed="OnLocationLongPressed" />
+                                </Grid.GestureRecognizers>
+                                <shiny:MotionIconView Icon="{Binding ., Converter={StaticResource DriveIcon}}" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Name}" FontSize="15" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" MaxLines="1" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Grid x:Name="AddFolderRow" AutomationId="AddFolder" Padding="16,0" HeightRequest="42" ColumnDefinitions="24,*" ColumnSpacing="12">
+                    <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnAddFolderTapped" /></Grid.GestureRecognizers>
+                    <shiny:MotionIconView Icon="plus" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{local:Tr Mobile_AddFolder}" FontSize="15" TextColor="{StaticResource Accent}" VerticalTextAlignment="Center" />
+                </Grid>
+                <Grid Padding="16,0" HeightRequest="42" ColumnDefinitions="24,*" ColumnSpacing="12" ClassId="Connections" AutomationId="Flyout_Connections">
+                    <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></Grid.GestureRecognizers>
+                    <shiny:MotionIconView Icon="wifi" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{local:Tr Mobile_Servers}" FontSize="15" VerticalTextAlignment="Center" />
+                </Grid>
+                <Grid Padding="16,0" HeightRequest="42" ColumnDefinitions="24,*" ColumnSpacing="12" ClassId="Settings" AutomationId="Flyout_Settings">
+                    <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnCommandTapped" /></Grid.GestureRecognizers>
+                    <shiny:MotionIconView Icon="settings" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{local:Tr Cmd_Settings}" FontSize="15" VerticalTextAlignment="Center" />
+                </Grid>
+                <BoxView Style="{StaticResource Hairline}" Margin="16,8" VerticalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Label Grid.Row="2" Text="{local:Tr Mobile_Folders}" Style="{StaticResource SectionTitle}" Padding="16,0,16,6" />
+
+            <CollectionView x:Name="FolderTree" Grid.Row="3" SelectionMode="None" ItemSizingStrategy="MeasureFirstItem">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FolderRow">
+                        <Grid ColumnDefinitions="28,Auto,*" ColumnSpacing="6" HeightRequest="38" Padding="{Binding Indent}" AutomationId="{Binding Name, StringFormat='Tree:{0}'}"
+                              BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolColor}, ConverterParameter='CursorInactive|Transparent'}">
+                            <!-- the whole row opens the folder (a thumb rarely lands on the name); the chevron, over it, expands -->
+                            <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnTreeRowTapped" /></Grid.GestureRecognizers>
+                            <Label Text="{Binding Chevron}" FontSize="14" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Style="{StaticResource Subtle}">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnTreeChevronTapped" /></Label.GestureRecognizers>
+                            </Label>
+                            <shiny:MotionIconView Grid.Column="1" Icon="{Binding Icon}" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="{Binding Name}" FontSize="14" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" MaxLines="1" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </Shell.FlyoutContent>
+
+    <ShellContent ContentTemplate="{DataTemplate views:MainPage}" Route="MainPage" />
+</shell:ShinyShell>
