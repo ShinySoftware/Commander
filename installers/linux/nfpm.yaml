@@ -15,7 +15,7 @@ priority: optional
 maintainer: Shiny Software
 vendor: Shiny Software
 homepage: https://github.com/ShinySoftware/Commander
-license: Proprietary
+license: MIT
 description: |
   Keyboard-first, dual-pane file manager
   In the spirit of Total Commander: archives browsed like folders, multi-rename, directory sync,
