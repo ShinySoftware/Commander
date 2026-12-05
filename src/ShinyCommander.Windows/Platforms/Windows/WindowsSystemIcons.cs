@@ -7,8 +7,8 @@ namespace ShinyCommander;
 
 /// <summary>
 /// Explorer's icons, from the shell's icon list (SHGetFileInfo). Files share one icon per extension, asked for by name
-/// so it needs no file (archive entries get one too); programs, shortcuts, icon files and folders have their own, and
-/// are cached by the shell's icon index so a folder of folders still draws one.
+/// so it needs no file (archive entries get one too), and plain folders share the folder icon; programs, shortcuts, icon
+/// files and special folders have their own, read off the UI thread.
 /// </summary>
 [Singleton]
 sealed class WindowsSystemIcons : ISystemIcons
@@ -17,7 +17,6 @@ sealed class WindowsSystemIcons : ISystemIcons
     static readonly HashSet<string> OwnIcon = new(StringComparer.OrdinalIgnoreCase) { "exe", "lnk", "ico", "cur", "ani", "url", "scr", "cpl", "msc", "appref-ms" };
 
     readonly Dictionary<(string Extension, int Size), ImageSource?> byExtension = [];
-    readonly Dictionary<(int Index, bool Link, int Size), ImageSource?> byIndex = [];
 
     // programs and the shortcuts that start them
     static readonly HashSet<string> Apps = new(StringComparer.OrdinalIgnoreCase) { "exe", "lnk", "appref-ms" };
@@ -27,7 +26,7 @@ sealed class WindowsSystemIcons : ISystemIcons
     public ImageSource? Get(FileEntry entry, int size)
     {
         var sizeFlag = size <= 16 ? SHGFI_SMALLICON : SHGFI_LARGEICON;
-        if (entry.IsInArchive || !entry.IsDirectory && !OwnIcon.Contains(entry.Extension))
+        if (entry.IsInArchive || !entry.IsDirectory && !OwnIcon.Contains(entry.Extension) || IsPlainFolder(entry))
         {
             var ext = entry.IsDirectory ? "\\dir" : entry.Extension.ToLowerInvariant();
             if (!this.byExtension.TryGetValue((ext, size), out var byType))
@@ -40,20 +39,131 @@ sealed class WindowsSystemIcons : ISystemIcons
             return byType;
         }
 
-        var info = new SHFILEINFO();
-        if (SHGetFileInfo(entry.FullPath, 0, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI_SYSICONINDEX | sizeFlag) == IntPtr.Zero)
-            return null;
-
-        var link = entry.Extension.Equals("lnk", StringComparison.OrdinalIgnoreCase);
-        if (!this.byIndex.TryGetValue((info.iIcon, link, size), out var source))
+        // a program's (or shortcut's, or special folder's) own icon means reading the file - a few ms each on the UI
+        // thread, which a folder of programs felt as every row bound. The icon thread reads it and the image view
+        // waits for it instead
+        if (!this.byPath.TryGetValue((entry.FullPath, size), out var source))
         {
-            source = Load(entry.FullPath, 0, sizeFlag | (link ? SHGFI_LINKOVERLAY : 0));
-            this.byIndex[(info.iIcon, link, size)] = source;
+            if (this.byPath.Count > 4000)
+                this.byPath.Clear();
+
+            var path = entry.FullPath;
+            var link = entry.Extension.Equals("lnk", StringComparison.OrdinalIgnoreCase);
+            var png = IconThread.Run(() => LoadPng(path, 0, sizeFlag | (link ? SHGFI_LINKOVERLAY : 0)));
+            source = ImageSource.FromStream(async _ => await png is { } bytes ? new MemoryStream(bytes) : Stream.Null);
+            this.byPath[(entry.FullPath, size)] = source;
         }
         return source;
     }
 
+    readonly Dictionary<(string Path, int Size), ImageSource> byPath = [];
+
+    /// <summary>
+    /// A picture's row icon from Explorer's thumbnail cache, on the icon thread - without it the image view decodes the
+    /// whole photo (megapixels, on every row a folder of pictures binds) to draw it 16 points wide.
+    /// </summary>
+    public ImageSource? GetThumbnail(string path, int size)
+    {
+        // pixels for the sharpest screen it's likely on - the image view scales it down
+        var pixels = size * 2;
+        var png = IconThread.Run(() => RenderThumbnail(path, pixels));
+        return ImageSource.FromStream(async _ => await png is { } bytes ? new MemoryStream(bytes) : File.OpenRead(path));
+    }
+
+    static byte[]? RenderThumbnail(string path, int pixels)
+    {
+        if (SHCreateItemFromParsingName(path, IntPtr.Zero, typeof(IShellItemImageFactory).GUID, out var factory) != 0 || factory == null)
+            return null;
+
+        var bitmap = IntPtr.Zero;
+        try
+        {
+            if (factory.GetImage(new SIZE { cx = pixels, cy = pixels }, SIIGBF_RESIZETOFIT, out bitmap) != 0 || bitmap == IntPtr.Zero)
+                return null;
+
+            var info = new BITMAP();
+            if (GetObject(bitmap, Marshal.SizeOf<BITMAP>(), ref info) == 0)
+                return null;
+
+            var (width, height) = (info.bmWidth, info.bmHeight);
+            var bgra = ReadBits(bitmap, width, height);
+            if (bgra == null)
+                return null;
+
+            if (info.bmBitsPixel < 32 || !HasAlpha(bgra))
+            {
+                // no alpha channel: opaque
+                for (var i = 3; i < bgra.Length; i += 4)
+                    bgra[i] = 255;
+            }
+            else
+            {
+                // the shell's bitmap is premultiplied; PNG isn't
+                for (var i = 0; i < bgra.Length; i += 4)
+                {
+                    var a = bgra[i + 3];
+                    if (a is 0 or 255)
+                        continue;
+                    bgra[i] = (byte)Math.Min(255, bgra[i] * 255 / a);
+                    bgra[i + 1] = (byte)Math.Min(255, bgra[i + 1] * 255 / a);
+                    bgra[i + 2] = (byte)Math.Min(255, bgra[i + 2] * 255 / a);
+                }
+            }
+            return EncodePng(bgra, width, height);
+        }
+        finally
+        {
+            if (bitmap != IntPtr.Zero)
+                DeleteObject(bitmap);
+            Marshal.ReleaseComObject(factory);
+        }
+    }
+
+    /// <summary>One STA thread for the shell - what SHGetFileInfo asks of a background caller (shortcuts resolve through COM).</summary>
+    static class IconThread
+    {
+        static readonly System.Collections.Concurrent.BlockingCollection<Action> Work = [];
+
+        static IconThread()
+        {
+            var thread = new Thread(() =>
+            {
+                foreach (var work in Work.GetConsumingEnumerable())
+                    work();
+            })
+            {
+                IsBackground = true,
+                Name = "Shell icons"
+            };
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+        }
+
+        public static Task<T> Run<T>(Func<T> func)
+        {
+            var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Work.Add(() =>
+            {
+                try { tcs.SetResult(func()); }
+                catch (Exception ex) { tcs.SetException(ex); }
+            });
+            return tcs.Task;
+        }
+    }
+
+    // Explorer only reads a folder's desktop.ini (its own icon) when the folder is read-only or system; the rest share
+    // the folder icon - asking the shell about each one by path costs a disk round trip per row, on the UI thread.
+    // Drive roots and links keep their own (a drive's icon, the link arrow).
+    static bool IsPlainFolder(FileEntry entry)
+        => entry.IsDirectory
+           && !entry.IsSymlink
+           && (entry.Attributes & (FileAttributes.ReadOnly | FileAttributes.System | FileAttributes.ReparsePoint)) == 0
+           && Path.GetPathRoot(entry.FullPath) != entry.FullPath;
+
     static ImageSource? Load(string path, uint attributes, uint flags)
+        => LoadPng(path, attributes, flags) is { } png ? ImageSource.FromStream(() => new MemoryStream(png)) : null;
+
+    static byte[]? LoadPng(string path, uint attributes, uint flags)
     {
         var info = new SHFILEINFO();
         if (SHGetFileInfo(path, attributes, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI_ICON | flags) == IntPtr.Zero || info.hIcon == IntPtr.Zero)
@@ -61,8 +171,7 @@ sealed class WindowsSystemIcons : ISystemIcons
 
         try
         {
-            var png = ToPng(info.hIcon);
-            return png == null ? null : ImageSource.FromStream(() => new MemoryStream(png));
+            return ToPng(info.hIcon);
         }
         finally
         {
@@ -215,7 +324,6 @@ sealed class WindowsSystemIcons : ISystemIcons
     }
 
     const uint SHGFI_ICON = 0x100;
-    const uint SHGFI_SYSICONINDEX = 0x4000;
     const uint SHGFI_LINKOVERLAY = 0x8000;
     const uint SHGFI_LARGEICON = 0x0;
     const uint SHGFI_SMALLICON = 0x1;
@@ -274,6 +382,27 @@ sealed class WindowsSystemIcons : ISystemIcons
         public uint biClrUsed;
         public uint biClrImportant;
     }
+
+    const int SIIGBF_RESIZETOFIT = 0x0;
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct SIZE
+    {
+        public int cx;
+        public int cy;
+    }
+
+    [ComImport]
+    [Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItemImageFactory
+    {
+        [PreserveSig]
+        int GetImage(SIZE size, int flags, out IntPtr phbm);
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = true)]
+    static extern int SHCreateItemFromParsingName(string pszPath, IntPtr pbc, [MarshalAs(UnmanagedType.LPStruct)] Guid riid, [MarshalAs(UnmanagedType.Interface)] out IShellItemImageFactory? ppv);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr SHGetFileInfo(string pszPath, uint dwFileAttributes, ref SHFILEINFO psfi, uint cbFileInfo, uint uFlags);

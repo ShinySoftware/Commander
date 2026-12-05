@@ -111,7 +111,9 @@ public sealed record FileEntry
             Created = created,
             Attributes = attributes,
             UnixMode = mode,
-            IsSymlink = info.LinkTarget != null,
+            // a link is always a reparse point (attributes the listing already has); LinkTarget opens the file to read
+            // its reparse data - on Windows asking it of every entry costs seconds in a big folder
+            IsSymlink = (attributes & FileAttributes.ReparsePoint) != 0 && info.LinkTarget != null,
             IsCloudOnly = !isDir && CloudFiles.IsOnlineOnly(info.FullName, attributes)
         };
     }
