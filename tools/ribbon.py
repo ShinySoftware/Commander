@@ -45,7 +45,7 @@ RIBBON = [
    ("Find",[("Find Files","search","FindCommand","L","Alt+F7")]),
    ("Batch",[("Multi-Rename","edit","MultiRenameCommand","L","Primary+M")]),
    ("Compare",[("Sync Dirs","refresh","SynchronizeCommand","L","Primary+Shift+S"),("Compare Files","activity","CompareFilesCommand","S","Primary+Shift+F2")]),
-   ("App",[("Settings","settings","SettingsCommand","S","Primary+,"),("Keyboard Help","help","HelpCommand","S","F1")]),
+   ("App",[("Settings","settings","SettingsCommand","S","Primary+,"),("Keyboard Help","help","HelpCommand","S","F1"),("Check for Updates","rocket","CheckForUpdatesCommand","S","")]),
  ]),
 ]
 
@@ -72,6 +72,7 @@ def tab_key(key): return "Ribbon_Tab_" + key
 def group_key(title): return "Ribbon_Group_" + re.sub(r"[^A-Za-z0-9]", "", title.title())
 def tr(key): return "{l:Tr " + key + "}"
 def tr_tip(key, sc):
+    if not sc: return tr(key)  # a command without a shortcut: just its name
     # the markup parser treats \ as an escape - "Primary+\\" must arrive doubled
     return "{l:Tr " + key + ", Suffix=' (" + esc(sc).replace("\\", "\\\\") + ")'}"
 
@@ -80,7 +81,7 @@ def shiny_item(text, icon, cmd, size, sc, color):
     sz = 'Large' if size=='L' else 'Small'
     px = 30 if size=='L' else 18
     kind, action = ("RibbonToggleButton", f'IsChecked="{{Binding {STATE[cmd]}}}"') if cmd in STATE else ("RibbonButton", f'Command="{{Binding {cmd}}}"')
-    return f'''                    <shiny:{kind} Text="{tr(cmd_key(cmd))}" Size="{sz}" {action} Shortcut="{esc(sc)}" Tooltip="{tr_tip(cmd_key(cmd), sc)}">
+    return f'''                    <shiny:{kind} Text="{tr(cmd_key(cmd))}" Size="{sz}" {action}{f' Shortcut="{esc(sc)}"' if sc else ""} Tooltip="{tr_tip(cmd_key(cmd), sc)}">
                         <shiny:RibbonButton.IconTemplate>
                             <DataTemplate><shiny:MotionIconView Icon="{icon}" Color="{color}" Trigger="Appear" StrokeWidth="2" WidthRequest="{px}" HeightRequest="{px}" /></DataTemplate>
                         </shiny:RibbonButton.IconTemplate>

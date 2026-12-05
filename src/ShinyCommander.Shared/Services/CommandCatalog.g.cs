@@ -63,6 +63,7 @@ public static partial class CommandCatalog
         new("CompareFiles", "activity", "Primary+Shift+F2", "tools"),
         new("Settings", "settings", "Primary+,", "tools"),
         new("Help", "help", "F1", "tools"),
+        new("CheckForUpdates", "rocket", "", "tools"),
     ];
 
     /// <summary>The command behind a key, on the main view model; null for a key that no longer exists.</summary>
@@ -125,6 +126,7 @@ public static partial class CommandCatalog
         "CompareFiles" => vm.CompareFilesCommand,
         "Settings" => vm.SettingsCommand,
         "Help" => vm.HelpCommand,
+        "CheckForUpdates" => vm.CheckForUpdatesCommand,
         _ => null
     };
 }

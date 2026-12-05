@@ -2,43 +2,109 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:shiny="http://shiny.net/maui/controls"
-             xmlns:md="http://shiny.net/maui/markdown"
              xmlns:l="clr-namespace:ShinyCommander"
+             xmlns:views="clr-namespace:ShinyCommander.Views"
              x:Class="ShinyCommander.Views.UpdatePage"
-             Title="{l:Tr Update_WindowTitle}"
-             BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}">
+             Title="{l:Tr Update_WindowTitle}">
 
-    <!-- the progress and the error line are on the page from the start and only shown when needed:
-         the AppKit head never realises views added to a page that is already on screen -->
-    <Grid Padding="24,20" RowSpacing="14" RowDefinitions="Auto,*,Auto,Auto,Auto,Auto">
-        <VerticalStackLayout Spacing="4">
-            <Label Text="{l:Tr Update_Heading}" FontSize="20" FontAttributes="Bold" />
-            <Label x:Name="VersionLabel" Style="{StaticResource Subtle}" FontSize="13" />
-            <Label x:Name="ReleasedLabel" Style="{StaticResource Subtle}" />
-        </VerticalStackLayout>
+    <ContentPage.Resources>
+        <Color x:Key="Teal">#14B8A6</Color>
 
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
-            <md:MarkdownView x:Name="Notes" Theme="{AppThemeBinding Light={StaticResource MarkdownLight}, Dark={StaticResource MarkdownDark}}" Padding="14,10" />
-        </Border>
+        <Style x:Key="Pill" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 9" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="HeightRequest" Value="20" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="PillText" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Caption" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CharacterSpacing" Value="1" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+        </Style>
+    </ContentPage.Resources>
 
-        <Label Grid.Row="2" Text="{l:Tr Update_ViewOnGitHub}" TextColor="{StaticResource Accent}" FontSize="12">
-            <Label.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnGitHubTapped" />
-            </Label.GestureRecognizers>
-        </Label>
+    <!-- The header's and footer's rows are fixed: GraphicsViews (the washes, the progress bar, the icons) measure far
+         taller than they draw on the AppKit head, hidden or not, so an Auto row grows. The footer's is taller while
+         installing (UpdatePage.xaml.cs). The progress and the error line are on the page from the start and only shown
+         when needed: the AppKit head never realises views added to a page that is already on screen. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="176" />
+            <RowDefinition Height="*" />
+            <RowDefinition x:Name="FooterRow" Height="76" />
+        </Grid.RowDefinitions>
 
-        <shiny:ProgressBar x:Name="Progress" Grid.Row="3" Maximum="1" TrackHeight="5" IsVisible="False" />
-        <Label x:Name="Status" Grid.Row="4" Style="{StaticResource Subtle}" IsVisible="False" />
+        <!-- the icon on a wash of colour, "Update available", the version and its title, and what you have -->
+        <Grid>
+            <views:WashView Color="{AppThemeBinding Light=#2E2F6FDE, Dark=#522F6FDE}" Reach="0.9" />
+            <views:WashView Color="{AppThemeBinding Light=#1F8B5CF6, Dark=#388B5CF6}" FromRight="True" Reach="0.75" />
 
-        <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
-            <CheckBox x:Name="DontShow" VerticalOptions="Center" />
-            <Label Grid.Column="1" Text="{l:Tr Update_DontShowAgain}" VerticalOptions="Center">
-                <Label.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnDontShowTapped" />
-                </Label.GestureRecognizers>
-            </Label>
-            <shiny:ShinyButton x:Name="LaterButton" Grid.Column="3" Text="{l:Tr Update_Later}" Appearance="Tonal" Clicked="OnLaterClicked" />
-            <shiny:ShinyButton x:Name="InstallButton" Grid.Column="4" Text="{l:Tr Update_InstallAndRestart}" Appearance="Filled" Clicked="OnInstallClicked" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18" Padding="28,0" VerticalOptions="Center">
+                <Image x:Name="Icon" WidthRequest="76" HeightRequest="76" VerticalOptions="Center" />
+
+                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                    <Label x:Name="AvailableLabel" Style="{StaticResource Caption}" TextColor="{StaticResource Teal}" />
+                    <Label x:Name="TitleLabel" FontSize="26" FontAttributes="Bold" />
+                    <Label x:Name="HeadlineLabel" Style="{StaticResource Subtle}" FontSize="15" />
+                    <HorizontalStackLayout Spacing="6" Margin="0,6,0,0">
+                        <Border Style="{StaticResource Pill}" BackgroundColor="{StaticResource Accent}">
+                            <Label x:Name="NewVersionLabel" Style="{StaticResource PillText}" TextColor="White" />
+                        </Border>
+                        <Border Style="{StaticResource Pill}" BackgroundColor="{AppThemeBinding Light={StaticResource HeaderLight}, Dark={StaticResource HeaderDark}}">
+                            <Label x:Name="YouHaveLabel" Style="{StaticResource PillText}" TextColor="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                        </Border>
+                        <Label x:Name="ReleasedLabel" Style="{StaticResource Subtle}" FontSize="11" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+
+            <BoxView Style="{StaticResource Hairline}" />
+        </Grid>
+
+        <!-- the notes: this release's, or each missed release's in a card of its own -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="NotesStack" Spacing="16" Padding="28,20,28,24">
+                <Label x:Name="WhatsNewLabel" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Don't show again and View on GitHub on the left, Later and Install on the right; the progress over them -->
+        <Grid Grid.Row="2" Style="{StaticResource Toolbar}">
+            <BoxView Style="{StaticResource Hairline}" VerticalOptions="Start" />
+            <VerticalStackLayout Spacing="10" Padding="28,14,28,16">
+                <shiny:ProgressBar x:Name="Progress" Maximum="1" TrackHeight="6" IsVisible="False" />
+                <Label x:Name="Status" Style="{StaticResource Subtle}" IsVisible="False" />
+
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                    <CheckBox x:Name="DontShow" Margin="-4,0,0,0" />
+                    <Label Grid.Column="1" Text="{l:Tr Update_DontShowAgain}" Style="{StaticResource Subtle}" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDontShowTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <HorizontalStackLayout Grid.Column="2" Spacing="4" Margin="12,0,0,0" VerticalOptions="Center">
+                        <shiny:MotionIconView Icon="external-link" Color="{StaticResource Accent}" WidthRequest="12" HeightRequest="12" VerticalOptions="Center">
+                            <shiny:MotionIconView.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGitHubTapped" />
+                            </shiny:MotionIconView.GestureRecognizers>
+                        </shiny:MotionIconView>
+                        <Label Text="{l:Tr Update_ViewOnGitHub}" TextColor="{StaticResource Accent}" FontSize="12" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnGitHubTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                    <shiny:ShinyButton x:Name="LaterButton" Grid.Column="4" Text="{l:Tr Update_Later}" Appearance="Tonal" Clicked="OnLaterClicked" />
+                    <shiny:ShinyButton x:Name="InstallButton" Grid.Column="5" Text="{l:Tr Update_InstallAndRestart}" Appearance="Filled" Clicked="OnInstallClicked" />
+                </Grid>
+            </VerticalStackLayout>
         </Grid>
     </Grid>
 </ContentPage>

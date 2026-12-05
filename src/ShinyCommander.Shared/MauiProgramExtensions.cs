@@ -81,7 +81,7 @@ public static class MauiProgramExtensions
 
         builder.Services.AddSingleton<FileColumns>();
         builder.Services.AddBuiltInFileColumns();
-        // for UpdateService's hourly check
+        // for UpdateService's timed checks
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton(sp => sp.GetRequiredService<IDispatcherProvider>().GetForCurrentThread()!);
 

@@ -278,6 +278,9 @@
   <data name="Cmd_CompareFiles" xml:space="preserve">
     <value>Compare Files</value>
   </data>
+  <data name="Cmd_CheckForUpdates" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
   <data name="Cmd_Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
@@ -1508,12 +1511,19 @@ Quitting stops them part-way and ends every shared folder. What's already been c
   <data name="Help_Title" xml:space="preserve">
     <value>Keyboard reference</value>
   </data>
-  <data name="Update_Heading" xml:space="preserve">
-    <value>A new version of ShinyCommander is available</value>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Update available</value>
   </data>
-  <data name="Update_Version" xml:space="preserve">
-    <value>Version {0} - you have {1}</value>
-    <comment>{0} = new version, {1} = installed version</comment>
+  <data name="Update_YouHave" xml:space="preserve">
+    <value>You have {0}</value>
+    <comment>{0} = installed version</comment>
+  </data>
+  <data name="Update_WhatsNew" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="Update_WhatsNewSince" xml:space="preserve">
+    <value>What's new since {0}</value>
+    <comment>{0} = installed version</comment>
   </data>
   <data name="Update_Released" xml:space="preserve">
     <value>Released {0}</value>

@@ -92,12 +92,11 @@ public partial class App : Application
             if (this.started)
                 return;
             this.started = true;
-#if DEBUG
-            // a test run never goes to GitHub or pops a window over the panels
-            if (Testing.UiTestMode.IsEnabled)
-                return;
-#endif
+#if !DEBUG
+            // no checks in a debug build: its version isn't a release, so every release would look newer (a test run
+            // would also get a window over the panels). Check for Updates still asks by hand.
             this.updates.Start();
+#endif
         };
         return window;
     }
@@ -114,8 +113,8 @@ public partial class App : Application
         var window = new Window(new UpdatePage(this.updates, release))
         {
             Title = L.Update_WindowTitle,
-            Width = 560,
-            Height = 620
+            Width = 600,
+            Height = 680
         };
         window.Destroying += (_, _) =>
         {
@@ -196,6 +195,9 @@ public partial class App : Application
 
     /// <summary>The Sharing window, while it's open.</summary>
     public Window? SharingWindow => this.sharingWindow;
+
+    /// <summary>The update window, while it's open.</summary>
+    public Window? UpdateWindow => this.updateWindow;
 
     /// <summary>Closes the Sharing window if it's open (the shares carry on).</summary>
     public void CloseSharing()

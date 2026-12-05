@@ -41,6 +41,10 @@
                           Exclude="$(CommanderSharedDir)bin\**;$(CommanderSharedDir)obj\**"
                           Link="Shared\%(RecursiveDir)%(Filename)%(Extension)"
                           LogicalName="ShinyCommander.%(Filename).resources" />
+        <!-- the update window's header: a 256 px copy of Resources/AppIcon/appicon.png (the MauiIcon is only the bundle's) -->
+        <EmbeddedResource Include="$(CommanderSharedDir)Resources\AppIcon\appicon-256.png"
+                          Link="Shared\Resources\AppIcon\appicon-256.png"
+                          LogicalName="ShinyCommander.AppIcon.png" />
     </ItemGroup>
 
     <ItemGroup>

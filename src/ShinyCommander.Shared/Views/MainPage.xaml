@@ -460,6 +460,11 @@
                             <DataTemplate><shiny:MotionIconView Icon="help" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" /></DataTemplate>
                         </shiny:RibbonButton.IconTemplate>
                     </shiny:RibbonButton>
+                    <shiny:RibbonButton Text="{l:Tr Cmd_CheckForUpdates}" Size="Small" Command="{Binding CheckForUpdatesCommand}" Tooltip="{l:Tr Cmd_CheckForUpdates}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="rocket" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
                 </shiny:RibbonGroup>
             </shiny:RibbonTab>
         </shiny:Ribbon>
@@ -1227,6 +1232,16 @@
                                             <Label Text="{l:Tr Cmd_Help}" Style="{StaticResource RibbonText}" VerticalTextAlignment="Center" />
                                         </HorizontalStackLayout>
                                         <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding HelpCommand}" /></Label.GestureRecognizers></Label>
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource RibbonSmall}" AutomationId="ribbon-CheckForUpdates" ToolTipProperties.Text="{l:Tr Cmd_CheckForUpdates}">
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding CheckForUpdatesCommand}" /></Border.GestureRecognizers>
+                                    <Grid>
+                                        <HorizontalStackLayout Spacing="6">
+                                            <shiny:MotionIconView Icon="rocket" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                            <Label Text="{l:Tr Cmd_CheckForUpdates}" Style="{StaticResource RibbonText}" VerticalTextAlignment="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding CheckForUpdatesCommand}" /></Label.GestureRecognizers></Label>
                                     </Grid>
                                 </Border>
                                 </VerticalStackLayout>

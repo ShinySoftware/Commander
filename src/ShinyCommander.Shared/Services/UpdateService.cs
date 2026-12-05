@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace ShinyCommander.Services;
 
 /// <summary>
-/// New releases, from the repo's GitHub releases (public, no token needed). Checked at launch and once an
-/// hour after (the app can stay open for days), or on demand from Settings.
+/// New releases, from the repo's GitHub releases (public, no token needed). Checked at launch and every ten minutes
+/// after (the app can stay open for days) - not in a debug build - or on demand from the ribbon and Settings.
 /// </summary>
 /// <remarks>
 /// Prereleases count. A release is only offered when it carries this head's download (see
@@ -16,7 +16,7 @@ namespace ShinyCommander.Services;
 public sealed class UpdateService
 {
     const string ReleasesUrl = "https://api.github.com/repos/ShinySoftware/Commander/releases?per_page=20";
-    static readonly TimeSpan CheckEvery = TimeSpan.FromHours(1);
+    static readonly TimeSpan CheckEvery = TimeSpan.FromMinutes(10);
 
     readonly AppSettings settings;
     readonly IAppUpdater? updater;
@@ -24,9 +24,9 @@ public sealed class UpdateService
     readonly TimeProvider time;
     readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(20) };
     ITimer? timer;
-    /// <summary>The check in flight, so a click on Check for Updates during the hourly one waits on it.</summary>
+    /// <summary>The check in flight, so a click on Check for Updates during the timed one waits on it.</summary>
     Task<bool>? checking;
-    /// <summary>The release last announced through <see cref="Found"/>, so an hourly check doesn't ask twice.</summary>
+    /// <summary>The release last announced through <see cref="Found"/>, so a timed check doesn't ask twice.</summary>
     string? announced;
 
     public UpdateService(AppSettings settings, IEnumerable<IAppUpdater> updaters, IDispatcher dispatcher, TimeProvider time)
@@ -65,7 +65,7 @@ public sealed class UpdateService
     /// <summary>A newer release turned up that the user hasn't said not to show again. Raised once per release.</summary>
     public event EventHandler<AppRelease>? Found;
 
-    /// <summary>Checks now, then once an hour. Does nothing where there's no updater.</summary>
+    /// <summary>Checks now, then every ten minutes. Does nothing where there's no updater.</summary>
     public void Start()
     {
         if (this.updater == null || this.timer != null)
@@ -109,9 +109,24 @@ public sealed class UpdateService
         }
         catch
         {
-            // Offline, rate limited or GitHub having a moment: the next hour's check will do.
+            // Offline, rate limited or GitHub having a moment: the next timed check will do.
             return false;
         }
+    }
+
+    /// <summary>
+    /// Check for Updates, asked for by hand: opens the release's window when there is one - even one marked "Don't
+    /// show again", which only stops the automatic window - and says what came of it otherwise.
+    /// </summary>
+    public async Task<UpdateCheck> CheckByHandAsync()
+    {
+        if (this.Available == null && !await this.CheckAsync().ConfigureAwait(true))
+            return UpdateCheck.Unreachable;
+        if (this.Available is not { } release)
+            return UpdateCheck.UpToDate;
+
+        this.ShowRelease?.Invoke(release);
+        return UpdateCheck.Available;
     }
 
     /// <summary>Installs <see cref="Available"/>. On success the app quits and restarts as the new version.</summary>
@@ -138,34 +153,63 @@ public sealed class UpdateService
     {
         using var doc = JsonDocument.Parse(await this.http.GetStringAsync(ReleasesUrl).ConfigureAwait(true));
 
-        AppRelease? newest = null;
-        foreach (var r in doc.RootElement.EnumerateArray())
-        {
-            if (r.GetProperty("draft").GetBoolean() || r.GetProperty("tag_name").GetString() is not { } tag)
-                continue;
+        // Published releases carrying this head's download: a release still being built has none yet.
+        var releases = doc.RootElement.EnumerateArray()
+            .Where(r => !r.GetProperty("draft").GetBoolean() && r.GetProperty("tag_name").GetString() is { Length: > 0 })
+            .Select(r => Parse(r, updater))
+            .OfType<AppRelease>()
+            .Where(r => ReleaseVersion.Compare(r.Version, "0") != null)
+            .ToList();
 
-            var version = tag.TrimStart('v', 'V');
-            var assetName = updater.AssetName(version);
-            var download = r.GetProperty("assets").EnumerateArray()
-                .Where(a => a.GetProperty("name").GetString() == assetName)
-                .Select(a => a.GetProperty("browser_download_url").GetString())
-                .FirstOrDefault();
-            if (download == null || ReleaseVersion.Compare(version, "0") == null)
-                continue;
+        var newest = releases.Aggregate((AppRelease?)null, (best, r) => best == null || ReleaseVersion.Compare(r.Version, best.Version) > 0 ? r : best);
+        if (newest == null)
+            return null;
 
-            if (newest == null || ReleaseVersion.Compare(version, newest.Version) > 0)
-            {
-                newest = new AppRelease(
-                    version,
-                    r.GetProperty("name").GetString() is { Length: > 0 } name ? name : $"ShinyCommander {version}",
-                    r.GetProperty("body").GetString() ?? "",
-                    r.GetProperty("published_at").GetDateTimeOffset(),
-                    r.GetProperty("prerelease").GetBoolean(),
-                    new Uri(r.GetProperty("html_url").GetString()!),
-                    new Uri(download)
-                );
-            }
-        }
-        return newest;
+        var missed = releases
+            .Where(r => r == newest || (!r.IsPrerelease && ReleaseVersion.Compare(r.Version, this.CurrentVersion) > 0 && ReleaseVersion.Compare(r.Version, newest.Version) < 0))
+            .OrderByDescending(r => r.Version, Comparer<string>.Create((a, b) => ReleaseVersion.Compare(a, b) ?? 0))
+            .Select(r => new ReleaseNotes(r.Version, r.Headline, r.Notes, r.PublishedAt))
+            .ToList();
+        return newest with { Missed = missed };
     }
+
+    static AppRelease? Parse(JsonElement r, IAppUpdater updater)
+    {
+        var version = r.GetProperty("tag_name").GetString()!.TrimStart('v', 'V');
+        var assetName = updater.AssetName(version);
+        var download = r.GetProperty("assets").EnumerateArray()
+            .Where(a => a.GetProperty("name").GetString() == assetName)
+            .Select(a => a.GetProperty("browser_download_url").GetString())
+            .FirstOrDefault();
+        if (download == null)
+            return null;
+
+        return new AppRelease(
+            version,
+            r.GetProperty("name").GetString() is { Length: > 0 } name ? name : $"ShinyCommander {version}",
+            Tidy(r.GetProperty("body").GetString() ?? ""),
+            r.GetProperty("published_at").GetDateTimeOffset(),
+            r.GetProperty("prerelease").GetBoolean(),
+            new Uri(r.GetProperty("html_url").GetString()!),
+            new Uri(download)
+        );
+    }
+
+    /// <summary>
+    /// The notes without GitHub's "**Full Changelog**: compare link" line: a link to a diff means nothing in the
+    /// update window.
+    /// </summary>
+    internal static string Tidy(string notes)
+        => String.Join('\n', notes.ReplaceLineEndings("\n").Split('\n').Where(line => !line.TrimStart().StartsWith("**Full Changelog**", StringComparison.Ordinal))).Trim();
+}
+
+
+/// <summary>What a check asked for by hand came to.</summary>
+public enum UpdateCheck
+{
+    /// <summary>A newer release; its window is open.</summary>
+    Available,
+    UpToDate,
+    /// <summary>GitHub couldn't be reached (offline, rate limited), or there's nothing to check with.</summary>
+    Unreachable
 }

@@ -278,6 +278,9 @@
   <data name="Cmd_CompareFiles" xml:space="preserve">
     <value>Comparer les fichiers</value>
   </data>
+  <data name="Cmd_CheckForUpdates" xml:space="preserve">
+    <value>Rechercher des mises à jour</value>
+  </data>
   <data name="Cmd_Settings" xml:space="preserve">
     <value>Réglages</value>
   </data>
@@ -1388,11 +1391,19 @@ Quitter les arrête en cours de route et met fin à tous les partages. Ce qui a 
   <data name="Help_Title" xml:space="preserve">
     <value>Raccourcis clavier</value>
   </data>
-  <data name="Update_Heading" xml:space="preserve">
-    <value>Une nouvelle version de ShinyCommander est disponible</value>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Mise à jour disponible</value>
   </data>
-  <data name="Update_Version" xml:space="preserve">
-    <value>Version {0} - vous avez la {1}</value>
+  <data name="Update_YouHave" xml:space="preserve">
+    <value>Vous avez la {0}</value>
+    <comment>{0} = installed version</comment>
+  </data>
+  <data name="Update_WhatsNew" xml:space="preserve">
+    <value>Nouveautés</value>
+  </data>
+  <data name="Update_WhatsNewSince" xml:space="preserve">
+    <value>Nouveautés depuis la {0}</value>
+    <comment>{0} = installed version</comment>
   </data>
   <data name="Update_Released" xml:space="preserve">
     <value>Publiée le {0}</value>

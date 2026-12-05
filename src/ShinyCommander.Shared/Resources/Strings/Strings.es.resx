@@ -278,6 +278,9 @@
   <data name="Cmd_CompareFiles" xml:space="preserve">
     <value>Comparar archivos</value>
   </data>
+  <data name="Cmd_CheckForUpdates" xml:space="preserve">
+    <value>Buscar actualizaciones</value>
+  </data>
   <data name="Cmd_Settings" xml:space="preserve">
     <value>Configuración</value>
   </data>
@@ -1388,11 +1391,19 @@ Salir las detiene a medias y termina todas las carpetas compartidas. Lo que ya s
   <data name="Help_Title" xml:space="preserve">
     <value>Referencia de teclado</value>
   </data>
-  <data name="Update_Heading" xml:space="preserve">
-    <value>Hay una nueva versión de ShinyCommander disponible</value>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Actualización disponible</value>
   </data>
-  <data name="Update_Version" xml:space="preserve">
-    <value>Versión {0} - tienes la {1}</value>
+  <data name="Update_YouHave" xml:space="preserve">
+    <value>Tienes la {0}</value>
+    <comment>{0} = installed version</comment>
+  </data>
+  <data name="Update_WhatsNew" xml:space="preserve">
+    <value>Novedades</value>
+  </data>
+  <data name="Update_WhatsNewSince" xml:space="preserve">
+    <value>Novedades desde la {0}</value>
+    <comment>{0} = installed version</comment>
   </data>
   <data name="Update_Released" xml:space="preserve">
     <value>Publicada el {0}</value>

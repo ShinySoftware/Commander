@@ -162,6 +162,20 @@ public sealed class Commander(AgentClient client)
         return String.IsNullOrEmpty(text) ? null : Convert.FromBase64String(text);
     }
 
+    /// <summary>Light, dark or back to the system's ("unspecified") for the whole app.</summary>
+    public Task<AppState> Theme(string name) => this.Call("theme", new { name });
+
+    /// <summary>Opens the update window for a made-up release - three releases' notes when <paramref name="missed"/>.</summary>
+    public Task<AppState> UpdateWindow(bool missed = true, bool close = false) => this.Call("update_window", new { missed, close });
+
+    /// <summary>The update window drawn natively (macOS), or null.</summary>
+    public async Task<byte[]?> UpdatePng()
+    {
+        await this.Call("update_png");
+        var text = this.LastResult.ValueKind == JsonValueKind.String ? this.LastResult.GetString() : null;
+        return String.IsNullOrEmpty(text) ? null : Convert.FromBase64String(text);
+    }
+
     public Task<AppState> RealDialogs(bool on = true) => this.Call("real_dialogs", new { on });
 
     /// <summary>The state right now, without waiting for the app to settle (e.g. while a real dialog is open).</summary>

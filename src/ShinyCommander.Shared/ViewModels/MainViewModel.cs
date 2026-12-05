@@ -30,6 +30,7 @@ public partial class MainViewModel : ObservableObject,
     readonly IFileClipboard? fileClipboard;
     readonly ISystemFileOperations? systemOps;
     readonly IKeyModifiers? keyModifiers;
+    readonly UpdateService updates;
     CancellationTokenSource? commandCts;
     bool initialized;
 
@@ -51,6 +52,7 @@ public partial class MainViewModel : ObservableObject,
         FileColumns fileColumns,
         FolderSetups folderSetups,
         SharingService sharing,
+        UpdateService updates,
         IFileClipboard? fileClipboard = null,
         IKeyModifiers? keyModifiers = null,
         ISystemFileOperations? systemOps = null
@@ -59,6 +61,7 @@ public partial class MainViewModel : ObservableObject,
         this.systemOps = systemOps;
         this.keyModifiers = keyModifiers;
         this.Sharing = sharing;
+        this.updates = updates;
         this.fileClipboard = fileClipboard;
         this.fileColumns = fileColumns;
         this.folderSetups = folderSetups;
@@ -1972,6 +1975,22 @@ public partial class MainViewModel : ObservableObject,
 
     [RelayCommand]
     Task Settings() => this.navigator.NavigateTo<SettingsViewModel>();
+
+    /// <summary>
+    /// Asks GitHub now: a newer release opens its window, otherwise a toast says it's up to date or couldn't be
+    /// reached. Off where the app can't install its own updates (only macOS can).
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
+    async Task CheckForUpdates()
+    {
+        var result = await this.updates.CheckByHandAsync();
+        if (result == UpdateCheck.UpToDate)
+            await this.dialogs.Toast(L.Settings_UpToDate, ToastKind.Success);
+        else if (result == UpdateCheck.Unreachable)
+            await this.dialogs.Toast(L.Settings_UpdateUnreachable, ToastKind.Warning);
+    }
+
+    bool CanCheckForUpdates() => this.updates.IsSupported;
 
     /// <summary>⌘K / Ctrl+K - saved servers and storage accounts, and the file servers on the network.</summary>
     [RelayCommand]

@@ -153,25 +153,19 @@ public partial class SettingsViewModel(AppSettings settings, KeepAwakeService ke
     [RelayCommand]
     async Task Update()
     {
-        if (updates.Available is { } known)
+        if (updates.Available == null)
+            this.UpdateStatus = L.Settings_Checking;
+
+        var result = await updates.CheckByHandAsync();
+        this.UpdateStatus = result switch
         {
-            updates.ShowRelease?.Invoke(known);
-            return;
-        }
-
-        this.UpdateStatus = L.Settings_Checking;
-        var reached = await updates.CheckAsync();
-        this.UpdateStatus = !reached
-            ? L.Settings_UpdateUnreachable
-            : updates.Available is { } release
-                ? L.Settings_UpdateAvailableFormat(release.DisplayVersion)
-                : L.Settings_UpToDate;
+            UpdateCheck.Unreachable => L.Settings_UpdateUnreachable,
+            UpdateCheck.UpToDate => L.Settings_UpToDate,
+            _ => L.Settings_UpdateAvailableFormat(updates.Available!.DisplayVersion)
+        };
         this.OnPropertyChanged(nameof(this.UpdateButtonText));
-
-        // "Don't show again" only stops the automatic window - asking by hand always shows it
-        if (updates.Available is { } found)
-            updates.ShowRelease?.Invoke(found);
     }
+
     public string RuntimeInfo => $"{System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription} • {System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
 
     public static void ApplyTheme(string? theme)

@@ -47,6 +47,14 @@ public static class UiTestHooks
         Map(ext, "job", "Act on a job in the jobs pane, newest first: { index = 0, action = stop|goto|dismiss|errors|clear }", JobAction);
         Map(ext, "close_window", "Press the main window's close button (macOS) - the quit guard may stop it", CloseWindow);
         Map(ext, "sharing_png", "The Sharing window drawn by AppKit, as base64 PNG (DevFlow can't capture a page whose figures are moving)", SharingPng);
+        Map(ext, "update_window", "Open the update window for a made-up release: { missed = true } shows three releases' notes, false one; { close = true } closes it", UpdateWindow);
+        Map(ext, "theme", "Light or dark for the whole app: { name = light|dark|unspecified }", (_, a) =>
+        {
+            var name = a.TryGetProperty("name", out var n) ? n.GetString() : null;
+            Application.Current!.UserAppTheme = Enum.TryParse<AppTheme>(name, true, out var theme) ? theme : AppTheme.Unspecified;
+            return Task.FromResult<object>(true);
+        });
+        Map(ext, "update_png", "The update window drawn by AppKit, as base64 PNG", (_, _) => Task.FromResult<object>(WindowPng((Application.Current as App)?.UpdateWindow)));
         Map(ext, "sharing", "The shared folders: { port, running, shares: [{ name, id, link, dav, key }] }; { close = true } stops every share and closes the Sharing window", Sharing);
         Map(ext, "culture", "Switch the UI language live: { name = \"fr\" } - text already on screen stays; new pages and dialogs use it. Reset goes back to en", SetCulture);
         Map(ext, "connection", "Save a remote connection (in-memory settings, memory keychain): { protocol, name, host, port, user, secret, start, keyFile, region, endpoint } - returns its start path; { remove = name } deletes one", (_, a) =>
@@ -534,21 +542,61 @@ public static class UiTestHooks
         }
     }
 
-    static Task<object> SharingPng(MainViewModel main, JsonElement args)
+    static Task<object> SharingPng(MainViewModel main, JsonElement args) => Task.FromResult<object>(WindowPng((Application.Current as App)?.SharingWindow));
+
+    /// <summary>A window drawn by AppKit, as base64 PNG; empty when it isn't open (or off macOS).</summary>
+    static string WindowPng(Window? mauiWindow)
     {
 #if MACOS_APPKIT
-        if ((Application.Current as App)?.SharingWindow?.Handler?.PlatformView is AppKit.NSWindow window && window.ContentView is { } view)
+        if (mauiWindow?.Handler?.PlatformView is AppKit.NSWindow window && window.ContentView is { } view)
         {
             var rep = view.BitmapImageRepForCachingDisplayInRect(view.Bounds);
             if (rep != null)
             {
                 view.CacheDisplay(view.Bounds, rep);
                 var png = rep.RepresentationUsingTypeProperties(AppKit.NSBitmapImageFileType.Png);
-                return Task.FromResult<object>(Convert.ToBase64String(png.ToArray()));
+                return Convert.ToBase64String(png.ToArray());
             }
         }
 #endif
-        return Task.FromResult<object>("");
+        return "";
+    }
+
+    static Task<object> UpdateWindow(MainViewModel main, JsonElement args)
+    {
+        var app = (App)Application.Current!;
+        if (args.TryGetProperty("close", out var close) && close.ValueKind == JsonValueKind.True)
+        {
+            if (app.UpdateWindow is { } open)
+                app.CloseWindow(open);
+            return Task.FromResult<object>(true);
+        }
+
+        var missed = !(args.TryGetProperty("missed", out var m) && m.ValueKind == JsonValueKind.False);
+        var page = new Uri("https://github.com/ShinySoftware/Commander/releases");
+        var now = DateTimeOffset.Now;
+        var release = new AppRelease(
+            "9.1.0",
+            "ShinyCommander 9.1.0: Faster folders",
+            "### New\n- Folder listings load **twice as fast**\n- Icons come in as you scroll\n\n### Fixed\n- `Shift+F6` renames in place again\n- Copying to a full disk says so",
+            now,
+            false,
+            page,
+            new Uri(page, "download/v9.1.0/app.zip"));
+        if (missed)
+        {
+            release = release with
+            {
+                Missed =
+                [
+                    new ReleaseNotes(release.Version, release.Headline, release.Notes, now),
+                    new ReleaseNotes("9.0.1", "", "- The ribbon remembers the last tab\n- Fixed a crash opening empty zips", now.AddDays(-12)),
+                    new ReleaseNotes("9.0.0", "Sharing", "Share any folder on your network, with a QR code for your phone.", now.AddDays(-30))
+                ]
+            };
+        }
+        app.ShowUpdate(release);
+        return Task.FromResult<object>(true);
     }
 
     static async Task<object> Sharing(MainViewModel main, JsonElement args)
