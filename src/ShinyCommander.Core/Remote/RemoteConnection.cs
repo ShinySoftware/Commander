@@ -18,7 +18,13 @@ public enum RemoteProtocol
     /// <summary>SMB 2/3 file shares (appended: connections are saved by number).</summary>
     Smb,
     /// <summary>GitHub (or GitHub Enterprise Server) repositories and branches as folders.</summary>
-    GitHub
+    GitHub,
+    /// <summary>GitLab (gitlab.com or self-managed) projects and branches as folders.</summary>
+    GitLab,
+    /// <summary>A Gitea (or Forgejo) server's repositories and branches as folders.</summary>
+    Gitea,
+    /// <summary>Azure DevOps (Services or Server) projects, repositories and branches as folders.</summary>
+    AzureDevOps
 }
 
 /// <summary>
@@ -59,6 +65,9 @@ public sealed record RemoteConnection
 
     public bool IsGitHub => this.Protocol == RemoteProtocol.GitHub;
 
+    /// <summary>A code hosting service - GitHub, GitLab, Gitea or Azure DevOps.</summary>
+    public bool IsForge => Forges.ForgeHosts.KindOf(this.Protocol) != null;
+
     public string Scheme => this.Protocol switch
     {
         RemoteProtocol.Sftp => "sftp",
@@ -69,6 +78,9 @@ public sealed record RemoteConnection
         RemoteProtocol.S3 => "s3",
         RemoteProtocol.Smb => "smb",
         RemoteProtocol.GitHub => "gh",
+        RemoteProtocol.GitLab => "gl",
+        RemoteProtocol.Gitea => "gitea",
+        RemoteProtocol.AzureDevOps => "ado",
         _ => "az"
     };
 
@@ -100,12 +112,10 @@ public sealed record RemoteConnection
             {
                 authority = this.Host.ToLowerInvariant();
             }
-            else if (this.Protocol == RemoteProtocol.GitHub)
+            else if (Forges.ForgeHosts.KindOf(this.Protocol) is { } forge)
             {
-                // gh://login on github.com, gh://login@host on an Enterprise server
-                var host = GitHub.GitHubClient.NormalizeHost(this.Host);
-                var login = this.UserName.Length == 0 ? "github" : Uri.EscapeDataString(this.UserName.ToLowerInvariant());
-                authority = GitHub.GitHubClient.IsDotCom(host) ? login : login + "@" + host;
+                // gh://login on github.com, gh://login@host on an Enterprise server - and the same for the others
+                authority = Forges.ForgeHosts.Authority(forge, this.Host, this.UserName);
             }
             else
             {

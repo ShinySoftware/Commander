@@ -1,4 +1,5 @@
 using System.Net;
+using ShinyCommander.Core.Forges;
 using ShinyCommander.Core.Remote;
 
 namespace ShinyCommander.Core.GitHub;
@@ -9,9 +10,33 @@ namespace ShinyCommander.Core.GitHub;
 /// written, deleted or renamed, a folder made - is one commit on the branch, made through the Git Data API.
 /// Making a folder in a repository makes a branch; in an account, a (private) repository.
 /// </summary>
-public sealed class GitHubProvider(HttpMessageHandler? handler = null) : IRemoteProvider
+public sealed class GitHubProvider(HttpMessageHandler? handler = null) : IForgeProvider
 {
     public IReadOnlyList<RemoteProtocol> Protocols { get; } = [RemoteProtocol.GitHub];
+
+    public ForgeKind Kind => ForgeKind.GitHub;
+
+    public async Task<string> WhoAmIAsync(RemoteConnection connection, string token, CancellationToken ct = default)
+    {
+        using var client = new GitHubClient(token, connection.Host, handler);
+        return (await client.GetUserAsync(ct).ConfigureAwait(false)).Login;
+    }
+
+    public ForgeLocation? Locate(string innerPath)
+    {
+        var at = GitHubPath.Parse(innerPath);
+        if (at.Level < GitHubLevel.Repo)
+            return null;
+        var branch = at.Level == GitHubLevel.Repo || at.Branch == GitHubFileSystem.ReleasesFolder ? null : at.Branch;
+        return new ForgeLocation($"{at.Owner}/{at.Repo}", branch, branch == null ? null : at.File);
+    }
+
+    public string? RepoFromRemote(RemoteConnection connection, string remoteUrl)
+        => GitRemoteUrl.Parse(remoteUrl) is { Segments.Count: 2 } url && url.Host == GitHubClient.NormalizeHost(connection.Host)
+            ? $"{url.Segments[0]}/{url.Segments[1]}"
+            : null;
+
+    public string GitAuthorization(RemoteConnection connection, string token) => GitRemoteUrl.Basic("x-access-token", token);
 
     public async Task<IRemoteFileSystem> ConnectAsync(RemoteConnection connection, string? secret, CancellationToken ct = default)
     {
@@ -32,7 +57,7 @@ public sealed class GitHubProvider(HttpMessageHandler? handler = null) : IRemote
     }
 }
 
-public sealed partial class GitHubFileSystem(GitHubClient client, string login) : IRemoteFileSystem
+public sealed partial class GitHubFileSystem(GitHubClient client, string login) : IRemoteFileSystem, IForgeSession
 {
     /// <summary>How long a branch's tree is trusted before the branch head is checked again.</summary>
     internal static TimeSpan SnapshotLifetime { get; set; } = TimeSpan.FromSeconds(20);
@@ -50,6 +75,8 @@ public sealed partial class GitHubFileSystem(GitHubClient client, string login) 
     public string Login => login;
 
     public GitHubClient Client => client;
+
+    public IForgeService Forge => field ??= new GitHubForge(client, login);
 
     /// <summary>A branch's files at one commit: every entry by path, and each folder's children.</summary>
     sealed record Snapshot(string CommitSha, DateTime Date, Dictionary<string, GitHubTreeEntry> Entries, Dictionary<string, List<GitHubTreeEntry>> Children, bool Truncated)

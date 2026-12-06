@@ -296,22 +296,22 @@ public static class GitRepository
     }
 
     /// <summary>
-    /// Clones into <paramref name="parent"/>/<paramref name="folder"/>. A token (from a GitHub connection) goes to
-    /// git through the environment as an HTTP header for that host only - never on the command line, where other
-    /// programs could read it.
+    /// Clones into <paramref name="parent"/>/<paramref name="folder"/>. An Authorization header (from a saved forge
+    /// connection - <c>IForgeProvider.GitAuthorization</c>) goes to git through the environment for that server only,
+    /// never on the command line, where other programs could read it.
     /// </summary>
-    public static Task CloneAsync(string parent, string url, string folder, string? token, Action<string>? progress, CancellationToken ct = default)
+    public static Task CloneAsync(string parent, string url, string folder, string? authorization, Action<string>? progress, CancellationToken ct = default)
     {
         Dictionary<string, string>? env = null;
-        var remote = ParseGitHubRemote(url);
-        if (token != null && remote != null && url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        var remote = Forges.GitRemoteUrl.Parse(url);
+        var scheme = url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
+        if (authorization != null && remote != null && url.StartsWith(scheme + "://", StringComparison.OrdinalIgnoreCase))
         {
-            var basic = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("x-access-token:" + token));
             env = new Dictionary<string, string>
             {
                 ["GIT_CONFIG_COUNT"] = "1",
-                ["GIT_CONFIG_KEY_0"] = $"http.https://{remote.Host}/.extraheader",
-                ["GIT_CONFIG_VALUE_0"] = "AUTHORIZATION: basic " + basic
+                ["GIT_CONFIG_KEY_0"] = $"http.{scheme}://{remote.Host}/.extraheader",
+                ["GIT_CONFIG_VALUE_0"] = "AUTHORIZATION: " + authorization
             };
         }
         return GitCli.RunCheckedAsync(parent, ["clone", "--progress", url, folder], ct, progress, env);

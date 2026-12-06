@@ -2367,7 +2367,7 @@ public partial class MainViewModel : ObservableObject,
         this.RunGit(
             L.Git_CloneJobFormat(folder),
             new JobDestination(parent, folder),
-            (report, ct) => GitRepository.CloneAsync(parent, url, folder, token, report, ct),
+            (report, ct) => GitRepository.CloneAsync(parent, url, folder, token == null ? null : ShinyCommander.Core.Forges.GitRemoteUrl.Basic("x-access-token", token), report, ct),
             () => panel.NavigateAsync(into));
     }
 
