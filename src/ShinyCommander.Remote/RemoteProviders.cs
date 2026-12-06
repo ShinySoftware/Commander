@@ -14,6 +14,7 @@ public static class RemoteProviders
         new AzureBlobProvider(),
         new SmbProvider(),
         new ShinyCommander.Core.GitHub.GitHubProvider(),
-        new ShinyCommander.Core.Forges.GitLab.GitLabProvider()
+        new ShinyCommander.Core.Forges.GitLab.GitLabProvider(),
+        new ShinyCommander.Core.Forges.AzureDevOps.AzureDevOpsProvider()
     ];
 }
