@@ -13,6 +13,7 @@ public static class RemoteProviders
         new S3Provider(),
         new AzureBlobProvider(),
         new SmbProvider(),
-        new ShinyCommander.Core.GitHub.GitHubProvider()
+        new ShinyCommander.Core.GitHub.GitHubProvider(),
+        new ShinyCommander.Core.Forges.GitLab.GitLabProvider()
     ];
 }
