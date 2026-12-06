@@ -273,6 +273,10 @@
                 <HorizontalStackLayout Grid.Column="4" VerticalOptions="Center">
                     <shiny:PillView Text="{Binding ActiveTab.ArchiveBadge}" IsVisible="{Binding ActiveTab.IsArchive}" Type="Warning" FontSize="10" VerticalOptions="Center" Margin="4,0" />
                     <shiny:PillView Text="{Binding ActiveTab.ArchiveBadge}" IsVisible="{Binding ActiveTab.IsRemote}" Type="Info" FontSize="10" VerticalOptions="Center" Margin="4,0" AutomationId="RemoteBadge" />
+                    <!-- inside a git work tree: the branch, how far from its upstream, how many changes - tap to switch branch -->
+                    <shiny:PillView Text="{Binding ActiveTab.GitBadge}" IsVisible="{Binding ActiveTab.HasGit}" Type="Info" FontSize="10" VerticalOptions="Center" Margin="4,0" AutomationId="GitBadge" ToolTipProperties.Text="{l:Tr Git_BadgeTooltip}">
+                        <shiny:PillView.GestureRecognizers><TapGestureRecognizer Command="{Binding RequestGitBranchCommand}" /></shiny:PillView.GestureRecognizers>
+                    </shiny:PillView>
                     <!-- this folder has its own columns / sort / view mode (FolderSetups) - tap for the menu -->
                     <shiny:PillView Text="{l:Tr FolderSetup_Badge}" IsVisible="{Binding ActiveTab.HasSetup}" Type="Success" FontSize="10" VerticalOptions="Center" Margin="4,0" AutomationId="FolderSetupBadge">
                         <shiny:PillView.GestureRecognizers><TapGestureRecognizer Command="{Binding RequestFolderSetupCommand}" /></shiny:PillView.GestureRecognizers>
@@ -401,7 +405,7 @@
                                 <DataTemplate x:DataType="vm:FileItemViewModel">
                                     <!-- icon + name are real views; the detail columns are drawn (FileDetailsView) - a light
                                          row is what keeps scrolling smooth on the AppKit head -->
-                                    <Grid Padding="8,0" HeightRequest="24" ColumnDefinitions="24,*,Auto" BackgroundColor="{Binding RowState, Converter={StaticResource RowBackground}}">
+                                    <Grid Padding="8,0" HeightRequest="24" ColumnDefinitions="24,*,Auto,Auto" BackgroundColor="{Binding RowState, Converter={StaticResource RowBackground}}">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnRowTapped" />
                                             <TapGestureRecognizer Tapped="OnRowDoubleTapped" NumberOfTapsRequired="2" />
@@ -425,7 +429,9 @@
                                                               HorizontalOptions="Start"
                                                               VerticalOptions="Center" />
                                         <Label Grid.Column="1" ClassId="InlineName" Text="{Binding Name}" Style="{StaticResource RowLabel}" TextColor="{Binding RowState, Converter={StaticResource RowText}}" FontAttributes="{Binding RowState, Converter={StaticResource RowFont}}" />
-                                        <views:FileDetailsView Grid.Column="2" Item="{Binding .}" HeightRequest="24" />
+                                        <Label Grid.Column="2" Text="{Binding GitText}" TextColor="{Binding GitColor}" IsVisible="{Binding HasGitState}" ToolTipProperties.Text="{Binding GitTooltip}"
+                                               FontSize="11" FontAttributes="Bold" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" WidthRequest="18" />
+                                        <views:FileDetailsView Grid.Column="3" Item="{Binding .}" HeightRequest="24" />
                                     </Grid>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>

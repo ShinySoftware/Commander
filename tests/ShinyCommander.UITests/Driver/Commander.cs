@@ -107,6 +107,9 @@ public sealed class Commander(AgentClient client)
 
     public Task<AppState> RemoveConnection(string name) => this.Call("connection", new { remove = name });
 
+    /// <summary>Fills the open GitHub page with made-up pull requests; <paramref name="detail"/> picks conversation / files / checks.</summary>
+    public Task<AppState> GitHubSample(int detail = 0) => this.Call("github_sample", new { detail });
+
     /// <summary>Deletes go to the trash (a test folder, <see cref="TestConfig.TrashDir"/>) until the next reset.</summary>
     public Task<AppState> UseTrash(bool on = true) => this.Call("use_trash", new { on });
 

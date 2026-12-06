@@ -101,6 +101,22 @@ public partial class FileItemViewModel(FileEntry entry, bool friendlySizes) : Ob
     [NotifyPropertyChangedFor(nameof(RowState))]
     public partial bool IsMarked { get; set; }
 
+    /// <summary>Inside a git work tree: what git says about this file (a folder: about what's under it).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GitText), nameof(GitColor), nameof(HasGitState), nameof(GitTooltip))]
+    public partial ShinyCommander.Core.Git.GitFileState GitState { get; set; }
+
+    public bool HasGitState => this.GitState != ShinyCommander.Core.Git.GitFileState.None;
+
+    /// <summary>The badge: a letter for a file, a dot for a folder with changes inside.</summary>
+    public string GitText => this.GitState == ShinyCommander.Core.Git.GitFileState.None ? String.Empty
+        : this.Entry.IsDirectory ? "\u25CF"
+        : GitBadges.Letter(this.GitState);
+
+    public Color GitColor => GitBadges.Tint(this.GitState);
+
+    public string GitTooltip => GitBadges.Describe(this.GitState);
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RowState), nameof(IsActiveCursor), nameof(IsMotionPlaying), nameof(IsTilePlaying), nameof(IconColor))]
     public partial CursorState Cursor { get; set; }

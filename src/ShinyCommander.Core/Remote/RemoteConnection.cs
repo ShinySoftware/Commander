@@ -16,7 +16,9 @@ public enum RemoteProtocol
     S3,
     AzureBlob,
     /// <summary>SMB 2/3 file shares (appended: connections are saved by number).</summary>
-    Smb
+    Smb,
+    /// <summary>GitHub (or GitHub Enterprise Server) repositories and branches as folders.</summary>
+    GitHub
 }
 
 /// <summary>
@@ -29,13 +31,13 @@ public sealed record RemoteConnection
     public required string Name { get; init; }
     public RemoteProtocol Protocol { get; init; }
 
-    /// <summary>Server name or address; for Azure the storage account name.</summary>
+    /// <summary>Server name or address; for Azure the storage account name; for GitHub empty (github.com) or an Enterprise server.</summary>
     public string Host { get; init; } = String.Empty;
 
     /// <summary>0 for the protocol's usual port.</summary>
     public int Port { get; init; }
 
-    /// <summary>User name; for S3 the access key id. Empty for anonymous FTP / public WebDAV.</summary>
+    /// <summary>User name; for S3 the access key id; for GitHub the signed-in login. Empty for anonymous FTP / public WebDAV.</summary>
     public string UserName { get; init; } = String.Empty;
 
     /// <summary>SFTP only: a private key file used instead of a password (the secret is then its passphrase).</summary>
@@ -55,6 +57,8 @@ public sealed record RemoteConnection
 
     public bool IsObjectStorage => this.Protocol is RemoteProtocol.S3 or RemoteProtocol.AzureBlob;
 
+    public bool IsGitHub => this.Protocol == RemoteProtocol.GitHub;
+
     public string Scheme => this.Protocol switch
     {
         RemoteProtocol.Sftp => "sftp",
@@ -64,6 +68,7 @@ public sealed record RemoteConnection
         RemoteProtocol.WebDavs => "davs",
         RemoteProtocol.S3 => "s3",
         RemoteProtocol.Smb => "smb",
+        RemoteProtocol.GitHub => "gh",
         _ => "az"
     };
 
@@ -94,6 +99,13 @@ public sealed record RemoteConnection
             else if (this.Protocol == RemoteProtocol.AzureBlob)
             {
                 authority = this.Host.ToLowerInvariant();
+            }
+            else if (this.Protocol == RemoteProtocol.GitHub)
+            {
+                // gh://login on github.com, gh://login@host on an Enterprise server
+                var host = GitHub.GitHubClient.NormalizeHost(this.Host);
+                var login = this.UserName.Length == 0 ? "github" : Uri.EscapeDataString(this.UserName.ToLowerInvariant());
+                authority = GitHub.GitHubClient.IsDotCom(host) ? login : login + "@" + host;
             }
             else
             {

@@ -1,4 +1,5 @@
 using System.Text;
+using ShinyCommander.Core.Git;
 using ShinyCommander.Core.Platform;
 using Shiny.Mediator;
 
@@ -31,6 +32,7 @@ public partial class MainViewModel : ObservableObject,
     readonly ISystemFileOperations? systemOps;
     readonly IKeyModifiers? keyModifiers;
     readonly UpdateService updates;
+    readonly GitHubAccounts gitHub;
     CancellationTokenSource? commandCts;
     bool initialized;
 
@@ -53,6 +55,7 @@ public partial class MainViewModel : ObservableObject,
         FolderSetups folderSetups,
         SharingService sharing,
         UpdateService updates,
+        GitHubAccounts gitHub,
         IFileClipboard? fileClipboard = null,
         IKeyModifiers? keyModifiers = null,
         ISystemFileOperations? systemOps = null
@@ -62,6 +65,7 @@ public partial class MainViewModel : ObservableObject,
         this.keyModifiers = keyModifiers;
         this.Sharing = sharing;
         this.updates = updates;
+        this.gitHub = gitHub;
         this.fileClipboard = fileClipboard;
         this.fileColumns = fileColumns;
         this.folderSetups = folderSetups;
@@ -109,11 +113,14 @@ public partial class MainViewModel : ObservableObject,
         this.Left = new PanelViewModel(PanelSide.Left, vfs, settings, columns, fileColumns, folderSetups, toolbar);
         this.Right = new PanelViewModel(PanelSide.Right, vfs, settings, columns, fileColumns, folderSetups, toolbar);
         foreach (var panel in new[] { this.Left, this.Right })
+        {
             panel.FolderSetupRequested += async (_, _) =>
             {
                 this.Activate(panel);
                 await this.FolderSetupMenu(panel);
             };
+            panel.GitBranchRequested += this.OnGitBranchRequested;
+        }
         this.Left.PropertyChanged += this.OnPanelPropertyChanged;
         this.Right.PropertyChanged += this.OnPanelPropertyChanged;
         this.Left.TabsChanged += (_, _) => this.SaveState();
@@ -2084,5 +2091,293 @@ public partial class MainViewModel : ObservableObject,
     {
         if (await this.quitGuard.ConfirmAsync())
             Application.Current?.Quit();
+    }
+
+    // ===========================================================================================
+    // Git and GitHub: commit, pull, push, fetch, switch branch and see changes for the work tree the active panel is
+    // in; clone into a panel; and the way to GitHub - its page, or the website for what's under the cursor.
+    // (Kept in this file: Shiny.Maui.Shell generates routes once per partial declaration of a [ShellMap] class.)
+    // ===========================================================================================
+
+    /// <summary>The active panel's work tree, or null (told to the user) when it isn't in one or there's no git.</summary>
+    async Task<string?> RequireRepo()
+    {
+        if (!GitCli.IsAvailable)
+        {
+            await this.dialogs.Toast(L.Git_NotInstalled, ToastKind.Warning);
+            return null;
+        }
+
+        var root = this.Tab?.Git?.Root ?? (this.Tab is { IsRemote: false, IsArchive: false } tab ? GitRepository.FindRoot(tab.Path) : null);
+        if (root == null)
+            await this.dialogs.Toast(L.Git_NotARepo, ToastKind.Warning);
+        return root;
+    }
+
+    /// <summary>A long git command in the jobs pane: its progress lines feed the job, the panels reread afterwards.</summary>
+    void RunGit(string title, JobDestination? destination, Func<Action<string>, CancellationToken, Task> work, Func<Task>? done = null)
+        => this.Jobs.Start(title, FileOperationKind.Git, destination, async (progress, ct) =>
+        {
+            void Report(string line)
+            {
+                var fraction = GitCli.ProgressFraction(line) ?? 0;
+                progress.Report(new OperationProgress(FileOperationKind.Git, line, 0, 0, (int)(fraction * 100), 100));
+            }
+
+            await work(Report, ct);
+            return new OperationResult(1, 0, []);
+        }, job => this.GitFinished(title, job, done));
+
+    async Task GitFinished(string title, JobViewModel job, Func<Task>? done)
+    {
+        await this.RefreshPanels();
+        if (job.State == JobState.Completed)
+        {
+            await this.dialogs.Toast(L.Git_DoneFormat(title), ToastKind.Success);
+            if (done != null)
+                await done();
+        }
+        else if (job.State == JobState.Failed)
+        {
+            this.ShowJobs = true;
+            await this.dialogs.Toast(L.Job_FailedFormat(title, job.Errors.FirstOrDefault() ?? String.Empty), ToastKind.Error);
+        }
+    }
+
+    /// <summary>
+    /// Commits the marked files (and folders) - or, with nothing marked, every change in the work tree - with a
+    /// message asked for first.
+    /// </summary>
+    [RelayCommand]
+    async Task GitCommit()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+
+        var status = await this.TryGit(() => GitRepository.GetStatusAsync(root));
+        if (status == null)
+            return;
+        if (status.IsClean)
+        {
+            await this.dialogs.Toast(L.Git_NothingToCommit);
+            return;
+        }
+
+        var marked = this.Tab?.MarkedItems.Select(x => GitRepository.Relative(root, x.Entry.FullPath)).OfType<string>().ToList() ?? [];
+        var what = marked.Count == 0 ? L.Git_CommitAllFormat(status.Changes.Count) : L.Git_CommitMarkedFormat(marked.Count);
+        var message = await this.dialogs.Prompt(L.Git_CommitTitleFormat(status.Branch ?? L.Git_Detached), what, null, L.Git_Commit, L.Git_CommitPlaceholder);
+        if (String.IsNullOrWhiteSpace(message))
+            return;
+
+        var ok = await this.TryGit(async () =>
+        {
+            await GitRepository.CommitAsync(root, message.Trim(), marked);
+            return true;
+        });
+        if (!ok)
+            return;
+
+        foreach (var item in this.Tab?.MarkedItems ?? [])
+            item.IsMarked = false;
+        await this.RefreshPanels();
+        await this.dialogs.Toast(L.Git_CommittedFormat(message.Trim().Split('\n')[0]), ToastKind.Success);
+    }
+
+    [RelayCommand]
+    async Task GitPull()
+    {
+        if (await this.RequireRepo() is { } root)
+            this.RunGit(L.Git_PullTitleFormat(System.IO.Path.GetFileName(root)), null, (report, ct) => GitRepository.PullAsync(root, report, ct));
+    }
+
+    [RelayCommand]
+    async Task GitPush()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+
+        var status = await this.TryGit(() => GitRepository.GetStatusAsync(root));
+        if (status == null)
+            return;
+        if (status.IsDetached)
+        {
+            await this.dialogs.Alert(L.Cmd_GitPush, L.Git_PushDetached);
+            return;
+        }
+        this.RunGit(L.Git_PushTitleFormat(status.Branch!), null, (report, ct) => GitRepository.PushAsync(root, status.Upstream != null, report, ct));
+    }
+
+    [RelayCommand]
+    async Task GitFetch()
+    {
+        if (await this.RequireRepo() is { } root)
+            this.RunGit(L.Git_FetchTitleFormat(System.IO.Path.GetFileName(root)), null, (report, ct) => GitRepository.FetchAsync(root, report, ct));
+    }
+
+    /// <summary>Picks a branch to switch to - local ones, remote ones without a local copy, or a new one.</summary>
+    [RelayCommand]
+    async Task GitSwitchBranch()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+
+        var branches = await this.TryGit(() => GitRepository.GetBranchesAsync(root));
+        if (branches == null)
+            return;
+
+        var locals = branches.Where(x => !x.IsRemote).Select(x => x.Name).ToHashSet(StringComparer.Ordinal);
+        var choices = branches
+            .Where(x => !x.IsRemote || !locals.Contains(x.Name[(x.Name.IndexOf('/') + 1)..]))
+            .ToList();
+        var labels = choices.Select(x => x.IsCurrent ? L.Git_CurrentBranchFormat(x.Name) : x.Name).ToList();
+        labels.Add(L.Git_NewBranch);
+
+        var picked = await this.dialogs.Choose(L.Git_SwitchTitle, labels);
+        if (picked == null)
+            return;
+
+        if (picked == L.Git_NewBranch)
+        {
+            var name = await this.dialogs.Prompt(L.Git_NewBranchTitle, L.Git_NewBranchMessage, null, L.Common_Add, "feature/my-change");
+            if (!String.IsNullOrWhiteSpace(name))
+                await this.TryGit(async () => { await GitRepository.CreateBranchAsync(root, name.Trim()); return true; });
+        }
+        else
+        {
+            var branch = choices[labels.IndexOf(picked)];
+            if (!branch.IsCurrent)
+                await this.TryGit(async () => { await GitRepository.SwitchAsync(root, branch); return true; });
+        }
+        await this.RefreshPanels();
+    }
+
+    void OnGitBranchRequested(object? sender, EventArgs e)
+    {
+        if (sender is PanelViewModel panel)
+        {
+            this.Activate(panel);
+            this.GitSwitchBranchCommand.Execute(null);
+        }
+    }
+
+    /// <summary>What changed in the file under the cursor (or the whole work tree, on a folder) against the last commit.</summary>
+    [RelayCommand]
+    async Task GitDiff()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+
+        var item = this.Tab?.CursorItem is { Entry.IsParentLink: false, Entry.IsDirectory: false } c ? c : null;
+        var relative = item == null ? null : GitRepository.Relative(root, item.Entry.FullPath);
+        var untracked = item?.GitState == GitFileState.Untracked;
+        var diff = await this.TryGit(() => GitRepository.DiffAsync(root, relative, untracked));
+        if (diff == null)
+            return;
+        if (diff.Trim().Length == 0)
+        {
+            await this.dialogs.Toast(L.Git_NoChanges);
+            return;
+        }
+
+        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ShinyCommander", "diff");
+        Directory.CreateDirectory(dir);
+        var name = (item?.Entry.Name ?? System.IO.Path.GetFileName(root)) + ".diff";
+        var file = System.IO.Path.Combine(dir, name);
+        await File.WriteAllTextAsync(file, diff);
+        await this.navigator.NavigateTo<ViewerViewModel>(vm => vm.FilePath = file);
+    }
+
+    /// <summary>Runs a git call, showing git's complaint instead of throwing. Null (or false) when it failed.</summary>
+    async Task<T?> TryGit<T>(Func<Task<T>> call)
+    {
+        try
+        {
+            return await Task.Run(call);
+        }
+        catch (Exception ex) when (ex is GitException or IOException or System.ComponentModel.Win32Exception)
+        {
+            await this.dialogs.Alert(L.Git_FailedTitle, ex.Message);
+            return default;
+        }
+    }
+
+    // ---- GitHub -------------------------------------------------------------------------------------
+
+    /// <summary>The path the GitHub commands act on: the item under the cursor, or the folder the panel shows.</summary>
+    string GitHubSubject => this.Tab?.CursorItem is { Entry.IsParentLink: false } c ? c.Entry.FullPath : this.ActivePanel.Path;
+
+    /// <summary>Pull requests, issues, notifications and Actions - for the repository the panel is in, if any.</summary>
+    [RelayCommand]
+    async Task GitHub()
+    {
+        var target = await this.gitHub.ResolveAsync(this.ActivePanel.Path);
+        await this.navigator.NavigateTo<GitHubViewModel>(vm => vm.Start(target));
+    }
+
+    [RelayCommand]
+    async Task OpenOnGitHub()
+    {
+        var target = await this.gitHub.ResolveAsync(this.GitHubSubject);
+        if (target == null)
+        {
+            await this.dialogs.Toast(L.GitHub_NotOnGitHub, ToastKind.Warning);
+            return;
+        }
+        await Launcher.Default.OpenAsync(target.WebUrl);
+    }
+
+    /// <summary>
+    /// Clones a repository into a local folder: the one in a <c>gh://</c> panel (with that account's token, so
+    /// private ones work), or a URL typed in. It lands in the other panel's folder when that's local, else this one's.
+    /// </summary>
+    [RelayCommand]
+    async Task GitClone()
+    {
+        if (!GitCli.IsAvailable)
+        {
+            await this.dialogs.Toast(L.Git_NotInstalled, ToastKind.Warning);
+            return;
+        }
+
+        var target = RemotePath.IsRemote(this.ActivePanel.Path) ? await this.gitHub.ResolveAsync(this.ActivePanel.Path) : null;
+        var url = target?.CloneUrl;
+        if (url == null)
+        {
+            var clip = Clipboard.Default.HasText ? (await Clipboard.Default.GetTextAsync())?.Trim() : null;
+            var suggestion = clip != null && GitRepository.ParseGitHubRemote(clip) != null ? clip : null;
+            url = await this.dialogs.Prompt(L.Git_CloneTitle, L.Git_CloneMessage, suggestion, L.Git_Clone, "https://github.com/owner/repo.git");
+            if (String.IsNullOrWhiteSpace(url))
+                return;
+            url = url.Trim();
+            var remote = GitRepository.ParseGitHubRemote(url);
+            target = remote == null ? null : new GitHubTarget(this.gitHub.ForHost(remote.Host), remote.Host, remote.FullName, null, null);
+        }
+
+        var parent = this.CloneDestination();
+        var folder = GitRepository.CloneFolderName(url);
+        var into = System.IO.Path.Combine(parent, folder);
+        if (Directory.Exists(into) || File.Exists(into))
+        {
+            await this.dialogs.Alert(L.Git_CloneTitle, L.Git_CloneExistsFormat(into));
+            return;
+        }
+
+        var token = target?.Connection is { } account ? this.gitHub.Token(account) : null;
+        var panel = this.vfs.Resolve(this.InactivePanel.Path) is { IsArchive: false, IsRemote: false } ? this.InactivePanel : this.ActivePanel;
+        this.RunGit(
+            L.Git_CloneJobFormat(folder),
+            new JobDestination(parent, folder),
+            (report, ct) => GitRepository.CloneAsync(parent, url, folder, token, report, ct),
+            () => panel.NavigateAsync(into));
+    }
+
+    string CloneDestination()
+    {
+        foreach (var panel in new[] { this.InactivePanel, this.ActivePanel })
+        {
+            if (this.vfs.Resolve(panel.Path) is { IsArchive: false, IsRemote: false } local && Directory.Exists(local.Path))
+                return local.Path;
+        }
+        return DriveService.HomeFolder;
     }
 }

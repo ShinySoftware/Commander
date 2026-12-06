@@ -6,7 +6,9 @@ public enum FileOperationKind
     Move,
     Delete,
     Pack,
-    Extract
+    Extract,
+    /// <summary>A git command - pull, push, fetch, clone (appended: the others keep their numbers).</summary>
+    Git
 }
 
 public readonly record struct OperationProgress(

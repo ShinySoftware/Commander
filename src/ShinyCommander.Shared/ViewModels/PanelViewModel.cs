@@ -64,6 +64,12 @@ public partial class PanelViewModel : ObservableObject
     [RelayCommand]
     void RequestFolderSetup() => this.FolderSetupRequested?.Invoke(this, EventArgs.Empty);
 
+    /// <summary>The git pill was tapped - the main view model offers the branches.</summary>
+    public event EventHandler? GitBranchRequested;
+
+    [RelayCommand]
+    void RequestGitBranch() => this.GitBranchRequested?.Invoke(this, EventArgs.Empty);
+
     /// <summary>The active tab's folder setup - its built-in columns and view mode - or the global ones.</summary>
     void ApplyFolderSetup()
     {

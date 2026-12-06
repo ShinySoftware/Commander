@@ -12,6 +12,7 @@ public static class RemoteProviders
         new WebDavProvider(),
         new S3Provider(),
         new AzureBlobProvider(),
-        new SmbProvider()
+        new SmbProvider(),
+        new ShinyCommander.Core.GitHub.GitHubProvider()
     ];
 }

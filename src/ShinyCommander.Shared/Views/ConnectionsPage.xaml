@@ -48,7 +48,7 @@
                                     <shiny:PillView Grid.Column="2" Text="{l:Tr Connections_Connected}" IsVisible="{Binding IsConnected}" Type="Success" FontSize="10" VerticalOptions="Center" />
                                     <shiny:ShinyButton Grid.Column="3" LeftMotionIcon="arrow-right" Appearance="Text" ContentPadding="4,0" IconSize="13" ToolTipProperties.Text="{l:Tr Connections_Open}" AutomationId="{Binding Name, StringFormat='ConnOpen:{0}'}"
                                                        Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:ConnectionsViewModel}}, x:DataType=vm:ConnectionsViewModel}" CommandParameter="{Binding .}" />
-                                    <shiny:ShinyButton Grid.Column="4" LeftMotionIcon="edit" Appearance="Text" ContentPadding="4,0" IconSize="13" ToolTipProperties.Text="{l:Tr Connections_Edit}"
+                                    <shiny:ShinyButton Grid.Column="4" LeftMotionIcon="edit" Appearance="Text" ContentPadding="4,0" IconSize="13" ToolTipProperties.Text="{l:Tr Connections_Edit}" AutomationId="{Binding Name, StringFormat='ConnEdit:{0}'}"
                                                        Command="{Binding EditCommand, Source={RelativeSource AncestorType={x:Type vm:ConnectionsViewModel}}, x:DataType=vm:ConnectionsViewModel}" CommandParameter="{Binding .}" />
                                     <Grid Grid.Column="5">
                                         <shiny:ShinyButton LeftMotionIcon="x-circle" Appearance="Text" ContentPadding="4,0" IconSize="13" ToolTipProperties.Text="{l:Tr Connections_Disconnect}" IsVisible="{Binding IsConnected}"

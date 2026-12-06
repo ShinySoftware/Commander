@@ -41,6 +41,7 @@ public partial class JobViewModel : ObservableObject
         FileOperationKind.Move => "arrow-right",
         FileOperationKind.Delete => "trash",
         FileOperationKind.Pack => "download",
+        FileOperationKind.Git => "refresh",
         _ => "upload"
     };
 

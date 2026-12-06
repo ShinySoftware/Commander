@@ -83,6 +83,13 @@ public static class UiTestHooks
             connections.Save(connection, Text("secret"));
             return Task.FromResult<object>(connection.StartUri);
         });
+        Map(ext, "github_sample", "Fill the open GitHub page with made-up pull requests and select one (no network): { tab = 0 }", (_, a) =>
+        {
+            if (Shell.Current?.CurrentPage?.BindingContext is not GitHubViewModel vm)
+                throw new InvalidOperationException("the GitHub page isn't open");
+            vm.ShowSample(a.TryGetProperty("detail", out var d) ? d.GetInt32() : 0);
+            return Task.FromResult<object>(true);
+        });
         Map(ext, "use_trash", "Deletes go to the (test) trash until reset: { on = true }", (_, a) =>
         {
             Service<AppSettings>().UseTrash = !(a.TryGetProperty("on", out var on) && on.ValueKind == JsonValueKind.False);

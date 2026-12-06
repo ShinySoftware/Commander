@@ -20,6 +20,7 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
     FileSystemWatcher? watcher;
     CancellationTokenSource? loadCts;
     CancellationTokenSource? metadataCts;
+    CancellationTokenSource? gitCts;
 
     // the rows the list shows (ShowRows) and the ones the metadata read last covered - see LoadMetadata
     (int First, int Last) shownRows = (-1, -1);
@@ -447,6 +448,7 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
             // a new listing: the list hasn't said what it shows of it yet
             this.shownRows = (-1, -1);
             this.LoadMetadata();
+            this.LoadGit();
             this.Watch();
             return true;
         }
@@ -475,6 +477,7 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
         RemoteProtocol.WebDavs => "WebDAV (https)",
         RemoteProtocol.S3 => "S3",
         RemoteProtocol.Smb => "SMB",
+        RemoteProtocol.GitHub => "GitHub",
         _ => "Azure Blob"
     };
 
@@ -921,8 +924,71 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
             this.ApplyView(this.CursorItem?.Entry.Name);
     });
 
+    // --- git -----------------------------------------------------------------------------------------
+
+    /// <summary>The work tree's status when this folder is inside one (local folders, desktop with git) - else null.</summary>
+    public ShinyCommander.Core.Git.GitStatus? Git { get; private set; }
+
+    public bool HasGit => this.Git != null;
+
+    /// <summary>"main ↑1 ↓2 · 3" - the panel header's pill.</summary>
+    public string GitBadge { get; private set; } = String.Empty;
+
+    /// <summary>Asks git about the folder in the background, then badges the rows. Each listing asks again.</summary>
+    void LoadGit()
+    {
+        this.gitCts?.Cancel();
+        var root = this.IsArchive || this.IsRemote || !ShinyCommander.Core.Git.GitCli.IsAvailable ? null : ShinyCommander.Core.Git.GitRepository.FindRoot(this.Path);
+        if (root == null)
+        {
+            this.SetGit(null);
+            return;
+        }
+
+        var cts = this.gitCts = new CancellationTokenSource();
+        _ = Task.Run(() => this.ReadGitAsync(root, cts));
+    }
+
+    async Task ReadGitAsync(string root, CancellationTokenSource cts)
+    {
+        ShinyCommander.Core.Git.GitStatus? status;
+        try
+        {
+            status = await ShinyCommander.Core.Git.GitRepository.GetStatusAsync(root, cts.Token);
+        }
+        catch (Exception ex) when (ex is ShinyCommander.Core.Git.GitException or OperationCanceledException or System.ComponentModel.Win32Exception or IOException)
+        {
+            status = null;
+        }
+
+        if (!cts.IsCancellationRequested)
+            MainThread.BeginInvokeOnMainThread(() => this.ApplyGit(status, cts));
+    }
+
+    void ApplyGit(ShinyCommander.Core.Git.GitStatus? status, CancellationTokenSource cts)
+    {
+        if (!cts.IsCancellationRequested)
+            this.SetGit(status);
+    }
+
+    void SetGit(ShinyCommander.Core.Git.GitStatus? status)
+    {
+        this.Git = status;
+        foreach (var item in this.all)
+        {
+            item.GitState = status == null || item.Entry.IsParentLink
+                ? ShinyCommander.Core.Git.GitFileState.None
+                : status.StateOf(item.Entry.FullPath, item.Entry.IsDirectory);
+        }
+        this.GitBadge = status == null ? String.Empty : GitBadges.Branch(status);
+        this.OnPropertyChanged(nameof(this.Git));
+        this.OnPropertyChanged(nameof(this.HasGit));
+        this.OnPropertyChanged(nameof(this.GitBadge));
+    }
+
     public void Dispose()
     {
+        this.gitCts?.Cancel();
         this.fileColumns.Changed -= this.OnFileColumnsChanged;
         this.folderSetups.Changed -= this.OnFolderSetupsChanged;
         this.metadataCts?.Cancel();

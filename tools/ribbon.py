@@ -47,6 +47,12 @@ RIBBON = [
    ("Compare",[("Sync Dirs","refresh","SynchronizeCommand","L","Primary+Shift+S"),("Compare Files","activity","CompareFilesCommand","S","Primary+Shift+F2")]),
    ("App",[("Settings","settings","SettingsCommand","S","Primary+,"),("Keyboard Help","help","HelpCommand","S","F1"),("Check for Updates","rocket","CheckForUpdatesCommand","S","")]),
  ]),
+ ("Git","git",ICON,[
+   ("Changes",[("Commit…","check","GitCommitCommand","L","Primary+Alt+C"),("Show Changes","file-text","GitDiffCommand","S","Primary+Alt+D")]),
+   ("Sync",[("Pull","download","GitPullCommand","L",""),("Push","upload","GitPushCommand","S",""),("Fetch","refresh","GitFetchCommand","S","")]),
+   ("Branch",[("Switch Branch…","shuffle","GitSwitchBranchCommand","L","Primary+Alt+B")]),
+   ("GitHub",[("GitHub","book","GitHubCommand","L","Primary+Alt+G"),("Open on GitHub","external-link","OpenOnGitHubCommand","S",""),("Clone…","copy","GitCloneCommand","S","")]),
+ ]),
 ]
 
 # toggles: drawn pressed while the bool (on MainViewModel) is true. The Shiny ribbon's RibbonToggleButton binds it

@@ -71,4 +71,35 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
             await this.App.RemoveConnection("Test DAV");
         }
     }
+
+    [Fact]
+    public async Task GitHub_connection_editor_shows_the_account_and_sign_in()
+    {
+        await this.Start(l => { }, r => { });
+        await this.App.Connection(new { protocol = "GitHub", name = "GitHub", host = "", user = "octo" });
+        try
+        {
+            await this.App.Command("Connections");
+            await this.App.WaitFor(x => x.Page == "ConnectionsPage", "the Connections page");
+            await this.Shot("github-list");
+
+            await this.Ui.Tap("ConnEdit:GitHub");
+            await this.App.WaitFor(x => x.Page == "ConnectionEditPage", "the connection editor");
+            (await this.Ui.ById("ConnGitHubAccount")).Text.ShouldBe("octo");
+            await this.Ui.ShouldBeVisible(await this.Ui.ById("ConnGitHubSignIn"), "the GitHub sign-in button");
+            // GitHub has no port and no user name to type - the account comes from signing in
+            foreach (var id in new[] { "ConnPort", "ConnUser" })
+            {
+                var field = (await this.Ui.All()).First(x => x.AutomationId == id);
+                (await this.Ui.WhyHidden(field)).ShouldNotBeNull($"{id} should be hidden");
+            }
+            await this.Shot("github-edit");
+            await this.Ui.Tap("PageBack");
+            await this.Ui.Tap("PageBack");
+        }
+        finally
+        {
+            await this.App.RemoveConnection("GitHub");
+        }
+    }
 }

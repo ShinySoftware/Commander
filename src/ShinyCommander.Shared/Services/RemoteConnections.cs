@@ -9,12 +9,14 @@ public sealed class RemoteConnections
     readonly AppSettings settings;
     readonly RemoteSessions sessions;
     readonly IAppDialogs dialogs;
+    readonly GitHubSignIn gitHub;
 
-    public RemoteConnections(AppSettings settings, RemoteSessions sessions, IAppDialogs dialogs)
+    public RemoteConnections(AppSettings settings, RemoteSessions sessions, IAppDialogs dialogs, GitHubSignIn gitHub)
     {
         this.settings = settings;
         this.sessions = sessions;
         this.dialogs = dialogs;
+        this.gitHub = gitHub;
         sessions.SetConnections(RemoteConnection.Deserialize(settings.RemoteConnections));
         sessions.SecretRequested = this.AskSecret;
         sessions.Changed += (_, _) => this.Changed?.Invoke(this, EventArgs.Empty);
@@ -67,6 +69,9 @@ public sealed class RemoteConnections
 
     async Task<(string Secret, bool Remember)?> AskSecret(RemoteConnection connection, string? error)
     {
+        if (connection.IsGitHub)
+            return await this.SignInGitHub(connection);
+
         var who = connection.IsObjectStorage
             ? connection.Name
             : (connection.UserName.Length == 0 ? connection.Host : $"{connection.UserName}@{connection.Host}");
@@ -76,5 +81,24 @@ public sealed class RemoteConnections
         var secret = await this.dialogs.PromptSecret(L.Remote_PasswordTitleFormat(connection.Name), message, L.Remote_Connect);
         // the user asked for the keychain - a password typed here is kept there; Connections can forget it
         return secret == null ? null : (secret, true);
+    }
+
+    /// <summary>
+    /// GitHub has no password to type: the device flow gets a new token. Signing in as someone else would point the
+    /// saved gh://login root at the wrong account, so that's turned down.
+    /// </summary>
+    async Task<(string Secret, bool Remember)?> SignInGitHub(RemoteConnection connection)
+    {
+        var result = await this.gitHub.SignInAsync(connection.Host);
+        if (result == null)
+            return null;
+
+        var (token, login) = result.Value;
+        if (connection.UserName.Length > 0 && !String.Equals(login, connection.UserName, StringComparison.OrdinalIgnoreCase))
+        {
+            await this.dialogs.Alert(L.GitHub_SignInTitle, L.GitHub_WrongAccountFormat(login, connection.UserName));
+            return null;
+        }
+        return (token, true);
     }
 }

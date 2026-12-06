@@ -2,7 +2,7 @@ namespace ShinyCommander.ViewModels;
 
 /// <summary>Adding or changing a saved connection. The password goes to the keychain, never to settings.</summary>
 [ShellMap<ConnectionEditPage>("ConnectionEdit")]
-public partial class ConnectionEditViewModel(RemoteConnections connections, INavigator navigator, IAppDialogs dialogs) : ObservableObject, IRefreshBindings
+public partial class ConnectionEditViewModel(RemoteConnections connections, INavigator navigator, IAppDialogs dialogs, GitHubSignIn gitHub) : ObservableObject, IRefreshBindings
 {
     /// <summary>Every binding reads its value again (an empty property name is "all of them").</summary>
     public void RefreshBindings() => this.OnPropertyChanged(String.Empty);
@@ -24,7 +24,8 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
         RemoteProtocol.WebDavs,
         RemoteProtocol.Smb,
         RemoteProtocol.S3,
-        RemoteProtocol.AzureBlob
+        RemoteProtocol.AzureBlob,
+        RemoteProtocol.GitHub
     ];
 
     string id = Guid.NewGuid().ToString("N");
@@ -39,7 +40,7 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     public partial bool IsNew { get; set; } = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Protocol), nameof(IsObjectStorage), nameof(IsS3), nameof(IsSftp), nameof(IsServer), nameof(ShowHost), nameof(ShowUser), nameof(HostLabel), nameof(UserLabel), nameof(SecretLabel), nameof(UserPlaceholder), nameof(HostPlaceholder), nameof(PortPlaceholder), nameof(Preview), nameof(HasPreview))]
+    [NotifyPropertyChangedFor(nameof(Protocol), nameof(IsObjectStorage), nameof(IsS3), nameof(IsSftp), nameof(IsServer), nameof(ShowHost), nameof(ShowUser), nameof(HostLabel), nameof(UserLabel), nameof(SecretLabel), nameof(UserPlaceholder), nameof(HostPlaceholder), nameof(PortPlaceholder), nameof(Preview), nameof(HasPreview), nameof(IsGitHub), nameof(ShowSecretNote), nameof(StartPathPlaceholder))]
     public partial int ProtocolIndex { get; set; }
 
     [ObservableProperty]
@@ -55,7 +56,7 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     public partial string Port { get; set; } = String.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Preview), nameof(HasPreview))]
+    [NotifyPropertyChangedFor(nameof(Preview), nameof(HasPreview), nameof(GitHubAccount))]
     public partial string UserName { get; set; } = String.Empty;
 
     [ObservableProperty]
@@ -79,15 +80,26 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
 
     public RemoteProtocol Protocol => ProtocolOrder[Math.Clamp(this.ProtocolIndex, 0, ProtocolOrder.Length - 1)];
     public bool IsObjectStorage => this.Protocol is RemoteProtocol.S3 or RemoteProtocol.AzureBlob;
-    public bool IsServer => !this.IsObjectStorage;
+    public bool IsGitHub => this.Protocol == RemoteProtocol.GitHub;
+    public bool IsServer => !this.IsObjectStorage && !this.IsGitHub;
+    public bool ShowSecretNote => !this.IsGitHub;
     public bool IsS3 => this.Protocol == RemoteProtocol.S3;
     public bool IsSftp => this.Protocol == RemoteProtocol.Sftp;
     public bool ShowHost => !this.IsS3;
-    public bool ShowUser => this.Protocol != RemoteProtocol.AzureBlob;
+    public bool ShowUser => this.Protocol != RemoteProtocol.AzureBlob && !this.IsGitHub;
     public bool CanForget => !this.IsNew && this.hasSavedSecret;
 
     public string HostLabel => this.Protocol == RemoteProtocol.AzureBlob ? L.ConnectionEdit_Account : L.ConnectionEdit_Host;
-    public string HostPlaceholder => this.Protocol == RemoteProtocol.AzureBlob ? "mystorageaccount" : "server.example.com";
+    public string HostPlaceholder => this.Protocol switch
+    {
+        RemoteProtocol.AzureBlob => "mystorageaccount",
+        RemoteProtocol.GitHub => "github.com",
+        _ => "server.example.com"
+    };
+    public string StartPathPlaceholder => this.IsGitHub ? "/owner/repo" : "/";
+
+    /// <summary>GitHub: who the token belongs to - filled in by signing in (or from a pasted token on save).</summary>
+    public string GitHubAccount => this.UserName.Length == 0 ? L.ConnectionEdit_GitHubNotSignedIn : this.UserName;
     public string UserLabel => this.IsS3 ? L.ConnectionEdit_AccessKey : L.ConnectionEdit_User;
     public string UserPlaceholder => this.Protocol is RemoteProtocol.Ftp or RemoteProtocol.Ftps or RemoteProtocol.WebDav or RemoteProtocol.WebDavs || this.IsS3
         ? L.ConnectionEdit_Anonymous
@@ -98,6 +110,7 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     {
         RemoteProtocol.S3 => L.ConnectionEdit_SecretKey,
         RemoteProtocol.AzureBlob => L.ConnectionEdit_AccountKey,
+        RemoteProtocol.GitHub => L.ConnectionEdit_Token,
         RemoteProtocol.Sftp when this.KeyFile.Length > 0 => L.ConnectionEdit_Passphrase,
         _ => L.ConnectionEdit_Password
     };
@@ -108,7 +121,8 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
         get
         {
             var c = this.Build();
-            return c.Name.Length == 0 || (c.Host.Length == 0 && c.Protocol != RemoteProtocol.S3) ? String.Empty : c.StartUri;
+            var unreachable = c.Protocol == RemoteProtocol.GitHub ? c.UserName.Length == 0 : c.Host.Length == 0 && c.Protocol != RemoteProtocol.S3;
+            return c.Name.Length == 0 || unreachable ? String.Empty : c.StartUri;
         }
     }
 
@@ -143,7 +157,7 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     {
         var name = this.Name.Trim();
         if (name.Length == 0)
-            name = this.Host.Trim();
+            name = this.IsGitHub ? "GitHub" : this.Host.Trim();
         return new RemoteConnection
         {
             Id = this.id,
@@ -163,7 +177,9 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     {
         if (c.Name.Length == 0)
             return L.ConnectionEdit_NeedName;
-        if (c.Protocol != RemoteProtocol.S3 && c.Host.Length == 0)
+        if (c.Protocol == RemoteProtocol.GitHub && c.UserName.Length == 0)
+            return L.ConnectionEdit_NeedGitHubSignIn;
+        if (c.Protocol is not (RemoteProtocol.S3 or RemoteProtocol.GitHub) && c.Host.Length == 0)
             return this.Protocol == RemoteProtocol.AzureBlob ? L.ConnectionEdit_NeedAccount : L.ConnectionEdit_NeedHost;
         if (c.KeyFile != null && !File.Exists(c.KeyFile.StartsWith('~') ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + c.KeyFile[1..] : c.KeyFile))
             return L.ConnectionEdit_KeyFileMissing;
@@ -178,6 +194,9 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     [RelayCommand]
     async Task Save()
     {
+        if (!await this.ResolveGitHubLogin())
+            return;
+
         var c = this.Build();
         if (this.Validate(c) is { } problem)
         {
@@ -192,6 +211,9 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
     [RelayCommand]
     async Task Test()
     {
+        if (!await this.ResolveGitHubLogin())
+            return;
+
         var c = this.Build();
         if (this.Validate(c) is { } problem)
         {
@@ -210,6 +232,55 @@ public partial class ConnectionEditViewModel(RemoteConnections connections, INav
         catch (Exception ex)
         {
             await dialogs.Alert(L.ConnectionEdit_TestFailed, ex is OperationCanceledException ? L.ConnectionEdit_TestTimeout : ex.Message);
+        }
+        finally
+        {
+            this.IsBusy = false;
+        }
+    }
+
+    /// <summary>GitHub: the device flow fills in the account and the token.</summary>
+    [RelayCommand]
+    async Task SignInGitHub()
+    {
+        this.IsBusy = true;
+        try
+        {
+            var result = await gitHub.SignInAsync(this.Host);
+            if (result == null)
+                return;
+
+            this.UserName = result.Value.Login;
+            this.Secret = result.Value.Token;
+            if (this.Name.Trim().Length == 0)
+                this.Name = "GitHub";
+        }
+        finally
+        {
+            this.IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// A pasted personal access token says whose it is - the account is looked up before saving or testing, since
+    /// it names the connection's root (gh://login). False when the token was turned down (already shown).
+    /// </summary>
+    async Task<bool> ResolveGitHubLogin()
+    {
+        if (!this.IsGitHub || this.Secret.Length == 0)
+            return true;
+
+        this.IsBusy = true;
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            this.UserName = await GitHubSignIn.GetLoginAsync(this.Secret.Trim(), this.Host, cts.Token);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            await dialogs.Alert(L.ConnectionEdit_TestFailed, ex is OperationCanceledException ? L.ConnectionEdit_TestTimeout : ex.Message);
+            return false;
         }
         finally
         {

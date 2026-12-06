@@ -2870,4 +2870,421 @@ Réessayez.</value>
   <data name="Mobile_ReceivedFormat" xml:space="preserve">
     <value>Reçu dans {0}</value>
   </data>
+  <data name="GitHub_SignInTitle" xml:space="preserve">
+    <value>Se connecter à GitHub</value>
+  </data>
+  <data name="GitHub_SignInCodeFormat" xml:space="preserve">
+    <value>Saisissez le code {0} sur {1} pour autoriser Shiny Commander à utiliser votre compte GitHub. Le code est dans le presse-papiers.</value>
+  </data>
+  <data name="GitHub_OpenGitHub" xml:space="preserve">
+    <value>Ouvrir GitHub</value>
+  </data>
+  <data name="GitHub_Waiting" xml:space="preserve">
+    <value>En attente de votre accord sur GitHub…</value>
+  </data>
+  <data name="GitHub_SignedInFormat" xml:space="preserve">
+    <value>Connecté à GitHub en tant que {0}</value>
+  </data>
+  <data name="ConnectionEdit_SignInGitHub" xml:space="preserve">
+    <value>Se connecter avec GitHub</value>
+  </data>
+  <data name="ConnectionEdit_GitHubAccount" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="ConnectionEdit_GitHubNotSignedIn" xml:space="preserve">
+    <value>Non connecté</value>
+  </data>
+  <data name="ConnectionEdit_Token" xml:space="preserve">
+    <value>Jeton</value>
+  </data>
+  <data name="ConnectionEdit_TokenNote" xml:space="preserve">
+    <value>Connectez-vous avec GitHub, ou collez un jeton d'accès personnel. Il est conservé dans votre trousseau.</value>
+  </data>
+  <data name="ConnectionEdit_NeedGitHubSignIn" xml:space="preserve">
+    <value>Connectez-vous d'abord avec GitHub, ou collez un jeton.</value>
+  </data>
+  <data name="GitHub_WrongAccountFormat" xml:space="preserve">
+    <value>Vous êtes connecté en tant que {0}, mais cette connexion appartient à {1}. Connectez-vous en tant que {1}, ou ajoutez une connexion pour {0}.</value>
+  </data>
+  <data name="Cat_Git" xml:space="preserve">
+    <value>Git</value>
+  </data>
+  <data name="Ribbon_Tab_git" xml:space="preserve">
+    <value>Git</value>
+  </data>
+  <data name="Ribbon_Group_Changes" xml:space="preserve">
+    <value>Modifications</value>
+  </data>
+  <data name="Ribbon_Group_Sync" xml:space="preserve">
+    <value>Synchro</value>
+  </data>
+  <data name="Ribbon_Group_Branch" xml:space="preserve">
+    <value>Branche</value>
+  </data>
+  <data name="Ribbon_Group_Github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="Cmd_GitCommit" xml:space="preserve">
+    <value>Valider…</value>
+  </data>
+  <data name="Cmd_GitDiff" xml:space="preserve">
+    <value>Voir les modifications</value>
+  </data>
+  <data name="Cmd_GitPull" xml:space="preserve">
+    <value>Pull</value>
+  </data>
+  <data name="Cmd_GitPush" xml:space="preserve">
+    <value>Push</value>
+  </data>
+  <data name="Cmd_GitFetch" xml:space="preserve">
+    <value>Fetch</value>
+  </data>
+  <data name="Cmd_GitSwitchBranch" xml:space="preserve">
+    <value>Changer de branche…</value>
+  </data>
+  <data name="Cmd_GitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="Cmd_OpenOnGitHub" xml:space="preserve">
+    <value>Ouvrir sur GitHub</value>
+  </data>
+  <data name="Cmd_GitClone" xml:space="preserve">
+    <value>Cloner…</value>
+  </data>
+  <data name="Key_GitCommit" xml:space="preserve">
+    <value>Valider les fichiers marqués (ou toutes les modifications)</value>
+  </data>
+  <data name="Key_GitDiff" xml:space="preserve">
+    <value>Voir ce qui a changé dans le fichier sous le curseur</value>
+  </data>
+  <data name="Key_GitSwitchBranch" xml:space="preserve">
+    <value>Changer de branche</value>
+  </data>
+  <data name="Key_GitHub" xml:space="preserve">
+    <value>GitHub : pull requests, tickets, notifications, Actions</value>
+  </data>
+  <data name="Git_BadgeTooltip" xml:space="preserve">
+    <value>Branche Git, commits en avance / en retard, fichiers modifiés - cliquez pour changer de branche</value>
+  </data>
+  <data name="Git_StateModified" xml:space="preserve">
+    <value>Modifié</value>
+  </data>
+  <data name="Git_StateAdded" xml:space="preserve">
+    <value>Ajouté</value>
+  </data>
+  <data name="Git_StateDeleted" xml:space="preserve">
+    <value>Supprimé</value>
+  </data>
+  <data name="Git_StateRenamed" xml:space="preserve">
+    <value>Renommé</value>
+  </data>
+  <data name="Git_StateUntracked" xml:space="preserve">
+    <value>Nouveau (pas encore suivi)</value>
+  </data>
+  <data name="Git_StateConflicted" xml:space="preserve">
+    <value>Conflit de fusion</value>
+  </data>
+  <data name="Git_Detached" xml:space="preserve">
+    <value>détachée</value>
+  </data>
+  <data name="Git_NotInstalled" xml:space="preserve">
+    <value>Git n'est pas installé sur cet ordinateur</value>
+  </data>
+  <data name="Git_NotARepo" xml:space="preserve">
+    <value>Ce dossier n'est pas dans un dépôt git</value>
+  </data>
+  <data name="Git_DoneFormat" xml:space="preserve">
+    <value>{0} : terminé</value>
+  </data>
+  <data name="Git_FailedTitle" xml:space="preserve">
+    <value>Git</value>
+  </data>
+  <data name="Git_NothingToCommit" xml:space="preserve">
+    <value>Rien à valider - l'arbre de travail est propre</value>
+  </data>
+  <data name="Git_CommitAllFormat" xml:space="preserve">
+    <value>Valide toutes les modifications ({0} fichier(s)).</value>
+  </data>
+  <data name="Git_CommitMarkedFormat" xml:space="preserve">
+    <value>Valide les {0} élément(s) marqué(s).</value>
+  </data>
+  <data name="Git_CommitTitleFormat" xml:space="preserve">
+    <value>Valider sur {0}</value>
+  </data>
+  <data name="Git_Commit" xml:space="preserve">
+    <value>Valider</value>
+  </data>
+  <data name="Git_CommitPlaceholder" xml:space="preserve">
+    <value>Ce qui a changé et pourquoi</value>
+  </data>
+  <data name="Git_CommittedFormat" xml:space="preserve">
+    <value>Validé : {0}</value>
+  </data>
+  <data name="Git_PullTitleFormat" xml:space="preserve">
+    <value>Pull {0}</value>
+  </data>
+  <data name="Git_PushTitleFormat" xml:space="preserve">
+    <value>Push {0}</value>
+  </data>
+  <data name="Git_FetchTitleFormat" xml:space="preserve">
+    <value>Fetch {0}</value>
+  </data>
+  <data name="Git_PushDetached" xml:space="preserve">
+    <value>Vous n'êtes sur aucune branche (HEAD détachée) - changez de branche ou créez-en une avant de pousser.</value>
+  </data>
+  <data name="Git_SwitchTitle" xml:space="preserve">
+    <value>Changer de branche</value>
+  </data>
+  <data name="Git_CurrentBranchFormat" xml:space="preserve">
+    <value>{0} (actuelle)</value>
+  </data>
+  <data name="Git_NewBranch" xml:space="preserve">
+    <value>Nouvelle branche…</value>
+  </data>
+  <data name="Git_NewBranchTitle" xml:space="preserve">
+    <value>Nouvelle branche</value>
+  </data>
+  <data name="Git_NewBranchMessage" xml:space="preserve">
+    <value>Part d'ici, du commit actuel, et y bascule.</value>
+  </data>
+  <data name="Git_NoChanges" xml:space="preserve">
+    <value>Aucune modification</value>
+  </data>
+  <data name="Git_CloneTitle" xml:space="preserve">
+    <value>Cloner un dépôt</value>
+  </data>
+  <data name="Git_CloneMessage" xml:space="preserve">
+    <value>L'URL du dépôt. Il est cloné dans le dossier de l'autre panneau.</value>
+  </data>
+  <data name="Git_Clone" xml:space="preserve">
+    <value>Cloner</value>
+  </data>
+  <data name="Git_CloneExistsFormat" xml:space="preserve">
+    <value>{0} existe déjà.</value>
+  </data>
+  <data name="Git_CloneJobFormat" xml:space="preserve">
+    <value>Cloner {0}</value>
+  </data>
+  <data name="GitHub_Title" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="GitHub_NotOnGitHub" xml:space="preserve">
+    <value>Ceci n'est pas dans un dépôt GitHub</value>
+  </data>
+  <data name="GitHub_NoAccountTitle" xml:space="preserve">
+    <value>Connectez-vous à GitHub</value>
+  </data>
+  <data name="GitHub_NoAccountMessage" xml:space="preserve">
+    <value>Ajoutez votre compte GitHub pour voir ici les pull requests, tickets, notifications et Actions. C'est aussi une connexion : vos dépôts s'ouvrent dans un panneau comme n'importe quel dossier.</value>
+  </data>
+  <data name="GitHub_TabPulls" xml:space="preserve">
+    <value>Pull requests</value>
+  </data>
+  <data name="GitHub_TabIssues" xml:space="preserve">
+    <value>Tickets</value>
+  </data>
+  <data name="GitHub_TabNotifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="GitHub_TabActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="GitHub_FilterReview" xml:space="preserve">
+    <value>Revue demandée</value>
+  </data>
+  <data name="GitHub_FilterAssigned" xml:space="preserve">
+    <value>Assignés</value>
+  </data>
+  <data name="GitHub_FilterMine" xml:space="preserve">
+    <value>Les miens</value>
+  </data>
+  <data name="GitHub_FilterInvolved" xml:space="preserve">
+    <value>Impliqué</value>
+  </data>
+  <data name="GitHub_FilterMentioned" xml:space="preserve">
+    <value>Mentionné</value>
+  </data>
+  <data name="GitHub_FilterRepo" xml:space="preserve">
+    <value>Ce dépôt</value>
+  </data>
+  <data name="GitHub_Unread" xml:space="preserve">
+    <value>Non lues</value>
+  </data>
+  <data name="GitHub_All" xml:space="preserve">
+    <value>Toutes</value>
+  </data>
+  <data name="GitHub_RepoPlaceholder" xml:space="preserve">
+    <value>propriétaire/dépôt - Entrée pour filtrer</value>
+  </data>
+  <data name="GitHub_NothingHere" xml:space="preserve">
+    <value>Rien ici</value>
+  </data>
+  <data name="GitHub_ActionsNeedRepo" xml:space="preserve">
+    <value>Saisissez un dépôt (propriétaire/dépôt) ci-dessus pour voir ses exécutions Actions</value>
+  </data>
+  <data name="GitHub_PickOne" xml:space="preserve">
+    <value>Choisissez un élément à gauche</value>
+  </data>
+  <data name="GitHub_Open" xml:space="preserve">
+    <value>Ouvert</value>
+  </data>
+  <data name="GitHub_Closed" xml:space="preserve">
+    <value>Fermé</value>
+  </data>
+  <data name="GitHub_Merged" xml:space="preserve">
+    <value>Fusionnée</value>
+  </data>
+  <data name="GitHub_Draft" xml:space="preserve">
+    <value>Brouillon</value>
+  </data>
+  <data name="GitHub_CommentsFormat" xml:space="preserve">
+    <value>{0} commentaire(s)</value>
+  </data>
+  <data name="GitHub_FilesFormat" xml:space="preserve">
+    <value>{0} fichier(s)</value>
+  </data>
+  <data name="GitHub_ChecksFailedFormat" xml:space="preserve">
+    <value>{0} vérification(s) en échec</value>
+  </data>
+  <data name="GitHub_ChecksRunningFormat" xml:space="preserve">
+    <value>{0} vérification(s) en cours</value>
+  </data>
+  <data name="GitHub_ChecksPassed" xml:space="preserve">
+    <value>vérifications réussies</value>
+  </data>
+  <data name="GitHub_JustNow" xml:space="preserve">
+    <value>à l'instant</value>
+  </data>
+  <data name="GitHub_MinutesAgoFormat" xml:space="preserve">
+    <value>il y a {0} min</value>
+  </data>
+  <data name="GitHub_HoursAgoFormat" xml:space="preserve">
+    <value>il y a {0} h</value>
+  </data>
+  <data name="GitHub_DaysAgoFormat" xml:space="preserve">
+    <value>il y a {0} j</value>
+  </data>
+  <data name="GitHub_ReasonReview" xml:space="preserve">
+    <value>revue demandée</value>
+  </data>
+  <data name="GitHub_ReasonMention" xml:space="preserve">
+    <value>mentionné</value>
+  </data>
+  <data name="GitHub_ReasonAssign" xml:space="preserve">
+    <value>assigné</value>
+  </data>
+  <data name="GitHub_ReasonAuthor" xml:space="preserve">
+    <value>le vôtre</value>
+  </data>
+  <data name="GitHub_ReasonCi" xml:space="preserve">
+    <value>CI</value>
+  </data>
+  <data name="GitHub_NoDescription" xml:space="preserve">
+    <value>Pas de description</value>
+  </data>
+  <data name="GitHub_NoPatch" xml:space="preserve">
+    <value>Aucun diff à afficher (binaire ou trop grand)</value>
+  </data>
+  <data name="GitHub_OpenInBrowserHint" xml:space="preserve">
+    <value>Ouvrez-le dans le navigateur pour en voir plus.</value>
+  </data>
+  <data name="GitHub_OpenInBrowser" xml:space="preserve">
+    <value>Ouvrir dans le navigateur</value>
+  </data>
+  <data name="GitHub_Merge" xml:space="preserve">
+    <value>Fusionner…</value>
+  </data>
+  <data name="GitHub_MergeTitleFormat" xml:space="preserve">
+    <value>Fusionner #{0} dans {1}</value>
+  </data>
+  <data name="GitHub_MergeCommit" xml:space="preserve">
+    <value>Créer un commit de fusion</value>
+  </data>
+  <data name="GitHub_MergeSquash" xml:space="preserve">
+    <value>Squash et fusion</value>
+  </data>
+  <data name="GitHub_MergeRebase" xml:space="preserve">
+    <value>Rebase et fusion</value>
+  </data>
+  <data name="GitHub_MergedFormat" xml:space="preserve">
+    <value>#{0} fusionnée</value>
+  </data>
+  <data name="GitHub_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="GitHub_Reopen" xml:space="preserve">
+    <value>Rouvrir</value>
+  </data>
+  <data name="GitHub_Reopened" xml:space="preserve">
+    <value>Rouvert</value>
+  </data>
+  <data name="GitHub_Rerun" xml:space="preserve">
+    <value>Relancer</value>
+  </data>
+  <data name="GitHub_RerunStarted" xml:space="preserve">
+    <value>Relance démarrée</value>
+  </data>
+  <data name="GitHub_CancelRun" xml:space="preserve">
+    <value>Annuler l'exécution</value>
+  </data>
+  <data name="GitHub_RunCancelled" xml:space="preserve">
+    <value>Exécution annulée</value>
+  </data>
+  <data name="GitHub_DownloadLogs" xml:space="preserve">
+    <value>Ouvrir les journaux</value>
+  </data>
+  <data name="GitHub_RunStatus" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="GitHub_RunResult" xml:space="preserve">
+    <value>Résultat</value>
+  </data>
+  <data name="GitHub_RunBranch" xml:space="preserve">
+    <value>Branche</value>
+  </data>
+  <data name="GitHub_RunEvent" xml:space="preserve">
+    <value>Événement</value>
+  </data>
+  <data name="GitHub_RunActor" xml:space="preserve">
+    <value>Par</value>
+  </data>
+  <data name="GitHub_RunStarted" xml:space="preserve">
+    <value>Démarré</value>
+  </data>
+  <data name="GitHub_Conversation" xml:space="preserve">
+    <value>Conversation</value>
+  </data>
+  <data name="GitHub_Files" xml:space="preserve">
+    <value>Fichiers</value>
+  </data>
+  <data name="GitHub_Checks" xml:space="preserve">
+    <value>Vérifications</value>
+  </data>
+  <data name="GitHub_CommentPlaceholder" xml:space="preserve">
+    <value>Laisser un commentaire (Markdown)</value>
+  </data>
+  <data name="GitHub_Comment" xml:space="preserve">
+    <value>Commenter</value>
+  </data>
+  <data name="GitHub_Commented" xml:space="preserve">
+    <value>Commentaire publié</value>
+  </data>
+  <data name="GitHub_Approve" xml:space="preserve">
+    <value>Approuver</value>
+  </data>
+  <data name="GitHub_Approved" xml:space="preserve">
+    <value>Approuvé</value>
+  </data>
+  <data name="GitHub_RequestChanges" xml:space="preserve">
+    <value>Demander des modifications</value>
+  </data>
+  <data name="GitHub_RequestChangesMessage" xml:space="preserve">
+    <value>Qu'est-ce qui doit changer ?</value>
+  </data>
+  <data name="GitHub_ChangesRequested" xml:space="preserve">
+    <value>Modifications demandées</value>
+  </data>
+  <data name="GitHub_ActionFailed" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
 </root>

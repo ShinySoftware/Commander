@@ -99,6 +99,10 @@
         <shiny:KeyboardShortcut Gesture="Primary+E" Command="{Binding RevealInFileManagerCommand}" Description="{l:Tr Key_Reveal}" Category="{l:Tr Cat_Tools}" />
         <shiny:KeyboardShortcut Gesture="Primary+Comma" Command="{Binding SettingsCommand}" Description="{l:Tr Key_Settings}" Category="{l:Tr Cat_Tools}" />
         <shiny:KeyboardShortcut Gesture="F1" Command="{Binding HelpCommand}" Description="{l:Tr Key_Help}" Category="{l:Tr Cat_Tools}" />
+        <shiny:KeyboardShortcut Gesture="Primary+Alt+C" Command="{Binding GitCommitCommand}" Description="{l:Tr Key_GitCommit}" Category="{l:Tr Cat_Git}" />
+        <shiny:KeyboardShortcut Gesture="Primary+Alt+D" Command="{Binding GitDiffCommand}" Description="{l:Tr Key_GitDiff}" Category="{l:Tr Cat_Git}" />
+        <shiny:KeyboardShortcut Gesture="Primary+Alt+B" Command="{Binding GitSwitchBranchCommand}" Description="{l:Tr Key_GitSwitchBranch}" Category="{l:Tr Cat_Git}" />
+        <shiny:KeyboardShortcut Gesture="Primary+Alt+G" Command="{Binding GitHubCommand}" Description="{l:Tr Key_GitHub}" Category="{l:Tr Cat_Git}" />
     </shiny:KeyboardShortcuts.Shortcuts>
 
     <ContentPage.Resources>
@@ -467,6 +471,61 @@
                     </shiny:RibbonButton>
                 </shiny:RibbonGroup>
             </shiny:RibbonTab>
+            <shiny:RibbonTab Title="{l:Tr Ribbon_Tab_git}" Key="git">
+                <shiny:RibbonGroup Title="{l:Tr Ribbon_Group_Changes}">
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitCommit}" Size="Large" Command="{Binding GitCommitCommand}" Shortcut="Primary+Alt+C" Tooltip="{l:Tr Cmd_GitCommit, Suffix=' (Primary+Alt+C)'}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="check" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="30" HeightRequest="30" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitDiff}" Size="Small" Command="{Binding GitDiffCommand}" Shortcut="Primary+Alt+D" Tooltip="{l:Tr Cmd_GitDiff, Suffix=' (Primary+Alt+D)'}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="file-text" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                </shiny:RibbonGroup>
+                <shiny:RibbonGroup Title="{l:Tr Ribbon_Group_Sync}">
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitPull}" Size="Large" Command="{Binding GitPullCommand}" Tooltip="{l:Tr Cmd_GitPull}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="download" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="30" HeightRequest="30" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitPush}" Size="Small" Command="{Binding GitPushCommand}" Tooltip="{l:Tr Cmd_GitPush}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="upload" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitFetch}" Size="Small" Command="{Binding GitFetchCommand}" Tooltip="{l:Tr Cmd_GitFetch}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="refresh" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                </shiny:RibbonGroup>
+                <shiny:RibbonGroup Title="{l:Tr Ribbon_Group_Branch}">
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitSwitchBranch}" Size="Large" Command="{Binding GitSwitchBranchCommand}" Shortcut="Primary+Alt+B" Tooltip="{l:Tr Cmd_GitSwitchBranch, Suffix=' (Primary+Alt+B)'}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="shuffle" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="30" HeightRequest="30" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                </shiny:RibbonGroup>
+                <shiny:RibbonGroup Title="{l:Tr Ribbon_Group_Github}">
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitHub}" Size="Large" Command="{Binding GitHubCommand}" Shortcut="Primary+Alt+G" Tooltip="{l:Tr Cmd_GitHub, Suffix=' (Primary+Alt+G)'}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="book" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="30" HeightRequest="30" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                    <shiny:RibbonButton Text="{l:Tr Cmd_OpenOnGitHub}" Size="Small" Command="{Binding OpenOnGitHubCommand}" Tooltip="{l:Tr Cmd_OpenOnGitHub}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="external-link" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                    <shiny:RibbonButton Text="{l:Tr Cmd_GitClone}" Size="Small" Command="{Binding GitCloneCommand}" Tooltip="{l:Tr Cmd_GitClone}">
+                        <shiny:RibbonButton.IconTemplate>
+                            <DataTemplate><shiny:MotionIconView Icon="copy" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" /></DataTemplate>
+                        </shiny:RibbonButton.IconTemplate>
+                    </shiny:RibbonButton>
+                </shiny:RibbonGroup>
+            </shiny:RibbonTab>
         </shiny:Ribbon>
 
         <Grid x:Name="AppKitRibbon" Grid.Row="0" RowDefinitions="38,92" IsVisible="False" Style="{StaticResource Toolbar}">
@@ -495,6 +554,10 @@
                     <Border Style="{StaticResource RibbonTabHeader}" AutomationId="ribbon-tab-tools" BackgroundColor="{Binding RibbonTab, Converter={StaticResource RibbonTabBackground}, ConverterParameter=tools}">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectRibbonTabCommand}" CommandParameter="tools" /></Border.GestureRecognizers>
                         <Label Text="{l:Tr Ribbon_Tab_tools}" FontSize="13" VerticalTextAlignment="Center" TextColor="{Binding RibbonTab, Converter={StaticResource RibbonTabText}, ConverterParameter=tools}" />
+                    </Border>
+                    <Border Style="{StaticResource RibbonTabHeader}" AutomationId="ribbon-tab-git" BackgroundColor="{Binding RibbonTab, Converter={StaticResource RibbonTabBackground}, ConverterParameter=git}">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectRibbonTabCommand}" CommandParameter="git" /></Border.GestureRecognizers>
+                        <Label Text="{l:Tr Ribbon_Tab_git}" FontSize="13" VerticalTextAlignment="Center" TextColor="{Binding RibbonTab, Converter={StaticResource RibbonTabText}, ConverterParameter=git}" />
                     </Border>
                 </HorizontalStackLayout>
                 <HorizontalStackLayout Grid.Column="2" Spacing="4">
@@ -1247,6 +1310,127 @@
                                 </VerticalStackLayout>
                             </HorizontalStackLayout>
                             <Label Grid.Row="1" Text="{l:Tr Ribbon_Group_App}" Style="{StaticResource RibbonGroupTitle}" />
+                        </Grid>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="0" IsVisible="{Binding RibbonTab, Converter={StaticResource RibbonTabVisible}, ConverterParameter=git}">
+                        <Grid RowDefinitions="*,Auto" Padding="4,0">
+                            <HorizontalStackLayout Spacing="2">
+                            <Border Style="{StaticResource RibbonLarge}" AutomationId="ribbon-GitCommit" ToolTipProperties.Text="{l:Tr Cmd_GitCommit, Suffix=' (Primary+Alt+C)'}">
+                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitCommitCommand}" /></Border.GestureRecognizers>
+                                <Grid>
+                                    <VerticalStackLayout Spacing="3">
+                                        <shiny:MotionIconView Icon="check" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" />
+                                        <Label Text="{l:Tr Cmd_GitCommit}" Style="{StaticResource RibbonText}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                    <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitCommitCommand}" /></Label.GestureRecognizers></Label>
+                                </Grid>
+                            </Border>
+                                <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                <Border Style="{StaticResource RibbonSmall}" AutomationId="ribbon-GitDiff" ToolTipProperties.Text="{l:Tr Cmd_GitDiff, Suffix=' (Primary+Alt+D)'}">
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitDiffCommand}" /></Border.GestureRecognizers>
+                                    <Grid>
+                                        <HorizontalStackLayout Spacing="6">
+                                            <shiny:MotionIconView Icon="file-text" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                            <Label Text="{l:Tr Cmd_GitDiff}" Style="{StaticResource RibbonText}" VerticalTextAlignment="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitDiffCommand}" /></Label.GestureRecognizers></Label>
+                                    </Grid>
+                                </Border>
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <Label Grid.Row="1" Text="{l:Tr Ribbon_Group_Changes}" Style="{StaticResource RibbonGroupTitle}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource RibbonDivider}" />
+                        <Grid RowDefinitions="*,Auto" Padding="4,0">
+                            <HorizontalStackLayout Spacing="2">
+                            <Border Style="{StaticResource RibbonLarge}" AutomationId="ribbon-GitPull" ToolTipProperties.Text="{l:Tr Cmd_GitPull}">
+                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitPullCommand}" /></Border.GestureRecognizers>
+                                <Grid>
+                                    <VerticalStackLayout Spacing="3">
+                                        <shiny:MotionIconView Icon="download" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" />
+                                        <Label Text="{l:Tr Cmd_GitPull}" Style="{StaticResource RibbonText}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                    <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitPullCommand}" /></Label.GestureRecognizers></Label>
+                                </Grid>
+                            </Border>
+                                <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                <Border Style="{StaticResource RibbonSmall}" AutomationId="ribbon-GitPush" ToolTipProperties.Text="{l:Tr Cmd_GitPush}">
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitPushCommand}" /></Border.GestureRecognizers>
+                                    <Grid>
+                                        <HorizontalStackLayout Spacing="6">
+                                            <shiny:MotionIconView Icon="upload" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                            <Label Text="{l:Tr Cmd_GitPush}" Style="{StaticResource RibbonText}" VerticalTextAlignment="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitPushCommand}" /></Label.GestureRecognizers></Label>
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource RibbonSmall}" AutomationId="ribbon-GitFetch" ToolTipProperties.Text="{l:Tr Cmd_GitFetch}">
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitFetchCommand}" /></Border.GestureRecognizers>
+                                    <Grid>
+                                        <HorizontalStackLayout Spacing="6">
+                                            <shiny:MotionIconView Icon="refresh" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                            <Label Text="{l:Tr Cmd_GitFetch}" Style="{StaticResource RibbonText}" VerticalTextAlignment="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitFetchCommand}" /></Label.GestureRecognizers></Label>
+                                    </Grid>
+                                </Border>
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <Label Grid.Row="1" Text="{l:Tr Ribbon_Group_Sync}" Style="{StaticResource RibbonGroupTitle}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource RibbonDivider}" />
+                        <Grid RowDefinitions="*,Auto" Padding="4,0">
+                            <HorizontalStackLayout Spacing="2">
+                            <Border Style="{StaticResource RibbonLarge}" AutomationId="ribbon-GitSwitchBranch" ToolTipProperties.Text="{l:Tr Cmd_GitSwitchBranch, Suffix=' (Primary+Alt+B)'}">
+                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitSwitchBranchCommand}" /></Border.GestureRecognizers>
+                                <Grid>
+                                    <VerticalStackLayout Spacing="3">
+                                        <shiny:MotionIconView Icon="shuffle" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" />
+                                        <Label Text="{l:Tr Cmd_GitSwitchBranch}" Style="{StaticResource RibbonText}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                    <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitSwitchBranchCommand}" /></Label.GestureRecognizers></Label>
+                                </Grid>
+                            </Border>
+                            </HorizontalStackLayout>
+                            <Label Grid.Row="1" Text="{l:Tr Ribbon_Group_Branch}" Style="{StaticResource RibbonGroupTitle}" />
+                        </Grid>
+                        <BoxView Style="{StaticResource RibbonDivider}" />
+                        <Grid RowDefinitions="*,Auto" Padding="4,0">
+                            <HorizontalStackLayout Spacing="2">
+                            <Border Style="{StaticResource RibbonLarge}" AutomationId="ribbon-GitHub" ToolTipProperties.Text="{l:Tr Cmd_GitHub, Suffix=' (Primary+Alt+G)'}">
+                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitHubCommand}" /></Border.GestureRecognizers>
+                                <Grid>
+                                    <VerticalStackLayout Spacing="3">
+                                        <shiny:MotionIconView Icon="book" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" />
+                                        <Label Text="{l:Tr Cmd_GitHub}" Style="{StaticResource RibbonText}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                    <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitHubCommand}" /></Label.GestureRecognizers></Label>
+                                </Grid>
+                            </Border>
+                                <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                <Border Style="{StaticResource RibbonSmall}" AutomationId="ribbon-OpenOnGitHub" ToolTipProperties.Text="{l:Tr Cmd_OpenOnGitHub}">
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenOnGitHubCommand}" /></Border.GestureRecognizers>
+                                    <Grid>
+                                        <HorizontalStackLayout Spacing="6">
+                                            <shiny:MotionIconView Icon="external-link" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                            <Label Text="{l:Tr Cmd_OpenOnGitHub}" Style="{StaticResource RibbonText}" VerticalTextAlignment="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenOnGitHubCommand}" /></Label.GestureRecognizers></Label>
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource RibbonSmall}" AutomationId="ribbon-GitClone" ToolTipProperties.Text="{l:Tr Cmd_GitClone}">
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GitCloneCommand}" /></Border.GestureRecognizers>
+                                    <Grid>
+                                        <HorizontalStackLayout Spacing="6">
+                                            <shiny:MotionIconView Icon="copy" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                            <Label Text="{l:Tr Cmd_GitClone}" Style="{StaticResource RibbonText}" VerticalTextAlignment="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding GitCloneCommand}" /></Label.GestureRecognizers></Label>
+                                    </Grid>
+                                </Border>
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                            <Label Grid.Row="1" Text="{l:Tr Ribbon_Group_Github}" Style="{StaticResource RibbonGroupTitle}" />
                         </Grid>
                     </HorizontalStackLayout>
                 </Grid>

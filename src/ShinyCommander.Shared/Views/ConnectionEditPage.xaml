@@ -62,7 +62,7 @@
                         </Grid>
                         <Grid Style="{StaticResource FieldRow}">
                             <Label Text="{l:Tr ConnectionEdit_StartPath}" Style="{StaticResource FieldLabel}" />
-                            <Entry Grid.Column="1" AutomationId="ConnStartPath" Text="{Binding StartPath}" Placeholder="/" />
+                            <Entry Grid.Column="1" AutomationId="ConnStartPath" Text="{Binding StartPath}" Placeholder="{Binding StartPathPlaceholder}" />
                         </Grid>
                         <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding IsS3}">
                             <Label Text="{l:Tr ConnectionEdit_Region}" Style="{StaticResource FieldLabel}" />
@@ -79,6 +79,13 @@
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{l:Tr ConnectionEdit_SignIn}" Style="{StaticResource SectionTitle}" FontSize="11" Margin="0,0,0,4" />
 
+                        <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding IsGitHub}">
+                            <Label Text="{l:Tr ConnectionEdit_GitHubAccount}" Style="{StaticResource FieldLabel}" />
+                            <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <Label AutomationId="ConnGitHubAccount" Text="{Binding GitHubAccount}" FontSize="13" VerticalOptions="Center" />
+                                <shiny:ShinyButton Grid.Column="1" AutomationId="ConnGitHubSignIn" Text="{l:Tr ConnectionEdit_SignInGitHub}" LeftMotionIcon="user" Command="{Binding SignInGitHubCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
+                            </Grid>
+                        </Grid>
                         <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding ShowUser}">
                             <Label Text="{Binding UserLabel}" Style="{StaticResource FieldLabel}" />
                             <Entry Grid.Column="1" AutomationId="ConnUser" Text="{Binding UserName}" Placeholder="{Binding UserPlaceholder}" />
@@ -91,8 +98,11 @@
                             <Label Text="{Binding SecretLabel}" Style="{StaticResource FieldLabel}" />
                             <Entry Grid.Column="1" AutomationId="ConnSecret" Text="{Binding Secret}" IsPassword="True" Placeholder="{Binding SecretPlaceholder}" />
                         </Grid>
-                        <Grid Style="{StaticResource FieldRow}">
+                        <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding ShowSecretNote}">
                             <Label Grid.Column="1" Text="{l:Tr ConnectionEdit_KeychainNote}" Style="{StaticResource Subtle}" FontSize="11" />
+                        </Grid>
+                        <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding IsGitHub}">
+                            <Label Grid.Column="1" Text="{l:Tr ConnectionEdit_TokenNote}" Style="{StaticResource Subtle}" FontSize="11" />
                         </Grid>
                         <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding CanForget}">
                             <shiny:ShinyButton Grid.Column="1" Text="{l:Tr ConnectionEdit_Forget}" Command="{Binding ForgetSecretCommand}" Appearance="Text" FontSize="12" ContentPadding="0,2" HorizontalOptions="Start" />

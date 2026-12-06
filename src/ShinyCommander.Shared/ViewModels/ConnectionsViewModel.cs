@@ -9,7 +9,7 @@ public sealed record ConnectionRow(RemoteConnection Connection, bool IsConnected
     public string Name => this.Connection.Name;
     public string Address => this.Connection.StartUri;
     public string ProtocolText => PanelTabViewModel.RemoteProtocolText(this.Connection.Protocol);
-    public string Icon => this.Connection.IsObjectStorage ? "cloud" : "wifi";
+    public string Icon => this.Connection.IsGitHub ? "book" : this.Connection.IsObjectStorage ? "cloud" : "wifi";
     public bool IsDisconnected => !this.IsConnected;
 }
 

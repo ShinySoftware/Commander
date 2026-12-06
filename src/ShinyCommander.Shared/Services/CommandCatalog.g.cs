@@ -64,6 +64,15 @@ public static partial class CommandCatalog
         new("Settings", "settings", "Primary+,", "tools"),
         new("Help", "help", "F1", "tools"),
         new("CheckForUpdates", "rocket", "", "tools"),
+        new("GitCommit", "check", "Primary+Alt+C", "git"),
+        new("GitDiff", "file-text", "Primary+Alt+D", "git"),
+        new("GitPull", "download", "", "git"),
+        new("GitPush", "upload", "", "git"),
+        new("GitFetch", "refresh", "", "git"),
+        new("GitSwitchBranch", "shuffle", "Primary+Alt+B", "git"),
+        new("GitHub", "book", "Primary+Alt+G", "git"),
+        new("OpenOnGitHub", "external-link", "", "git"),
+        new("GitClone", "copy", "", "git"),
     ];
 
     /// <summary>The command behind a key, on the main view model; null for a key that no longer exists.</summary>
@@ -127,6 +136,15 @@ public static partial class CommandCatalog
         "Settings" => vm.SettingsCommand,
         "Help" => vm.HelpCommand,
         "CheckForUpdates" => vm.CheckForUpdatesCommand,
+        "GitCommit" => vm.GitCommitCommand,
+        "GitDiff" => vm.GitDiffCommand,
+        "GitPull" => vm.GitPullCommand,
+        "GitPush" => vm.GitPushCommand,
+        "GitFetch" => vm.GitFetchCommand,
+        "GitSwitchBranch" => vm.GitSwitchBranchCommand,
+        "GitHub" => vm.GitHubCommand,
+        "OpenOnGitHub" => vm.OpenOnGitHubCommand,
+        "GitClone" => vm.GitCloneCommand,
         _ => null
     };
 }
