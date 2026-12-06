@@ -42,6 +42,15 @@ public sealed class GitHubForge(GitHubClient client, string login) : IForgeServi
         }
     }
 
+    public async Task<IReadOnlyList<ForgeRepo>> ListReposAsync(CancellationToken ct = default)
+    {
+        var repos = await client.GetAllAsync("user/repos?affiliation=owner,collaborator,organization_member&sort=pushed", GitHubJsonContext.Default.ListGitHubRepo, ct).ConfigureAwait(false) ?? [];
+        return repos
+            .Select(x => new ForgeRepo(x.FullName, x.Name, x.Description, x.Private, x.Fork, x.Archived, x.PushedAt ?? x.UpdatedAt))
+            .OrderByDescending(x => x.Updated)
+            .ToList();
+    }
+
     static ForgeItem IssueItem(GitHubIssue i) => new()
     {
         Kind = i.IsPullRequest ? "pull" : "issue",

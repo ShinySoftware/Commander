@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+             xmlns:l="clr-namespace:ShinyCommander"
+             xmlns:conv="clr-namespace:ShinyCommander.Converters"
+             x:Class="ShinyCommander.Views.ClonePage"
+             x:DataType="vm:CloneViewModel">
+
+    <shiny:KeyboardShortcuts.Shortcuts>
+        <shiny:KeyboardShortcut Gesture="Escape" Command="{Binding CloseCommand}" Description="{l:Tr Common_Close}" />
+        <shiny:KeyboardShortcut Gesture="Primary+R" Command="{Binding ReloadCommand}" Description="{l:Tr Cmd_Refresh}" />
+    </shiny:KeyboardShortcuts.Shortcuts>
+
+    <ContentPage.Resources>
+        <conv:BoolToThemeColorConverter x:Key="BoolColor" />
+        <Style x:Key="RowTitle" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+            <Setter Property="MaxLines" Value="1" />
+        </Style>
+        <Style x:Key="ActionButton" TargetType="shiny:ShinyButton">
+            <Setter Property="Appearance" Value="Text" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="IconSize" Value="13" />
+            <Setter Property="ContentPadding" Value="6,2" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- toolbar -->
+        <Grid Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+            <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
+            <Label Grid.Column="1" Text="{l:Tr Clone_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
+            <shiny:ShinyButton Grid.Column="2" AutomationId="CloneFromUrl" Text="{l:Tr Clone_FromUrl}" LeftMotionIcon="link" Command="{Binding CloneFromUrlCommand}" Style="{StaticResource ActionButton}" />
+            <shiny:ShinyButton Grid.Column="3" AutomationId="CloneReload" Text="{l:Tr Cmd_Refresh}" LeftMotionIcon="refresh" Command="{Binding ReloadCommand}" IsVisible="{Binding HasAccounts}" Style="{StaticResource ActionButton}" />
+        </Grid>
+
+        <!-- no account yet -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="16" Padding="24" IsVisible="{Binding NoAccounts}" VerticalOptions="Start">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{l:Tr Clone_NoAccountsTitle}" FontAttributes="Bold" FontSize="15" />
+                <Label Text="{l:Tr Clone_NoAccountsMessage}" Style="{StaticResource Subtle}" />
+                <shiny:ShinyButton AutomationId="CloneAddFirstAccount" Text="{l:Tr Clone_AddAccount}" LeftMotionIcon="add-user" Command="{Binding AddAccountCommand}" HorizontalOptions="Start" FontSize="13" ContentPadding="12,4" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="260,*" IsVisible="{Binding HasAccounts}">
+            <!-- accounts -->
+            <Border Style="{StaticResource Card}" Margin="8,8,4,8" Padding="0">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Label Text="{l:Tr Clone_Accounts}" Style="{StaticResource Subtle}" FontSize="11" FontAttributes="Bold" Margin="12,10,12,4" />
+                    <CollectionView Grid.Row="1" AutomationId="CloneAccounts" ItemsSource="{Binding Accounts}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CloneAccountRow">
+                                <Grid Padding="10,6" ColumnDefinitions="22,*" ColumnSpacing="8" HeightRequest="44"
+                                      BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolColor}, ConverterParameter='CursorInactive|Transparent'}">
+                                    <shiny:MotionIconView Icon="user" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                                        <Label Text="{Binding Subtitle}" Style="{StaticResource Subtle}" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" />
+                                    </VerticalStackLayout>
+                                    <!-- a clear label over the row takes the click (AppKit hands clicks on icons and borders to no one) -->
+                                    <Label Grid.ColumnSpan="2" Text=" " AutomationId="{Binding Title, StringFormat='CloneAccount-{0}'}">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectAccountCommand, Source={RelativeSource AncestorType={x:Type vm:CloneViewModel}}, x:DataType=vm:CloneViewModel}" CommandParameter="{Binding .}" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <HorizontalStackLayout Grid.Row="2" Spacing="2" Padding="6,4,6,8">
+                        <shiny:ShinyButton AutomationId="CloneAddAccount" Text="{l:Tr Clone_AddAccount}" LeftMotionIcon="add-user" Command="{Binding AddAccountCommand}" Style="{StaticResource ActionButton}" />
+                        <shiny:ShinyButton AutomationId="CloneEditAccount" Text="{l:Tr Clone_EditAccount}" LeftMotionIcon="edit" Command="{Binding EditAccountCommand}" Style="{StaticResource ActionButton}" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- the account's repositories -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="4,8,8,8" Padding="0">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid Padding="12,10,12,6" ColumnDefinitions="*,280" ColumnSpacing="12">
+                        <Label Text="{Binding AccountTitle}" FontAttributes="Bold" FontSize="14" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                        <Entry Grid.Column="1" AutomationId="CloneSearch" Text="{Binding Search}" Placeholder="{l:Tr Clone_Search}" FontSize="12" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <CollectionView AutomationId="CloneRepos" ItemsSource="{Binding Repos}" SelectionMode="None">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CloneRepoRow">
+                                    <Grid Padding="12,6" ColumnDefinitions="22,*,Auto" ColumnSpacing="8" HeightRequest="48"
+                                          BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolColor}, ConverterParameter='CursorInactive|Transparent'}">
+                                        <shiny:MotionIconView Icon="{Binding Icon}" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                                            <Label Text="{Binding Subtitle}" Style="{StaticResource Subtle}" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="2" Text="{Binding Pill}" IsVisible="{Binding HasPill}" Style="{StaticResource Subtle}" FontSize="11" VerticalOptions="Center" />
+                                        <Label Grid.ColumnSpan="3" Text=" " AutomationId="{Binding Title, StringFormat='CloneRepo-{0}'}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding PickCommand, Source={RelativeSource AncestorType={x:Type vm:CloneViewModel}}, x:DataType=vm:CloneViewModel}" CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                        <Label Text="{Binding Message}" IsVisible="{Binding ShowMessage}" Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="20" AutomationId="CloneMessage" />
+                        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- where it goes -->
+                    <Grid Grid.Row="2" Padding="12,8" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" HeightRequest="48">
+                        <Label Text="{l:Tr Clone_Into}" Style="{StaticResource Subtle}" FontSize="12" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" AutomationId="CloneDestination" Text="{Binding Destination}" FontSize="12" VerticalOptions="Center" />
+                        <shiny:ShinyButton Grid.Column="2" AutomationId="CloneGo" Text="{l:Tr Git_Clone}" LeftMotionIcon="download" Command="{Binding CloneCommand}" FontSize="13" ContentPadding="12,4" VerticalOptions="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

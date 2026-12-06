@@ -9,7 +9,8 @@ namespace ShinyCommander.ViewModels;
 public partial class MainViewModel : ObservableObject,
     IPageLifecycleAware,
     IEventHandler<FileSystemChangedEvent>,
-    IEventHandler<GoToPathEvent>
+    IEventHandler<GoToPathEvent>,
+    IEventHandler<CloneRepoEvent>
 {
     readonly VirtualFileSystem vfs;
     readonly FileOperationService ops;
@@ -2342,9 +2343,9 @@ public partial class MainViewModel : ObservableObject,
     }
 
     /// <summary>
-    /// Clones a repository into a local folder: the one in a forge panel (with that account's token, so private ones
-    /// work), or a URL typed in (with the token of a saved account on its server). It lands in the other panel's
-    /// folder when that's local, else this one's.
+    /// Clones a repository into a local folder. In a forge panel it's that repository (with that account's token, so
+    /// private ones work); anywhere else the Clone page opens to pick one from your accounts, or type a URL. It lands
+    /// in the other panel's folder when that's local, else this one's.
     /// </summary>
     [RelayCommand]
     async Task GitClone()
@@ -2355,46 +2356,43 @@ public partial class MainViewModel : ObservableObject,
             return;
         }
 
-        string? url = null;
-        RemoteConnection? account = null;
         if (RemotePath.IsRemote(this.ActivePanel.Path) && await this.forges.ResolveAsync(this.ActivePanel.Path) is { Connection: { } connection, Repo: { } repo })
         {
+            string url;
             try
             {
                 url = (await this.forges.OpenAsync(connection)).CloneUrl(repo);
-                account = connection;
             }
             catch (OperationCanceledException)
             {
                 return;
             }
+            await this.StartClone(new CloneRepoEvent(url, GitRepository.CloneFolderName(url), this.CloneDestination(), connection));
+            return;
         }
 
-        if (url == null)
-        {
-            var clip = Clipboard.Default.HasText ? (await Clipboard.Default.GetTextAsync())?.Trim() : null;
-            var suggestion = clip != null && ShinyCommander.Core.Forges.GitRemoteUrl.Parse(clip) != null && clip.Contains("://") ? clip : null;
-            url = (await this.dialogs.Prompt(L.Git_CloneTitle, L.Git_CloneMessage, suggestion, L.Git_Clone, "https://github.com/owner/repo.git"))?.Trim();
-            if (String.IsNullOrEmpty(url))
-                return;
-            account = this.forges.ForRemote(url)?.Connection;
-        }
+        var destination = this.CloneDestination();
+        await this.navigator.NavigateTo<CloneViewModel>(vm => vm.Start(destination));
+    }
 
-        var parent = this.CloneDestination();
-        var folder = GitRepository.CloneFolderName(url);
-        var into = System.IO.Path.Combine(parent, folder);
+    public Task Handle(CloneRepoEvent @event, IMediatorContext context, CancellationToken ct)
+        => MainThread.InvokeOnMainThreadAsync(() => this.StartClone(@event));
+
+    async Task StartClone(CloneRepoEvent clone)
+    {
+        var into = System.IO.Path.Combine(clone.Parent, clone.Folder);
         if (Directory.Exists(into) || File.Exists(into))
         {
             await this.dialogs.Alert(L.Git_CloneTitle, L.Git_CloneExistsFormat(into));
             return;
         }
 
-        var authorization = account == null ? null : this.forges.GitAuthorization(account);
+        var authorization = clone.Account == null ? null : this.forges.GitAuthorization(clone.Account);
         var panel = this.vfs.Resolve(this.InactivePanel.Path) is { IsArchive: false, IsRemote: false } ? this.InactivePanel : this.ActivePanel;
         this.RunGit(
-            L.Git_CloneJobFormat(folder),
-            new JobDestination(parent, folder),
-            (report, ct) => GitRepository.CloneAsync(parent, url, folder, authorization, report, ct),
+            L.Git_CloneJobFormat(clone.Folder),
+            new JobDestination(clone.Parent, clone.Folder),
+            (report, ct) => GitRepository.CloneAsync(clone.Parent, clone.Url, clone.Folder, authorization, report, ct),
             () => panel.NavigateAsync(into));
     }
 

@@ -158,6 +158,8 @@ sealed class FakeAzureDevOps : HttpMessageHandler
                 return Json(HttpStatusCode.OK, new JsonObject { ["comments"] = this.WorkItemComments.TryGetValue(Int32.Parse(id), out var c) ? c.DeepClone() : new JsonArray() });
             case [_, "_apis", "wit", "workitems", _, "comments"] when method == "POST":
                 return Json(HttpStatusCode.OK, new JsonObject { ["id"] = 1 });
+            case ["_apis", "git", "repositories"] when method == "GET":
+                return List(this.Repos.Select(x => (JsonNode)this.RepoJson(x)));
             case [_, "_apis", "git", "repositories"] when method == "GET":
                 return this.Projects.ContainsKey(seg[0])
                     ? List(this.Repos.Where(x => x.Project.Equals(seg[0], StringComparison.OrdinalIgnoreCase)).Select(x => (JsonNode)this.RepoJson(x)))

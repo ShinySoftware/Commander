@@ -473,6 +473,14 @@ public class GiteaForgeTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await this.fs.DisposeAsync();
 
+    [Fact]
+    public async Task ListsEveryRepositoryToClone()
+    {
+        var repos = await this.forge.ListReposAsync(Ct);
+        repos.Select(x => x.Repo).ShouldBe(["gopher/app", "team/lib"], ignoreOrder: true);
+        repos.Single(x => x.Repo == "team/lib").Name.ShouldBe("lib");
+    }
+
     static JsonObject Note(long id, bool unread, string type, string title, string url) => new()
     {
         ["id"] = id,

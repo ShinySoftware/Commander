@@ -361,6 +361,15 @@ public class AzureDevOpsForgeTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await this.fs.DisposeAsync();
 
+    [Fact]
+    public async Task ListsEveryRepositoryAcrossProjects()
+    {
+        var repos = await this.forge.ListReposAsync(Ct);
+        repos.Select(x => x.Repo).ShouldBe(["My Project/app", "Tools/lib"]);
+        repos[0].Name.ShouldBe("app");
+        this.forge.CloneUrl(repos[0].Repo).ShouldBe("https://dev.azure.com/contoso/My%20Project/_git/app");
+    }
+
     static JsonObject Pull(int id, string project, string repo, string title, string creator, string reviewer, bool draft = false, string status = "active") => new()
     {
         ["pullRequestId"] = id,

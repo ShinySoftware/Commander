@@ -110,6 +110,9 @@ public sealed class Commander(AgentClient client)
     /// <summary>Fills the open GitHub page with made-up pull requests; <paramref name="detail"/> picks conversation / files / checks.</summary>
     public Task<AppState> GitHubSample(int detail = 0) => this.Call("github_sample", new { detail });
 
+    /// <summary>Fills the open Clone page with made-up accounts and repositories.</summary>
+    public Task<AppState> CloneSample() => this.Call("clone_sample", new { });
+
     /// <summary>Deletes go to the trash (a test folder, <see cref="TestConfig.TrashDir"/>) until the next reset.</summary>
     public Task<AppState> UseTrash(bool on = true) => this.Call("use_trash", new { on });
 

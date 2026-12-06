@@ -76,6 +76,17 @@ public class GitHubFileSystemTests : IAsyncLifetime
 
     static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    [Fact]
+    public async Task ListsEveryRepositoryToClone()
+    {
+        var forge = ((ShinyCommander.Core.Forges.IForgeSession)this.fs).Forge;
+        var repos = await forge.ListReposAsync(Ct);
+        var app = repos.ShouldHaveSingleItem();
+        app.Repo.ShouldBe("octo/app");
+        app.Name.ShouldBe("app");
+        forge.CloneUrl(app.Repo).ShouldBe("https://github.com/octo/app.git");
+    }
+
     async Task<string[]> Names(string path) => (await this.fs.ListAsync(path, Ct)).Select(x => x.Name).Order(StringComparer.Ordinal).ToArray();
 
     [Fact]

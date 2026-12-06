@@ -90,6 +90,13 @@ public static class UiTestHooks
             vm.ShowSample(a.TryGetProperty("detail", out var d) ? d.GetInt32() : 0);
             return Task.FromResult<object>(true);
         });
+        Map(ext, "clone_sample", "Fill the open Clone page with made-up accounts and repositories (no network)", (_, _) =>
+        {
+            if (Shell.Current?.CurrentPage?.BindingContext is not CloneViewModel vm)
+                throw new InvalidOperationException("the Clone page isn't open");
+            vm.ShowSample();
+            return Task.FromResult<object>(true);
+        });
         Map(ext, "use_trash", "Deletes go to the (test) trash until reset: { on = true }", (_, a) =>
         {
             Service<AppSettings>().UseTrash = !(a.TryGetProperty("on", out var on) && on.ValueKind == JsonValueKind.False);

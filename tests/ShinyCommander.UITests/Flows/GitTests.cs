@@ -110,4 +110,33 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
         await this.Shot("github-checks");
         await this.Ui.Tap("PageBack");
     }
+
+    [Fact]
+    public async Task Clone_page_without_an_account_offers_to_add_one()
+    {
+        await this.Start(l => { }, r => { });
+        await this.App.Command("GitClone");
+        await this.App.WaitFor(x => x.Page == "ClonePage", "the clone page");
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneAddFirstAccount"), "the add account button");
+        await this.Shot("clone-no-account");
+        await this.Ui.Tap("PageBack");
+    }
+
+    [Fact]
+    public async Task Clone_page_lists_and_filters_an_accounts_repositories()
+    {
+        await this.Start(l => { }, r => { });
+        await this.App.Command("GitClone");
+        await this.App.WaitFor(x => x.Page == "ClonePage", "the clone page");
+        await this.App.CloneSample();
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneRepo-shinyorg/commander"), "the first repository");
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneAccount-Work GitLab"), "the second account");
+        await this.Shot("clone-repos");
+
+        await this.Ui.Fill(await this.Ui.ById("CloneSearch"), "dotfiles");
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneRepo-octo/dotfiles"), "the matching repository");
+        (await this.Ui.All()).ShouldNotContain(x => x.AutomationId == "CloneRepo-shinyorg/commander");
+        await this.Shot("clone-filtered");
+        await this.Ui.Tap("PageBack");
+    }
 }

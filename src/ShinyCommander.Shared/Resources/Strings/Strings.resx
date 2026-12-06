@@ -3615,4 +3615,52 @@ Try again.</value>
   <data name="ConnectionEdit_Organization" xml:space="preserve">
     <value>Organization</value>
   </data>
+  <data name="Clone_Title" xml:space="preserve">
+    <value>Clone a repository</value>
+  </data>
+  <data name="Clone_FromUrl" xml:space="preserve">
+    <value>Clone from URL…</value>
+  </data>
+  <data name="Clone_NoAccountsTitle" xml:space="preserve">
+    <value>No code hosting accounts yet</value>
+  </data>
+  <data name="Clone_NoAccountsMessage" xml:space="preserve">
+    <value>Add a GitHub, GitLab, Gitea or Azure DevOps account to see its repositories here and clone them. You can also clone from a URL.</value>
+  </data>
+  <data name="Clone_AddAccount" xml:space="preserve">
+    <value>Add account…</value>
+  </data>
+  <data name="Clone_EditAccount" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Clone_Accounts" xml:space="preserve">
+    <value>ACCOUNTS</value>
+  </data>
+  <data name="Clone_Search" xml:space="preserve">
+    <value>Filter repositories</value>
+  </data>
+  <data name="Clone_Into" xml:space="preserve">
+    <value>Clone into</value>
+  </data>
+  <data name="Clone_NoRepos" xml:space="preserve">
+    <value>This account has no repositories</value>
+  </data>
+  <data name="Clone_NoMatchFormat" xml:space="preserve">
+    <value>No repository matches “{0}”</value>
+  </data>
+  <data name="Clone_UpdatedFormat" xml:space="preserve">
+    <value>updated {0}</value>
+  </data>
+  <data name="Clone_Archived" xml:space="preserve">
+    <value>archived</value>
+  </data>
+  <data name="Clone_Fork" xml:space="preserve">
+    <value>fork</value>
+  </data>
+  <data name="Clone_NoFolderFormat" xml:space="preserve">
+    <value>{0} isn’t a folder on this computer</value>
+  </data>
+  <data name="Clone_WhichHost" xml:space="preserve">
+    <value>Add an account on</value>
+  </data>
 </root>

@@ -3335,4 +3335,52 @@ Inténtalo de nuevo.</value>
   <data name="ConnectionEdit_Organization" xml:space="preserve">
     <value>Organización</value>
   </data>
+  <data name="Clone_Title" xml:space="preserve">
+    <value>Clonar un repositorio</value>
+  </data>
+  <data name="Clone_FromUrl" xml:space="preserve">
+    <value>Clonar desde URL…</value>
+  </data>
+  <data name="Clone_NoAccountsTitle" xml:space="preserve">
+    <value>Aún no hay cuentas de alojamiento de código</value>
+  </data>
+  <data name="Clone_NoAccountsMessage" xml:space="preserve">
+    <value>Añade una cuenta de GitHub, GitLab, Gitea o Azure DevOps para ver sus repositorios aquí y clonarlos. También puedes clonar desde una URL.</value>
+  </data>
+  <data name="Clone_AddAccount" xml:space="preserve">
+    <value>Añadir cuenta…</value>
+  </data>
+  <data name="Clone_EditAccount" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Clone_Accounts" xml:space="preserve">
+    <value>CUENTAS</value>
+  </data>
+  <data name="Clone_Search" xml:space="preserve">
+    <value>Filtrar repositorios</value>
+  </data>
+  <data name="Clone_Into" xml:space="preserve">
+    <value>Clonar en</value>
+  </data>
+  <data name="Clone_NoRepos" xml:space="preserve">
+    <value>Esta cuenta no tiene repositorios</value>
+  </data>
+  <data name="Clone_NoMatchFormat" xml:space="preserve">
+    <value>Ningún repositorio coincide con «{0}»</value>
+  </data>
+  <data name="Clone_UpdatedFormat" xml:space="preserve">
+    <value>actualizado el {0}</value>
+  </data>
+  <data name="Clone_Archived" xml:space="preserve">
+    <value>archivado</value>
+  </data>
+  <data name="Clone_Fork" xml:space="preserve">
+    <value>fork</value>
+  </data>
+  <data name="Clone_NoFolderFormat" xml:space="preserve">
+    <value>{0} no es una carpeta de este equipo</value>
+  </data>
+  <data name="Clone_WhichHost" xml:space="preserve">
+    <value>Añadir una cuenta en</value>
+  </data>
 </root>

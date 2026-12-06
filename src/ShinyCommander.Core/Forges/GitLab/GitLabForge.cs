@@ -423,5 +423,14 @@ public sealed class GitLabForge(GitLabClient client, string login) : IForgeServi
         ? new Uri(client.WebBase, repo)
         : new Uri(client.WebBase, $"{repo}/-/tree/{GitHubPath.EscapePath(branch)}/{GitHubPath.EscapePath(path ?? String.Empty)}".TrimEnd('/'));
 
+    public async Task<IReadOnlyList<ForgeRepo>> ListReposAsync(CancellationToken ct = default)
+    {
+        var projects = await client.GetAllAsync("projects?membership=true&order_by=last_activity_at", GitLabJsonContext.Default.ListGitLabProject, ct).ConfigureAwait(false) ?? [];
+        return projects
+            .Select(x => new ForgeRepo(x.PathWithNamespace, x.Path, x.Description, x.Visibility != "public", x.ForkedFromProject != null, x.Archived, x.LastActivityAt))
+            .OrderByDescending(x => x.Updated)
+            .ToList();
+    }
+
     public string CloneUrl(string repo) => new Uri(client.WebBase, repo + ".git").ToString();
 }

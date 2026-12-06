@@ -269,6 +269,16 @@ public class GitLabForgeTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await this.fs.DisposeAsync();
 
+    [Fact]
+    public async Task ListsEveryProjectToClone()
+    {
+        if (!this.gitlab.Projects.ContainsKey(Cli))
+            this.gitlab.AddProject(Cli, new Dictionary<string, string> { ["a.txt"] = "a" });
+        var repos = await this.forge.ListReposAsync(Ct);
+        repos.ShouldContain(x => x.Repo == Cli && x.Name == "cli");
+        this.gitlab.Log.ShouldContain(x => x.Contains("projects?membership=true", StringComparison.Ordinal));
+    }
+
     static JsonObject User(string name) => new() { ["id"] = 1, ["username"] = name };
 
     static JsonObject MergeRequest(int iid, string title, bool draft = false, string state = "opened", string updated = "2026-03-01T10:00:00Z") => new()

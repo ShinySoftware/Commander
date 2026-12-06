@@ -3335,4 +3335,52 @@ Réessayez.</value>
   <data name="ConnectionEdit_Organization" xml:space="preserve">
     <value>Organisation</value>
   </data>
+  <data name="Clone_Title" xml:space="preserve">
+    <value>Cloner un dépôt</value>
+  </data>
+  <data name="Clone_FromUrl" xml:space="preserve">
+    <value>Cloner depuis une URL…</value>
+  </data>
+  <data name="Clone_NoAccountsTitle" xml:space="preserve">
+    <value>Aucun compte d’hébergement de code</value>
+  </data>
+  <data name="Clone_NoAccountsMessage" xml:space="preserve">
+    <value>Ajoutez un compte GitHub, GitLab, Gitea ou Azure DevOps pour voir ses dépôts ici et les cloner. Vous pouvez aussi cloner depuis une URL.</value>
+  </data>
+  <data name="Clone_AddAccount" xml:space="preserve">
+    <value>Ajouter un compte…</value>
+  </data>
+  <data name="Clone_EditAccount" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="Clone_Accounts" xml:space="preserve">
+    <value>COMPTES</value>
+  </data>
+  <data name="Clone_Search" xml:space="preserve">
+    <value>Filtrer les dépôts</value>
+  </data>
+  <data name="Clone_Into" xml:space="preserve">
+    <value>Cloner dans</value>
+  </data>
+  <data name="Clone_NoRepos" xml:space="preserve">
+    <value>Ce compte n’a aucun dépôt</value>
+  </data>
+  <data name="Clone_NoMatchFormat" xml:space="preserve">
+    <value>Aucun dépôt ne correspond à « {0} »</value>
+  </data>
+  <data name="Clone_UpdatedFormat" xml:space="preserve">
+    <value>mis à jour le {0}</value>
+  </data>
+  <data name="Clone_Archived" xml:space="preserve">
+    <value>archivé</value>
+  </data>
+  <data name="Clone_Fork" xml:space="preserve">
+    <value>fork</value>
+  </data>
+  <data name="Clone_NoFolderFormat" xml:space="preserve">
+    <value>{0} n’est pas un dossier de cet ordinateur</value>
+  </data>
+  <data name="Clone_WhichHost" xml:space="preserve">
+    <value>Ajouter un compte sur</value>
+  </data>
 </root>

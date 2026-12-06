@@ -36,6 +36,10 @@ public class Program : MacOSMauiApplication
     public static void Main(string[] args)
     {
         NSApplication.Init();
+        // UI test runs (driven through MAUI DevFlow) must never take focus from whatever the user is doing - the
+        // backend calls ActivateIgnoringOtherApps at launch, which a prohibited app ignores; windows still draw
+        if (Environment.GetEnvironmentVariable("SHINYCOMMANDER_UITEST") == "1")
+            NSApplication.SharedApplication.ActivationPolicy = NSApplicationActivationPolicy.Prohibited;
         NSApplication.SharedApplication.Delegate = new Program();
         NSApplication.Main(args);
     }

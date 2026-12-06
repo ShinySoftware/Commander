@@ -112,6 +112,8 @@ sealed class FakeGitLab : HttpMessageHandler
                 return this.Groups.Contains(group) ? Json(HttpStatusCode.OK, this.ProjectsIn(group)) : null;
             case ["users", var user, "projects"]:
                 return user == Login ? Json(HttpStatusCode.OK, this.ProjectsIn(user)) : null;
+            case ["projects"] when method == "GET":
+                return Json(HttpStatusCode.OK, new JsonArray(this.Projects.Values.DistinctBy(x => x.Id).Select(x => (JsonNode)this.ProjectJson(x)).ToArray()));
             case ["projects"] when method == "POST":
             {
                 var nsId = body!["namespace_id"]!.GetValue<long>();

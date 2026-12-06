@@ -19,7 +19,7 @@ public sealed record AdoIdentityRef(string? DisplayName = null, string? UniqueNa
 
 public sealed record AdoProject(string Id, string Name, DateTime? LastUpdateTime = null);
 
-public sealed record AdoProjectRef(string Id, string Name);
+public sealed record AdoProjectRef(string Id, string Name, string? Visibility = null);
 
 public sealed record AdoRepo(string Id, string Name, AdoProjectRef? Project = null, string? DefaultBranch = null, bool? IsDisabled = null);
 

@@ -306,5 +306,15 @@ public sealed class GiteaForge(GiteaClient client, string login) : IForgeService
         ? new Uri(client.WebBase, R(repo))
         : new Uri(client.WebBase, $"{R(repo)}/src/branch/{GitHubPath.EscapePath(branch)}/{GitHubPath.EscapePath(path ?? String.Empty)}".TrimEnd('/'));
 
+    public async Task<IReadOnlyList<ForgeRepo>> ListReposAsync(CancellationToken ct = default)
+    {
+        // user/repos covers your own, your organisations' and ones you collaborate on
+        var repos = await client.GetAllAsync("user/repos", GiteaJsonContext.Default.ListGiteaRepo, ct).ConfigureAwait(false) ?? [];
+        return repos
+            .Select(x => new ForgeRepo(x.FullName, x.Name, String.IsNullOrEmpty(x.Description) ? null : x.Description, x.Private, x.Fork, x.Archived, x.UpdatedAt))
+            .OrderByDescending(x => x.Updated)
+            .ToList();
+    }
+
     public string CloneUrl(string repo) => new Uri(client.WebBase, R(repo) + ".git").ToString();
 }

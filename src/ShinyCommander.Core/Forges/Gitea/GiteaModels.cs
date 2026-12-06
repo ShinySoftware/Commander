@@ -21,7 +21,8 @@ public sealed record GiteaRepo(
     bool Fork,
     bool Empty,
     string DefaultBranch,
-    DateTime? UpdatedAt);
+    DateTime? UpdatedAt,
+    string? Description = null);
 
 public sealed record GiteaPayloadCommit(string Id, string? Message, DateTime? Timestamp);
 

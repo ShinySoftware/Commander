@@ -86,6 +86,12 @@ public sealed record ForgeItem
             : null;
 }
 
+/// <summary>
+/// A repository the signed-in account can clone: <see cref="Repo"/> in the forge's spelling (what
+/// <see cref="IForgeService.CloneUrl"/> takes), <see cref="Name"/> the folder a clone lands in.
+/// </summary>
+public sealed record ForgeRepo(string Repo, string Name, string? Description, bool Private, bool Fork, bool Archived, DateTime? Updated);
+
 public sealed record ForgeFile(string Name, int Additions, int Deletions, string? Patch);
 
 /// <summary>A CI check or pipeline job on a pull request: status "queued"/"running"/"completed", conclusion "success"/"failure"/...</summary>
@@ -170,6 +176,9 @@ public interface IForgeService
     string RepoHint { get; }
 
     Task<IReadOnlyList<ForgeItem>> ListAsync(ForgeQuery query, CancellationToken ct = default);
+
+    /// <summary>Every repository the account can clone - its own, its organisations' / groups' and shared ones - most recently active first.</summary>
+    Task<IReadOnlyList<ForgeRepo>> ListReposAsync(CancellationToken ct = default);
 
     /// <summary>A pull or issue (pass <see cref="ForgeItem.Target"/> for a notification).</summary>
     Task<ForgeDetail> GetDetailAsync(ForgeItem item, CancellationToken ct = default);

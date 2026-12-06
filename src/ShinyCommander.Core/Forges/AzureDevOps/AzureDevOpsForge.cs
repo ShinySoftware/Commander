@@ -487,5 +487,16 @@ public sealed partial class AzureDevOpsForge(AzureDevOpsClient client, string lo
             : this.Web($"{page}?version=GB{GitHubPath.EscapePath(branch)}&path={GitHubPath.EscapePath("/" + (path ?? String.Empty))}");
     }
 
+    public async Task<IReadOnlyList<ForgeRepo>> ListReposAsync(CancellationToken ct = default)
+    {
+        // the organisation-wide list covers every project; a disabled repository can't be cloned
+        var repos = await client.GetAllAsync("_apis/git/repositories", AzureDevOpsJsonContext.Default.AdoListAdoRepo, ct).ConfigureAwait(false) ?? [];
+        return repos
+            .Where(x => x.IsDisabled != true && x.Project != null)
+            .Select(x => new ForgeRepo($"{x.Project!.Name}/{x.Name}", x.Name, null, x.Project.Visibility != "public", false, false, null))
+            .OrderBy(x => x.Repo, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
     public string CloneUrl(string repo) => this.WebUrl(repo).AbsoluteUri;
 }

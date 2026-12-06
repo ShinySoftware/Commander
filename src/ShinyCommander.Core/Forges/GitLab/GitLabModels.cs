@@ -16,7 +16,13 @@ public sealed record GitLabProject(
     string PathWithNamespace,
     string? DefaultBranch = null,
     DateTime? LastActivityAt = null,
-    string? WebUrl = null);
+    string? WebUrl = null,
+    string? Description = null,
+    string? Visibility = null,
+    bool Archived = false,
+    GitLabForkedFrom? ForkedFromProject = null);
+
+public sealed record GitLabForkedFrom(long Id);
 
 public sealed record GitLabCommit(string Id, DateTime? CommittedDate = null, string? Title = null);
 
