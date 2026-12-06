@@ -70,8 +70,8 @@ public static partial class CommandCatalog
         new("GitPush", "upload", "", "git"),
         new("GitFetch", "refresh", "", "git"),
         new("GitSwitchBranch", "shuffle", "Primary+Alt+B", "git"),
-        new("GitHub", "book", "Primary+Alt+G", "git"),
-        new("OpenOnGitHub", "external-link", "", "git"),
+        new("Hosting", "book", "Primary+Alt+G", "git"),
+        new("OpenOnWeb", "external-link", "", "git"),
         new("GitClone", "copy", "", "git"),
     ];
 
@@ -142,8 +142,8 @@ public static partial class CommandCatalog
         "GitPush" => vm.GitPushCommand,
         "GitFetch" => vm.GitFetchCommand,
         "GitSwitchBranch" => vm.GitSwitchBranchCommand,
-        "GitHub" => vm.GitHubCommand,
-        "OpenOnGitHub" => vm.OpenOnGitHubCommand,
+        "Hosting" => vm.HostingCommand,
+        "OpenOnWeb" => vm.OpenOnWebCommand,
         "GitClone" => vm.GitCloneCommand,
         _ => null
     };

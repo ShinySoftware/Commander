@@ -73,21 +73,6 @@ public class GitStatusParseTests
     }
 
     [Theory]
-    [InlineData("https://github.com/shinyorg/commander.git", "github.com", "shinyorg", "commander")]
-    [InlineData("https://github.com/shinyorg/commander", "github.com", "shinyorg", "commander")]
-    [InlineData("git@github.com:shinyorg/commander.git", "github.com", "shinyorg", "commander")]
-    [InlineData("ssh://git@git.corp.com:2222/team/app.git", "git.corp.com", "team", "app")]
-    [InlineData("https://user@GitHub.com/a/b/", "github.com", "a", "b")]
-    public void GitHubRemotes(string url, string host, string owner, string repo)
-        => GitRepository.ParseGitHubRemote(url).ShouldBe(new GitHubRemote(host, owner, repo));
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("/local/path/repo")]
-    [InlineData("https://gitlab.com/group/sub/repo.git")]
-    public void NotGitHubShaped(string? url) => GitRepository.ParseGitHubRemote(url).ShouldBeNull();
-
-    [Theory]
     [InlineData("https://github.com/a/commander.git", "commander")]
     [InlineData("git@github.com:a/b", "b")]
     public void CloneFolders(string url, string name) => GitRepository.CloneFolderName(url).ShouldBe(name);

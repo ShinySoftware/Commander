@@ -140,12 +140,6 @@ public sealed record GitStatus(
 /// <summary>A local branch or a remote-tracking one ("origin/main").</summary>
 public sealed record GitBranch(string Name, bool IsRemote, bool IsCurrent);
 
-/// <summary>A GitHub repository a remote points at.</summary>
-public sealed record GitHubRemote(string Host, string Owner, string Repo)
-{
-    public string FullName => $"{this.Owner}/{this.Repo}";
-}
-
 /// <summary>Git work trees on disk: finding them, asking their status, and the everyday commands.</summary>
 public static class GitRepository
 {
@@ -250,49 +244,6 @@ public static class GitRepository
     {
         var result = await GitCli.RunAsync(root, ["remote", "get-url", remote], ct).ConfigureAwait(false);
         return result.Ok ? result.Output.Trim() : null;
-    }
-
-    /// <summary>
-    /// The GitHub repository behind a remote URL - https://github.com/o/r(.git), git@github.com:o/r.git,
-    /// ssh://git@host/o/r. Any host is taken (Enterprise servers); null for anything that isn't owner/repo shaped.
-    /// </summary>
-    public static GitHubRemote? ParseGitHubRemote(string? url)
-    {
-        if (String.IsNullOrWhiteSpace(url))
-            return null;
-
-        var u = url.Trim();
-        string host, path;
-        var scheme = u.IndexOf("://", StringComparison.Ordinal);
-        if (scheme > 0)
-        {
-            var rest = u[(scheme + 3)..];
-            var slash = rest.IndexOf('/');
-            if (slash < 0)
-                return null;
-            host = rest[..slash];
-            path = rest[(slash + 1)..];
-        }
-        else
-        {
-            // scp style: git@github.com:owner/repo.git
-            var colon = u.IndexOf(':');
-            if (colon < 0)
-                return null;
-            host = u[..colon];
-            path = u[(colon + 1)..];
-        }
-
-        host = host[(host.LastIndexOf('@') + 1)..];
-        var port = host.IndexOf(':');
-        if (port >= 0)
-            host = host[..port];
-        var parts = path.Trim('/').Split('/');
-        if (parts.Length != 2 || host.Length == 0)
-            return null;
-
-        var repo = parts[1].EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? parts[1][..^4] : parts[1];
-        return parts[0].Length == 0 || repo.Length == 0 ? null : new GitHubRemote(host.ToLowerInvariant(), parts[0], repo);
     }
 
     /// <summary>

@@ -2921,9 +2921,6 @@ Réessayez.</value>
   <data name="Ribbon_Group_Branch" xml:space="preserve">
     <value>Branche</value>
   </data>
-  <data name="Ribbon_Group_Github" xml:space="preserve">
-    <value>GitHub</value>
-  </data>
   <data name="Cmd_GitCommit" xml:space="preserve">
     <value>Valider…</value>
   </data>
@@ -2942,12 +2939,6 @@ Réessayez.</value>
   <data name="Cmd_GitSwitchBranch" xml:space="preserve">
     <value>Changer de branche…</value>
   </data>
-  <data name="Cmd_GitHub" xml:space="preserve">
-    <value>GitHub</value>
-  </data>
-  <data name="Cmd_OpenOnGitHub" xml:space="preserve">
-    <value>Ouvrir sur GitHub</value>
-  </data>
   <data name="Cmd_GitClone" xml:space="preserve">
     <value>Cloner…</value>
   </data>
@@ -2959,9 +2950,6 @@ Réessayez.</value>
   </data>
   <data name="Key_GitSwitchBranch" xml:space="preserve">
     <value>Changer de branche</value>
-  </data>
-  <data name="Key_GitHub" xml:space="preserve">
-    <value>GitHub : pull requests, tickets, notifications, Actions</value>
   </data>
   <data name="Git_BadgeTooltip" xml:space="preserve">
     <value>Branche Git, commits en avance / en retard, fichiers modifiés - cliquez pour changer de branche</value>
@@ -3065,226 +3053,286 @@ Réessayez.</value>
   <data name="Git_CloneJobFormat" xml:space="preserve">
     <value>Cloner {0}</value>
   </data>
-  <data name="GitHub_Title" xml:space="preserve">
-    <value>GitHub</value>
+  <data name="Forge_Title" xml:space="preserve">
+    <value>Hébergement de code</value>
   </data>
-  <data name="GitHub_NotOnGitHub" xml:space="preserve">
-    <value>Ceci n'est pas dans un dépôt GitHub</value>
+  <data name="Forge_NoAccountTitle" xml:space="preserve">
+    <value>Ajoutez un compte d'hébergement de code</value>
   </data>
-  <data name="GitHub_NoAccountTitle" xml:space="preserve">
-    <value>Connectez-vous à GitHub</value>
+  <data name="Forge_NoAccountMessage" xml:space="preserve">
+    <value>Ajoutez un compte GitHub, GitLab, Gitea ou Azure DevOps pour voir ici les pull requests, tickets, notifications et exécutions CI. C'est aussi une connexion : vos dépôts s'ouvrent dans un panneau comme n'importe quel dossier.</value>
   </data>
-  <data name="GitHub_NoAccountMessage" xml:space="preserve">
-    <value>Ajoutez votre compte GitHub pour voir ici les pull requests, tickets, notifications et Actions. C'est aussi une connexion : vos dépôts s'ouvrent dans un panneau comme n'importe quel dossier.</value>
-  </data>
-  <data name="GitHub_TabPulls" xml:space="preserve">
+  <data name="Forge_TabPulls" xml:space="preserve">
     <value>Pull requests</value>
   </data>
-  <data name="GitHub_TabIssues" xml:space="preserve">
+  <data name="Forge_TabIssues" xml:space="preserve">
     <value>Tickets</value>
   </data>
-  <data name="GitHub_TabNotifications" xml:space="preserve">
+  <data name="Forge_TabNotifications" xml:space="preserve">
     <value>Notifications</value>
   </data>
-  <data name="GitHub_TabActions" xml:space="preserve">
+  <data name="Forge_TabActions" xml:space="preserve">
     <value>Actions</value>
   </data>
-  <data name="GitHub_FilterReview" xml:space="preserve">
+  <data name="Forge_FilterReview" xml:space="preserve">
     <value>Revue demandée</value>
   </data>
-  <data name="GitHub_FilterAssigned" xml:space="preserve">
+  <data name="Forge_FilterAssigned" xml:space="preserve">
     <value>Assignés</value>
   </data>
-  <data name="GitHub_FilterMine" xml:space="preserve">
+  <data name="Forge_FilterMine" xml:space="preserve">
     <value>Les miens</value>
   </data>
-  <data name="GitHub_FilterInvolved" xml:space="preserve">
+  <data name="Forge_FilterInvolved" xml:space="preserve">
     <value>Impliqué</value>
   </data>
-  <data name="GitHub_FilterMentioned" xml:space="preserve">
+  <data name="Forge_FilterMentioned" xml:space="preserve">
     <value>Mentionné</value>
   </data>
-  <data name="GitHub_FilterRepo" xml:space="preserve">
+  <data name="Forge_FilterRepo" xml:space="preserve">
     <value>Ce dépôt</value>
   </data>
-  <data name="GitHub_Unread" xml:space="preserve">
+  <data name="Forge_Unread" xml:space="preserve">
     <value>Non lues</value>
   </data>
-  <data name="GitHub_All" xml:space="preserve">
+  <data name="Forge_All" xml:space="preserve">
     <value>Toutes</value>
   </data>
-  <data name="GitHub_RepoPlaceholder" xml:space="preserve">
-    <value>propriétaire/dépôt - Entrée pour filtrer</value>
-  </data>
-  <data name="GitHub_NothingHere" xml:space="preserve">
+  <data name="Forge_NothingHere" xml:space="preserve">
     <value>Rien ici</value>
   </data>
-  <data name="GitHub_ActionsNeedRepo" xml:space="preserve">
-    <value>Saisissez un dépôt (propriétaire/dépôt) ci-dessus pour voir ses exécutions Actions</value>
-  </data>
-  <data name="GitHub_PickOne" xml:space="preserve">
+  <data name="Forge_PickOne" xml:space="preserve">
     <value>Choisissez un élément à gauche</value>
   </data>
-  <data name="GitHub_Open" xml:space="preserve">
+  <data name="Forge_Open" xml:space="preserve">
     <value>Ouvert</value>
   </data>
-  <data name="GitHub_Closed" xml:space="preserve">
+  <data name="Forge_Closed" xml:space="preserve">
     <value>Fermé</value>
   </data>
-  <data name="GitHub_Merged" xml:space="preserve">
+  <data name="Forge_Merged" xml:space="preserve">
     <value>Fusionnée</value>
   </data>
-  <data name="GitHub_Draft" xml:space="preserve">
+  <data name="Forge_Draft" xml:space="preserve">
     <value>Brouillon</value>
   </data>
-  <data name="GitHub_CommentsFormat" xml:space="preserve">
+  <data name="Forge_CommentsFormat" xml:space="preserve">
     <value>{0} commentaire(s)</value>
   </data>
-  <data name="GitHub_FilesFormat" xml:space="preserve">
+  <data name="Forge_FilesFormat" xml:space="preserve">
     <value>{0} fichier(s)</value>
   </data>
-  <data name="GitHub_ChecksFailedFormat" xml:space="preserve">
+  <data name="Forge_ChecksFailedFormat" xml:space="preserve">
     <value>{0} vérification(s) en échec</value>
   </data>
-  <data name="GitHub_ChecksRunningFormat" xml:space="preserve">
+  <data name="Forge_ChecksRunningFormat" xml:space="preserve">
     <value>{0} vérification(s) en cours</value>
   </data>
-  <data name="GitHub_ChecksPassed" xml:space="preserve">
+  <data name="Forge_ChecksPassed" xml:space="preserve">
     <value>vérifications réussies</value>
   </data>
-  <data name="GitHub_JustNow" xml:space="preserve">
+  <data name="Forge_JustNow" xml:space="preserve">
     <value>à l'instant</value>
   </data>
-  <data name="GitHub_MinutesAgoFormat" xml:space="preserve">
+  <data name="Forge_MinutesAgoFormat" xml:space="preserve">
     <value>il y a {0} min</value>
   </data>
-  <data name="GitHub_HoursAgoFormat" xml:space="preserve">
+  <data name="Forge_HoursAgoFormat" xml:space="preserve">
     <value>il y a {0} h</value>
   </data>
-  <data name="GitHub_DaysAgoFormat" xml:space="preserve">
+  <data name="Forge_DaysAgoFormat" xml:space="preserve">
     <value>il y a {0} j</value>
   </data>
-  <data name="GitHub_ReasonReview" xml:space="preserve">
+  <data name="Forge_ReasonReview" xml:space="preserve">
     <value>revue demandée</value>
   </data>
-  <data name="GitHub_ReasonMention" xml:space="preserve">
+  <data name="Forge_ReasonMention" xml:space="preserve">
     <value>mentionné</value>
   </data>
-  <data name="GitHub_ReasonAssign" xml:space="preserve">
+  <data name="Forge_ReasonAssign" xml:space="preserve">
     <value>assigné</value>
   </data>
-  <data name="GitHub_ReasonAuthor" xml:space="preserve">
+  <data name="Forge_ReasonAuthor" xml:space="preserve">
     <value>le vôtre</value>
   </data>
-  <data name="GitHub_ReasonCi" xml:space="preserve">
+  <data name="Forge_ReasonCi" xml:space="preserve">
     <value>CI</value>
   </data>
-  <data name="GitHub_NoDescription" xml:space="preserve">
+  <data name="Forge_NoDescription" xml:space="preserve">
     <value>Pas de description</value>
   </data>
-  <data name="GitHub_NoPatch" xml:space="preserve">
+  <data name="Forge_NoPatch" xml:space="preserve">
     <value>Aucun diff à afficher (binaire ou trop grand)</value>
   </data>
-  <data name="GitHub_OpenInBrowserHint" xml:space="preserve">
+  <data name="Forge_OpenInBrowserHint" xml:space="preserve">
     <value>Ouvrez-le dans le navigateur pour en voir plus.</value>
   </data>
-  <data name="GitHub_OpenInBrowser" xml:space="preserve">
+  <data name="Forge_OpenInBrowser" xml:space="preserve">
     <value>Ouvrir dans le navigateur</value>
   </data>
-  <data name="GitHub_Merge" xml:space="preserve">
+  <data name="Forge_Merge" xml:space="preserve">
     <value>Fusionner…</value>
   </data>
-  <data name="GitHub_MergeTitleFormat" xml:space="preserve">
+  <data name="Forge_MergeTitleFormat" xml:space="preserve">
     <value>Fusionner #{0} dans {1}</value>
   </data>
-  <data name="GitHub_MergeCommit" xml:space="preserve">
+  <data name="Forge_MergeCommit" xml:space="preserve">
     <value>Créer un commit de fusion</value>
   </data>
-  <data name="GitHub_MergeSquash" xml:space="preserve">
+  <data name="Forge_MergeSquash" xml:space="preserve">
     <value>Squash et fusion</value>
   </data>
-  <data name="GitHub_MergeRebase" xml:space="preserve">
+  <data name="Forge_MergeRebase" xml:space="preserve">
     <value>Rebase et fusion</value>
   </data>
-  <data name="GitHub_MergedFormat" xml:space="preserve">
+  <data name="Forge_MergedFormat" xml:space="preserve">
     <value>#{0} fusionnée</value>
   </data>
-  <data name="GitHub_Close" xml:space="preserve">
+  <data name="Forge_Close" xml:space="preserve">
     <value>Fermer</value>
   </data>
-  <data name="GitHub_Reopen" xml:space="preserve">
+  <data name="Forge_Reopen" xml:space="preserve">
     <value>Rouvrir</value>
   </data>
-  <data name="GitHub_Reopened" xml:space="preserve">
+  <data name="Forge_Reopened" xml:space="preserve">
     <value>Rouvert</value>
   </data>
-  <data name="GitHub_Rerun" xml:space="preserve">
+  <data name="Forge_Rerun" xml:space="preserve">
     <value>Relancer</value>
   </data>
-  <data name="GitHub_RerunStarted" xml:space="preserve">
+  <data name="Forge_RerunStarted" xml:space="preserve">
     <value>Relance démarrée</value>
   </data>
-  <data name="GitHub_CancelRun" xml:space="preserve">
+  <data name="Forge_CancelRun" xml:space="preserve">
     <value>Annuler l'exécution</value>
   </data>
-  <data name="GitHub_RunCancelled" xml:space="preserve">
+  <data name="Forge_RunCancelled" xml:space="preserve">
     <value>Exécution annulée</value>
   </data>
-  <data name="GitHub_DownloadLogs" xml:space="preserve">
+  <data name="Forge_DownloadLogs" xml:space="preserve">
     <value>Ouvrir les journaux</value>
   </data>
-  <data name="GitHub_RunStatus" xml:space="preserve">
+  <data name="Forge_RunStatus" xml:space="preserve">
     <value>État</value>
   </data>
-  <data name="GitHub_RunResult" xml:space="preserve">
-    <value>Résultat</value>
-  </data>
-  <data name="GitHub_RunBranch" xml:space="preserve">
+  <data name="Forge_RunBranch" xml:space="preserve">
     <value>Branche</value>
   </data>
-  <data name="GitHub_RunEvent" xml:space="preserve">
+  <data name="Forge_RunEvent" xml:space="preserve">
     <value>Événement</value>
   </data>
-  <data name="GitHub_RunActor" xml:space="preserve">
+  <data name="Forge_RunActor" xml:space="preserve">
     <value>Par</value>
   </data>
-  <data name="GitHub_RunStarted" xml:space="preserve">
+  <data name="Forge_RunStarted" xml:space="preserve">
     <value>Démarré</value>
   </data>
-  <data name="GitHub_Conversation" xml:space="preserve">
+  <data name="Forge_Conversation" xml:space="preserve">
     <value>Conversation</value>
   </data>
-  <data name="GitHub_Files" xml:space="preserve">
+  <data name="Forge_Files" xml:space="preserve">
     <value>Fichiers</value>
   </data>
-  <data name="GitHub_Checks" xml:space="preserve">
+  <data name="Forge_Checks" xml:space="preserve">
     <value>Vérifications</value>
   </data>
-  <data name="GitHub_CommentPlaceholder" xml:space="preserve">
+  <data name="Forge_CommentPlaceholder" xml:space="preserve">
     <value>Laisser un commentaire (Markdown)</value>
   </data>
-  <data name="GitHub_Comment" xml:space="preserve">
+  <data name="Forge_Comment" xml:space="preserve">
     <value>Commenter</value>
   </data>
-  <data name="GitHub_Commented" xml:space="preserve">
+  <data name="Forge_Commented" xml:space="preserve">
     <value>Commentaire publié</value>
   </data>
-  <data name="GitHub_Approve" xml:space="preserve">
+  <data name="Forge_Approve" xml:space="preserve">
     <value>Approuver</value>
   </data>
-  <data name="GitHub_Approved" xml:space="preserve">
+  <data name="Forge_Approved" xml:space="preserve">
     <value>Approuvé</value>
   </data>
-  <data name="GitHub_RequestChanges" xml:space="preserve">
+  <data name="Forge_RequestChanges" xml:space="preserve">
     <value>Demander des modifications</value>
   </data>
-  <data name="GitHub_RequestChangesMessage" xml:space="preserve">
+  <data name="Forge_RequestChangesMessage" xml:space="preserve">
     <value>Qu'est-ce qui doit changer ?</value>
   </data>
-  <data name="GitHub_ChangesRequested" xml:space="preserve">
+  <data name="Forge_ChangesRequested" xml:space="preserve">
     <value>Modifications demandées</value>
   </data>
-  <data name="GitHub_ActionFailed" xml:space="preserve">
+  <data name="Forge_ActionFailed" xml:space="preserve">
     <value>GitHub</value>
+  </data>
+  <data name="Forge_AddAccount" xml:space="preserve">
+    <value>Ajouter un compte</value>
+  </data>
+  <data name="Forge_NotOnForge" xml:space="preserve">
+    <value>Ceci n'est pas dans un dépôt d'un serveur d'hébergement de code</value>
+  </data>
+  <data name="Forge_RepoPlaceholderFormat" xml:space="preserve">
+    <value>{0} - Entrée pour filtrer</value>
+  </data>
+  <data name="Forge_RunsNeedRepoFormat" xml:space="preserve">
+    <value>Saisissez un dépôt ({0}) ci-dessus pour voir ses exécutions</value>
+  </data>
+  <data name="Forge_NoNotificationsFormat" xml:space="preserve">
+    <value>{0} n'a pas de notifications à afficher ici</value>
+  </data>
+  <data name="Forge_NoRunsFormat" xml:space="preserve">
+    <value>Les exécutions {0} ne peuvent pas être listées ici</value>
+  </data>
+  <data name="Forge_TabMergeRequests" xml:space="preserve">
+    <value>Merge requests</value>
+  </data>
+  <data name="Forge_TabWorkItems" xml:space="preserve">
+    <value>Éléments de travail</value>
+  </data>
+  <data name="Forge_TabTodos" xml:space="preserve">
+    <value>À faire</value>
+  </data>
+  <data name="Forge_TabPipelines" xml:space="preserve">
+    <value>Pipelines</value>
+  </data>
+  <data name="Forge_Queued" xml:space="preserve">
+    <value>En file</value>
+  </data>
+  <data name="Forge_Running" xml:space="preserve">
+    <value>En cours</value>
+  </data>
+  <data name="Forge_Succeeded" xml:space="preserve">
+    <value>Réussi</value>
+  </data>
+  <data name="Forge_Failed" xml:space="preserve">
+    <value>Échoué</value>
+  </data>
+  <data name="Forge_Cancelled" xml:space="preserve">
+    <value>Annulé</value>
+  </data>
+  <data name="Forge_RunWorkflow" xml:space="preserve">
+    <value>Workflow</value>
+  </data>
+  <data name="Cmd_Hosting" xml:space="preserve">
+    <value>Pull requests</value>
+  </data>
+  <data name="Cmd_OpenOnWeb" xml:space="preserve">
+    <value>Ouvrir sur le web</value>
+  </data>
+  <data name="Ribbon_Group_Hosting" xml:space="preserve">
+    <value>Hébergement</value>
+  </data>
+  <data name="Key_Hosting" xml:space="preserve">
+    <value>Pull requests, tickets, notifications et exécutions CI</value>
+  </data>
+  <data name="Remote_TokenMessageFormat" xml:space="preserve">
+    <value>Jeton d'accès personnel pour {0}. Il est conservé dans votre trousseau.</value>
+  </data>
+  <data name="ConnectionEdit_TokenNoteFormat" xml:space="preserve">
+    <value>Collez un jeton d'accès personnel ({0}). Il est conservé dans votre trousseau.</value>
+  </data>
+  <data name="ConnectionEdit_NeedToken" xml:space="preserve">
+    <value>Collez d'abord un jeton d'accès personnel.</value>
+  </data>
+  <data name="ConnectionEdit_Organization" xml:space="preserve">
+    <value>Organisation</value>
   </data>
 </root>

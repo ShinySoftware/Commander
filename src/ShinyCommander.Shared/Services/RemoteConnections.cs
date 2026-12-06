@@ -71,6 +71,12 @@ public sealed class RemoteConnections
     {
         if (connection.IsGitHub)
             return await this.SignInGitHub(connection);
+        if (connection.IsForge)
+        {
+            // the other forges have no app sign-in that works on every server - a personal access token instead
+            var token = await this.dialogs.PromptSecret(L.Remote_PasswordTitleFormat(connection.Name), error == null ? L.Remote_TokenMessageFormat(connection.Name) : L.Remote_PasswordRetryFormat(connection.Name, error), L.Remote_Connect);
+            return token == null ? null : (token.Trim(), true);
+        }
 
         var who = connection.IsObjectStorage
             ? connection.Name

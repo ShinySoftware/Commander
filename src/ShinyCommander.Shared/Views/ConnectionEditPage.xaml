@@ -79,11 +79,11 @@
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{l:Tr ConnectionEdit_SignIn}" Style="{StaticResource SectionTitle}" FontSize="11" Margin="0,0,0,4" />
 
-                        <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding IsGitHub}">
+                        <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding IsForge}">
                             <Label Text="{l:Tr ConnectionEdit_GitHubAccount}" Style="{StaticResource FieldLabel}" />
                             <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                 <Label AutomationId="ConnGitHubAccount" Text="{Binding GitHubAccount}" FontSize="13" VerticalOptions="Center" />
-                                <shiny:ShinyButton Grid.Column="1" AutomationId="ConnGitHubSignIn" Text="{l:Tr ConnectionEdit_SignInGitHub}" LeftMotionIcon="user" Command="{Binding SignInGitHubCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
+                                <shiny:ShinyButton Grid.Column="1" AutomationId="ConnGitHubSignIn" Text="{l:Tr ConnectionEdit_SignInGitHub}" LeftMotionIcon="user" Command="{Binding SignInGitHubCommand}" IsVisible="{Binding IsGitHub}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
                             </Grid>
                         </Grid>
                         <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding ShowUser}">
@@ -101,8 +101,8 @@
                         <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding ShowSecretNote}">
                             <Label Grid.Column="1" Text="{l:Tr ConnectionEdit_KeychainNote}" Style="{StaticResource Subtle}" FontSize="11" />
                         </Grid>
-                        <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding IsGitHub}">
-                            <Label Grid.Column="1" Text="{l:Tr ConnectionEdit_TokenNote}" Style="{StaticResource Subtle}" FontSize="11" />
+                        <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding IsForge}">
+                            <Label Grid.Column="1" Text="{Binding TokenNote}" Style="{StaticResource Subtle}" FontSize="11" />
                         </Grid>
                         <Grid Style="{StaticResource FieldRow}" IsVisible="{Binding CanForget}">
                             <shiny:ShinyButton Grid.Column="1" Text="{l:Tr ConnectionEdit_Forget}" Command="{Binding ForgetSecretCommand}" Appearance="Text" FontSize="12" ContentPadding="0,2" HorizontalOptions="Start" />

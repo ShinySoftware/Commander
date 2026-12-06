@@ -83,28 +83,28 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
     }
 
     [Fact]
-    public async Task GitHub_page_without_an_account_offers_to_sign_in()
+    public async Task Hosting_page_without_an_account_offers_to_add_one()
     {
         await this.Start(l => { }, r => { });
-        await this.App.Command("GitHub");
-        await this.App.WaitFor(x => x.Page == "GitHubPage", "the GitHub page");
-        await this.Ui.ShouldBeVisible(await this.Ui.ById("GitHubAddAccount"), "the sign-in button");
+        await this.App.Command("Hosting");
+        await this.App.WaitFor(x => x.Page == "ForgePage", "the code hosting page");
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("ForgeAddAccount"), "the sign-in button");
         await this.Shot("github-page");
         await this.Ui.Tap("PageBack");
     }
 
     [Fact]
-    public async Task GitHub_page_lists_and_shows_a_pull_request()
+    public async Task Hosting_page_lists_and_shows_a_pull_request()
     {
         await this.Start(l => { }, r => { });
-        await this.App.Command("GitHub");
-        await this.App.WaitFor(x => x.Page == "GitHubPage", "the GitHub page");
+        await this.App.Command("Hosting");
+        await this.App.WaitFor(x => x.Page == "ForgePage", "the code hosting page");
         await this.App.GitHubSample();
-        (await this.Ui.ById("GitHubDetailTitle")).Text.ShouldContain("#142");
-        await this.Ui.ShouldBeVisible(await this.Ui.ById("GitHubMerge"), "the merge button");
+        (await this.Ui.ById("ForgeDetailTitle")).Text.ShouldContain("#142");
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("ForgeMerge"), "the merge button");
         await this.Shot("github-pull");
         await this.App.GitHubSample(1);
-        await this.Ui.ShouldBeVisible(await this.Ui.ById("GitHubPatch"), "the diff");
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("ForgePatch"), "the diff");
         await this.Shot("github-files");
         await this.App.GitHubSample(2);
         await this.Shot("github-checks");

@@ -478,6 +478,9 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
         RemoteProtocol.S3 => "S3",
         RemoteProtocol.Smb => "SMB",
         RemoteProtocol.GitHub => "GitHub",
+        RemoteProtocol.GitLab => "GitLab",
+        RemoteProtocol.Gitea => "Gitea",
+        RemoteProtocol.AzureDevOps => "Azure DevOps",
         _ => "Azure Blob"
     };
 

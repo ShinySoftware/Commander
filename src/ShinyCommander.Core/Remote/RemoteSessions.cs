@@ -39,6 +39,9 @@ public sealed class RemoteSessions(ISecretStore secrets, IEnumerable<IRemoteProv
 
     public bool Supports(RemoteProtocol protocol) => this.providers.Any(x => x.Protocols.Contains(protocol));
 
+    /// <summary>The provider that opens a protocol, or null when this build has none.</summary>
+    public IRemoteProvider? ProviderFor(RemoteProtocol protocol) => this.providers.FirstOrDefault(x => x.Protocols.Contains(protocol));
+
     /// <summary>Replaces the saved connections; sessions of removed or changed ones are closed.</summary>
     public void SetConnections(IEnumerable<RemoteConnection> list)
     {

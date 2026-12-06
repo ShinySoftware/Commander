@@ -5,8 +5,8 @@
              xmlns:md="http://shiny.net/maui/markdown"
              xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
              xmlns:l="clr-namespace:ShinyCommander"
-             x:Class="ShinyCommander.Views.GitHubPage"
-             x:DataType="vm:GitHubViewModel">
+             x:Class="ShinyCommander.Views.ForgePage"
+             x:DataType="vm:ForgeViewModel">
 
     <shiny:KeyboardShortcuts.Shortcuts>
         <shiny:KeyboardShortcut Gesture="Escape" Command="{Binding CloseCommand}" Description="{l:Tr Common_Close}" />
@@ -31,48 +31,48 @@
         <!-- toolbar -->
         <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
-            <Label Grid.Column="1" Text="{l:Tr GitHub_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
-            <Picker Grid.Column="2" AutomationId="GitHubAccount" ItemsSource="{Binding Accounts}" SelectedIndex="{Binding AccountIndex, Mode=TwoWay}" IsVisible="{Binding ShowAccounts}" FontSize="12" WidthRequest="220" VerticalOptions="Center" />
-            <shiny:ShinyButton Grid.Column="3" AutomationId="GitHubReload" Text="{l:Tr Cmd_Refresh}" LeftMotionIcon="refresh" Command="{Binding ReloadCommand}" Style="{StaticResource ActionButton}" />
+            <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
+            <Picker Grid.Column="2" AutomationId="ForgeAccount" ItemsSource="{Binding Accounts}" SelectedIndex="{Binding AccountIndex, Mode=TwoWay}" IsVisible="{Binding ShowAccounts}" FontSize="12" WidthRequest="220" VerticalOptions="Center" />
+            <shiny:ShinyButton Grid.Column="3" AutomationId="ForgeReload" Text="{l:Tr Cmd_Refresh}" LeftMotionIcon="refresh" Command="{Binding ReloadCommand}" Style="{StaticResource ActionButton}" />
         </Grid>
 
         <!-- no account yet -->
         <Border Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource Card}" Margin="16" Padding="24" IsVisible="{Binding NoAccount}" VerticalOptions="Start">
             <VerticalStackLayout Spacing="10">
-                <Label Text="{l:Tr GitHub_NoAccountTitle}" FontAttributes="Bold" FontSize="15" />
-                <Label Text="{l:Tr GitHub_NoAccountMessage}" Style="{StaticResource Subtle}" />
-                <shiny:ShinyButton AutomationId="GitHubAddAccount" Text="{l:Tr ConnectionEdit_SignInGitHub}" LeftMotionIcon="user" Command="{Binding AddAccountCommand}" HorizontalOptions="Start" FontSize="13" ContentPadding="12,4" />
+                <Label Text="{l:Tr Forge_NoAccountTitle}" FontAttributes="Bold" FontSize="15" />
+                <Label Text="{l:Tr Forge_NoAccountMessage}" Style="{StaticResource Subtle}" />
+                <shiny:ShinyButton AutomationId="ForgeAddAccount" Text="{l:Tr Forge_AddAccount}" LeftMotionIcon="user" Command="{Binding AddAccountCommand}" HorizontalOptions="Start" FontSize="13" ContentPadding="12,4" />
             </VerticalStackLayout>
         </Border>
 
         <!-- what to list -->
         <Grid Grid.Row="1" Padding="12,10,12,2" ColumnDefinitions="Auto,Auto,*,260" ColumnSpacing="14" IsVisible="{Binding HasAccount}">
-            <shiny:ButtonGroup AutomationId="GitHubTabs" SelectionMode="Single" SelectedIndex="{Binding TabIndex, Mode=TwoWay}" VerticalOptions="Center">
-                <shiny:ShinyButton Text="{l:Tr GitHub_TabPulls}" FontSize="12" ContentPadding="10,2" />
-                <shiny:ShinyButton Text="{l:Tr GitHub_TabIssues}" FontSize="12" ContentPadding="10,2" />
-                <shiny:ShinyButton Text="{l:Tr GitHub_TabNotifications}" FontSize="12" ContentPadding="10,2" />
-                <shiny:ShinyButton Text="{l:Tr GitHub_TabActions}" FontSize="12" ContentPadding="10,2" />
+            <shiny:ButtonGroup AutomationId="ForgeTabs" SelectionMode="Single" SelectedIndex="{Binding TabIndex, Mode=TwoWay}" VerticalOptions="Center">
+                <shiny:ShinyButton Text="{Binding PullsLabel}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding IssuesLabel}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding NotificationsLabel}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding RunsLabel}" FontSize="12" ContentPadding="10,2" />
             </shiny:ButtonGroup>
-            <shiny:ButtonGroup Grid.Column="1" AutomationId="GitHubFilters" SelectionMode="Single" SelectedIndex="{Binding FilterIndex, Mode=TwoWay}" IsVisible="{Binding ShowFilters}" VerticalOptions="Center">
+            <shiny:ButtonGroup Grid.Column="1" AutomationId="ForgeFilters" SelectionMode="Single" SelectedIndex="{Binding FilterIndex, Mode=TwoWay}" IsVisible="{Binding ShowFilters}" VerticalOptions="Center">
                 <shiny:ShinyButton Text="{Binding Filter0}" FontSize="12" ContentPadding="10,2" />
                 <shiny:ShinyButton Text="{Binding Filter1}" FontSize="12" ContentPadding="10,2" />
                 <shiny:ShinyButton Text="{Binding Filter2}" FontSize="12" ContentPadding="10,2" />
                 <shiny:ShinyButton Text="{Binding Filter3}" FontSize="12" ContentPadding="10,2" />
             </shiny:ButtonGroup>
-            <shiny:ButtonGroup Grid.Column="1" AutomationId="GitHubUnread" SelectionMode="Single" SelectedIndex="{Binding UnreadIndex, Mode=TwoWay}" IsVisible="{Binding ShowUnreadToggle}" VerticalOptions="Center">
-                <shiny:ShinyButton Text="{l:Tr GitHub_Unread}" FontSize="12" ContentPadding="10,2" />
-                <shiny:ShinyButton Text="{l:Tr GitHub_All}" FontSize="12" ContentPadding="10,2" />
+            <shiny:ButtonGroup Grid.Column="1" AutomationId="ForgeUnread" SelectionMode="Single" SelectedIndex="{Binding UnreadIndex, Mode=TwoWay}" IsVisible="{Binding ShowUnreadToggle}" VerticalOptions="Center">
+                <shiny:ShinyButton Text="{l:Tr Forge_Unread}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{l:Tr Forge_All}" FontSize="12" ContentPadding="10,2" />
             </shiny:ButtonGroup>
-            <Entry Grid.Column="3" AutomationId="GitHubRepo" Text="{Binding Repo}" Placeholder="{l:Tr GitHub_RepoPlaceholder}" ReturnCommand="{Binding ApplyRepoCommand}" FontSize="12" VerticalOptions="Center" />
+            <Entry Grid.Column="3" AutomationId="ForgeRepo" Text="{Binding Repo}" Placeholder="{Binding RepoPlaceholder}" ReturnCommand="{Binding ApplyRepoCommand}" FontSize="12" VerticalOptions="Center" />
         </Grid>
 
         <Grid Grid.Row="2" ColumnDefinitions="400,*" IsVisible="{Binding HasAccount}">
             <!-- the list -->
             <Border Style="{StaticResource Card}" Margin="8,8,4,8" Padding="0">
                 <Grid>
-                    <CollectionView AutomationId="GitHubRows" ItemsSource="{Binding Rows}" SelectionMode="None">
+                    <CollectionView AutomationId="ForgeRows" ItemsSource="{Binding Rows}" SelectionMode="None">
                         <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="vm:GitHubRow">
+                            <DataTemplate x:DataType="vm:ForgeRow">
                                 <Grid Padding="10,6" ColumnDefinitions="22,*,Auto" ColumnSpacing="8" HeightRequest="48">
                                     <shiny:MotionIconView Icon="{Binding Icon}" Color="{Binding IconColor}" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Start" Margin="0,2,0,0" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
@@ -83,14 +83,14 @@
                                     <!-- a clear label over the row takes the click (AppKit hands clicks on icons and borders to no one) -->
                                     <Label Grid.ColumnSpan="3" Text=" ">
                                         <Label.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:GitHubViewModel}}, x:DataType=vm:GitHubViewModel}" CommandParameter="{Binding .}" />
+                                            <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:ForgeViewModel}}, x:DataType=vm:ForgeViewModel}" CommandParameter="{Binding .}" />
                                         </Label.GestureRecognizers>
                                     </Label>
                                 </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-                    <Label Text="{Binding Message}" IsVisible="{Binding ShowEmpty}" Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="20" AutomationId="GitHubMessage" />
+                    <Label Text="{Binding Message}" IsVisible="{Binding ShowEmpty}" Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="20" AutomationId="ForgeMessage" />
                     <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Grid>
             </Border>
@@ -98,61 +98,61 @@
             <!-- the selected one -->
             <Border Grid.Column="1" Style="{StaticResource Card}" Margin="4,8,8,8" Padding="0">
                 <Grid>
-                    <Label Text="{l:Tr GitHub_PickOne}" IsVisible="{Binding NoSelection}" Style="{StaticResource Subtle}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label Text="{l:Tr Forge_PickOne}" IsVisible="{Binding NoSelection}" Style="{StaticResource Subtle}" HorizontalOptions="Center" VerticalOptions="Center" />
                     <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding HasSelection}">
                         <VerticalStackLayout Padding="16,12,16,6" Spacing="4">
-                            <Label AutomationId="GitHubDetailTitle" Text="{Binding DetailTitle}" FontAttributes="Bold" FontSize="15" LineBreakMode="WordWrap" />
+                            <Label AutomationId="ForgeDetailTitle" Text="{Binding DetailTitle}" FontAttributes="Bold" FontSize="15" LineBreakMode="WordWrap" />
                             <Label Text="{Binding DetailMeta}" Style="{StaticResource Subtle}" FontSize="11" LineBreakMode="WordWrap" />
                             <HorizontalStackLayout Spacing="2" Margin="-6,4,0,0">
-                                <shiny:ShinyButton Text="{l:Tr GitHub_OpenInBrowser}" LeftMotionIcon="external-link" Command="{Binding OpenInBrowserCommand}" Style="{StaticResource ActionButton}" />
-                                <shiny:ShinyButton AutomationId="GitHubMerge" Text="{l:Tr GitHub_Merge}" LeftMotionIcon="check-circle" Command="{Binding MergeCommand}" IsVisible="{Binding CanMerge}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_OpenInBrowser}" LeftMotionIcon="external-link" Command="{Binding OpenInBrowserCommand}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton AutomationId="ForgeMerge" Text="{l:Tr Forge_Merge}" LeftMotionIcon="check-circle" Command="{Binding MergeCommand}" IsVisible="{Binding CanMerge}" Style="{StaticResource ActionButton}" />
                                 <shiny:ShinyButton Text="{Binding CloseText}" LeftMotionIcon="x-circle" Command="{Binding ToggleStateCommand}" IsVisible="{Binding IsIssueOrPull}" Style="{StaticResource ActionButton}" />
-                                <shiny:ShinyButton Text="{l:Tr GitHub_Rerun}" LeftMotionIcon="refresh" Command="{Binding RerunCommand}" IsVisible="{Binding IsRun}" Style="{StaticResource ActionButton}" />
-                                <shiny:ShinyButton Text="{l:Tr GitHub_CancelRun}" LeftMotionIcon="stop" Command="{Binding CancelRunCommand}" IsVisible="{Binding IsRun}" Style="{StaticResource ActionButton}" />
-                                <shiny:ShinyButton Text="{l:Tr GitHub_DownloadLogs}" LeftMotionIcon="download" Command="{Binding DownloadLogsCommand}" IsVisible="{Binding IsRun}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_Rerun}" LeftMotionIcon="refresh" Command="{Binding RerunCommand}" IsVisible="{Binding CanRerun}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_CancelRun}" LeftMotionIcon="stop" Command="{Binding CancelRunCommand}" IsVisible="{Binding CanCancelRun}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_DownloadLogs}" LeftMotionIcon="download" Command="{Binding DownloadLogsCommand}" IsVisible="{Binding CanOpenLogs}" Style="{StaticResource ActionButton}" />
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
 
-                        <shiny:ButtonGroup Grid.Row="1" AutomationId="GitHubDetailTabs" SelectionMode="Single" SelectedIndex="{Binding DetailIndex, Mode=TwoWay}" IsVisible="{Binding IsPull}" Margin="16,0,16,6" HorizontalOptions="Start">
-                            <shiny:ShinyButton Text="{l:Tr GitHub_Conversation}" FontSize="12" ContentPadding="10,2" />
-                            <shiny:ShinyButton Text="{l:Tr GitHub_Files}" FontSize="12" ContentPadding="10,2" />
-                            <shiny:ShinyButton Text="{l:Tr GitHub_Checks}" FontSize="12" ContentPadding="10,2" />
+                        <shiny:ButtonGroup Grid.Row="1" AutomationId="ForgeDetailTabs" SelectionMode="Single" SelectedIndex="{Binding DetailIndex, Mode=TwoWay}" IsVisible="{Binding IsPull}" Margin="16,0,16,6" HorizontalOptions="Start">
+                            <shiny:ShinyButton Text="{l:Tr Forge_Conversation}" FontSize="12" ContentPadding="10,2" />
+                            <shiny:ShinyButton Text="{l:Tr Forge_Files}" FontSize="12" ContentPadding="10,2" />
+                            <shiny:ShinyButton Text="{l:Tr Forge_Checks}" FontSize="12" ContentPadding="10,2" />
                         </shiny:ButtonGroup>
 
                         <!-- conversation: description and comments as Markdown -->
-                        <md:MarkdownView Grid.Row="2" AutomationId="GitHubConversation" IsVisible="{Binding ShowConversation}" Theme="{AppThemeBinding Light={StaticResource MarkdownLight}, Dark={StaticResource MarkdownDark}}" Markdown="{Binding Conversation}" Padding="16,4,16,8" />
+                        <md:MarkdownView Grid.Row="2" AutomationId="ForgeConversation" IsVisible="{Binding ShowConversation}" Theme="{AppThemeBinding Light={StaticResource MarkdownLight}, Dark={StaticResource MarkdownDark}}" Markdown="{Binding Conversation}" Padding="16,4,16,8" />
 
                         <!-- changed files and the selected one's diff -->
                         <Grid Grid.Row="2" ColumnDefinitions="260,*" IsVisible="{Binding ShowFiles}">
                             <CollectionView ItemsSource="{Binding Files}" SelectionMode="None" Margin="8,0,0,8">
                                 <CollectionView.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:GitHubFileRow">
+                                    <DataTemplate x:DataType="vm:ForgeFileRow">
                                         <Grid Padding="8,3" ColumnDefinitions="*,Auto" ColumnSpacing="6" HeightRequest="24">
                                             <Label Text="{Binding Name}" FontSize="12" LineBreakMode="HeadTruncation" VerticalOptions="Center" />
                                             <Label Grid.Column="1" Text="{Binding Counts}" Style="{StaticResource Subtle}" FontSize="11" FontFamily="{DynamicResource MonoFont}" VerticalOptions="Center" />
                                             <Label Grid.ColumnSpan="2" Text=" ">
                                                 <Label.GestureRecognizers>
-                                                    <TapGestureRecognizer Command="{Binding SelectFileCommand, Source={RelativeSource AncestorType={x:Type vm:GitHubViewModel}}, x:DataType=vm:GitHubViewModel}" CommandParameter="{Binding .}" />
+                                                    <TapGestureRecognizer Command="{Binding SelectFileCommand, Source={RelativeSource AncestorType={x:Type vm:ForgeViewModel}}, x:DataType=vm:ForgeViewModel}" CommandParameter="{Binding .}" />
                                                 </Label.GestureRecognizers>
                                             </Label>
                                         </Grid>
                                     </DataTemplate>
                                 </CollectionView.ItemTemplate>
                             </CollectionView>
-                            <Editor Grid.Column="1" AutomationId="GitHubPatch" Text="{Binding Patch}" IsReadOnly="True" FontFamily="{DynamicResource MonoFont}" FontSize="11" Margin="6,0,8,8" />
+                            <Editor Grid.Column="1" AutomationId="ForgePatch" Text="{Binding Patch}" IsReadOnly="True" FontFamily="{DynamicResource MonoFont}" FontSize="11" Margin="6,0,8,8" />
                         </Grid>
 
                         <!-- checks on the head commit -->
                         <CollectionView Grid.Row="2" ItemsSource="{Binding Checks}" IsVisible="{Binding ShowChecks}" SelectionMode="None" Margin="8,0,8,8">
                             <CollectionView.ItemTemplate>
-                                <DataTemplate x:DataType="vm:GitHubCheckRow">
+                                <DataTemplate x:DataType="vm:ForgeCheckRow">
                                     <Grid Padding="8,4" ColumnDefinitions="22,*,Auto" ColumnSpacing="8" HeightRequest="28">
                                         <shiny:MotionIconView Icon="{Binding Icon}" Color="{Binding IconColor}" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
                                         <Label Grid.Column="1" Text="{Binding Name}" FontSize="12" VerticalOptions="Center" LineBreakMode="TailTruncation" />
                                         <Label Grid.Column="2" Text="{Binding State}" Style="{StaticResource Subtle}" FontSize="11" VerticalOptions="Center" />
                                         <Label Grid.ColumnSpan="3" Text=" ">
                                             <Label.GestureRecognizers>
-                                                <TapGestureRecognizer Command="{Binding OpenCheckCommand, Source={RelativeSource AncestorType={x:Type vm:GitHubViewModel}}, x:DataType=vm:GitHubViewModel}" CommandParameter="{Binding .}" />
+                                                <TapGestureRecognizer Command="{Binding OpenCheckCommand, Source={RelativeSource AncestorType={x:Type vm:ForgeViewModel}}, x:DataType=vm:ForgeViewModel}" CommandParameter="{Binding .}" />
                                             </Label.GestureRecognizers>
                                         </Label>
                                     </Grid>
@@ -162,11 +162,11 @@
 
                         <!-- reply: comment, or review a pull request -->
                         <Grid Grid.Row="3" Padding="16,6,16,12" RowDefinitions="Auto,Auto" RowSpacing="6" IsVisible="{Binding IsIssueOrPull}">
-                            <Editor AutomationId="GitHubComment" Text="{Binding CommentText}" Placeholder="{l:Tr GitHub_CommentPlaceholder}" HeightRequest="64" FontSize="12" />
+                            <Editor AutomationId="ForgeComment" Text="{Binding CommentText}" Placeholder="{l:Tr Forge_CommentPlaceholder}" HeightRequest="64" FontSize="12" />
                             <HorizontalStackLayout Grid.Row="1" Spacing="2" Margin="-6,0,0,0">
-                                <shiny:ShinyButton AutomationId="GitHubCommentButton" Text="{l:Tr GitHub_Comment}" LeftMotionIcon="message" Command="{Binding CommentCommand}" Style="{StaticResource ActionButton}" />
-                                <shiny:ShinyButton Text="{l:Tr GitHub_Approve}" LeftMotionIcon="thumbs-up" Command="{Binding ApproveCommand}" IsVisible="{Binding CanReview}" Style="{StaticResource ActionButton}" />
-                                <shiny:ShinyButton Text="{l:Tr GitHub_RequestChanges}" LeftMotionIcon="edit" Command="{Binding RequestChangesCommand}" IsVisible="{Binding CanReview}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton AutomationId="ForgeCommentButton" Text="{l:Tr Forge_Comment}" LeftMotionIcon="message" Command="{Binding CommentCommand}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_Approve}" LeftMotionIcon="thumbs-up" Command="{Binding ApproveCommand}" IsVisible="{Binding CanApprove}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_RequestChanges}" LeftMotionIcon="edit" Command="{Binding RequestChangesCommand}" IsVisible="{Binding CanRequestChanges}" Style="{StaticResource ActionButton}" />
                             </HorizontalStackLayout>
                         </Grid>
                     </Grid>

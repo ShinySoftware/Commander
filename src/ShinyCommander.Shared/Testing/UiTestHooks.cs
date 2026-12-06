@@ -83,9 +83,9 @@ public static class UiTestHooks
             connections.Save(connection, Text("secret"));
             return Task.FromResult<object>(connection.StartUri);
         });
-        Map(ext, "github_sample", "Fill the open GitHub page with made-up pull requests and select one (no network): { tab = 0 }", (_, a) =>
+        Map(ext, "github_sample", "Fill the open code hosting page with made-up pull requests and select one (no network): { tab = 0 }", (_, a) =>
         {
-            if (Shell.Current?.CurrentPage?.BindingContext is not GitHubViewModel vm)
+            if (Shell.Current?.CurrentPage?.BindingContext is not ForgeViewModel vm)
                 throw new InvalidOperationException("the GitHub page isn't open");
             vm.ShowSample(a.TryGetProperty("detail", out var d) ? d.GetInt32() : 0);
             return Task.FromResult<object>(true);

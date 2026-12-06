@@ -51,7 +51,7 @@ RIBBON = [
    ("Changes",[("Commit…","check","GitCommitCommand","L","Primary+Alt+C"),("Show Changes","file-text","GitDiffCommand","S","Primary+Alt+D")]),
    ("Sync",[("Pull","download","GitPullCommand","L",""),("Push","upload","GitPushCommand","S",""),("Fetch","refresh","GitFetchCommand","S","")]),
    ("Branch",[("Switch Branch…","shuffle","GitSwitchBranchCommand","L","Primary+Alt+B")]),
-   ("GitHub",[("GitHub","book","GitHubCommand","L","Primary+Alt+G"),("Open on GitHub","external-link","OpenOnGitHubCommand","S",""),("Clone…","copy","GitCloneCommand","S","")]),
+   ("Hosting",[("Pull Requests","book","HostingCommand","L","Primary+Alt+G"),("Open on Web","external-link","OpenOnWebCommand","S",""),("Clone…","copy","GitCloneCommand","S","")]),
  ]),
 ]
 

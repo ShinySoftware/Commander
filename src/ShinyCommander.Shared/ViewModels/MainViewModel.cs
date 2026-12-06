@@ -32,7 +32,7 @@ public partial class MainViewModel : ObservableObject,
     readonly ISystemFileOperations? systemOps;
     readonly IKeyModifiers? keyModifiers;
     readonly UpdateService updates;
-    readonly GitHubAccounts gitHub;
+    readonly ForgeAccounts forges;
     CancellationTokenSource? commandCts;
     bool initialized;
 
@@ -55,7 +55,7 @@ public partial class MainViewModel : ObservableObject,
         FolderSetups folderSetups,
         SharingService sharing,
         UpdateService updates,
-        GitHubAccounts gitHub,
+        ForgeAccounts forges,
         IFileClipboard? fileClipboard = null,
         IKeyModifiers? keyModifiers = null,
         ISystemFileOperations? systemOps = null
@@ -65,7 +65,7 @@ public partial class MainViewModel : ObservableObject,
         this.keyModifiers = keyModifiers;
         this.Sharing = sharing;
         this.updates = updates;
-        this.gitHub = gitHub;
+        this.forges = forges;
         this.fileClipboard = fileClipboard;
         this.fileColumns = fileColumns;
         this.folderSetups = folderSetups;
@@ -2094,8 +2094,9 @@ public partial class MainViewModel : ObservableObject,
     }
 
     // ===========================================================================================
-    // Git and GitHub: commit, pull, push, fetch, switch branch and see changes for the work tree the active panel is
-    // in; clone into a panel; and the way to GitHub - its page, or the website for what's under the cursor.
+    // Git and code hosting: commit, pull, push, fetch, switch branch and see changes for the work tree the active panel
+    // is in; clone into a panel; and the way to the forge (GitHub, GitLab, Gitea, Azure DevOps) - its review page, or
+    // the website for what's under the cursor.
     // (Kept in this file: Shiny.Maui.Shell generates routes once per partial declaration of a [ShellMap] class.)
     // ===========================================================================================
 
@@ -2301,34 +2302,49 @@ public partial class MainViewModel : ObservableObject,
         }
     }
 
-    // ---- GitHub -------------------------------------------------------------------------------------
+    // ---- code hosting -------------------------------------------------------------------------------
 
-    /// <summary>The path the GitHub commands act on: the item under the cursor, or the folder the panel shows.</summary>
-    string GitHubSubject => this.Tab?.CursorItem is { Entry.IsParentLink: false } c ? c.Entry.FullPath : this.ActivePanel.Path;
+    /// <summary>The path the hosting commands act on: the item under the cursor, or the folder the panel shows.</summary>
+    string HostingSubject => this.Tab?.CursorItem is { Entry.IsParentLink: false } c ? c.Entry.FullPath : this.ActivePanel.Path;
 
-    /// <summary>Pull requests, issues, notifications and Actions - for the repository the panel is in, if any.</summary>
+    /// <summary>Pull requests, issues, notifications and CI runs - for the repository the panel is in, if any.</summary>
     [RelayCommand]
-    async Task GitHub()
+    async Task Hosting()
     {
-        var target = await this.gitHub.ResolveAsync(this.ActivePanel.Path);
-        await this.navigator.NavigateTo<GitHubViewModel>(vm => vm.Start(target));
+        var target = await this.forges.ResolveAsync(this.ActivePanel.Path);
+        await this.navigator.NavigateTo<ForgeViewModel>(vm => vm.Start(target));
     }
 
+    /// <summary>The website for whatever is under the cursor: its file or folder on the branch, or the repository.</summary>
     [RelayCommand]
-    async Task OpenOnGitHub()
+    async Task OpenOnWeb()
     {
-        var target = await this.gitHub.ResolveAsync(this.GitHubSubject);
-        if (target == null)
+        Uri? url = null;
+        try
         {
-            await this.dialogs.Toast(L.GitHub_NotOnGitHub, ToastKind.Warning);
+            var target = await this.forges.ResolveAsync(this.HostingSubject);
+            url = target == null ? null : await this.forges.WebUrlAsync(target);
+        }
+        catch (OperationCanceledException)
+        {
             return;
         }
-        await Launcher.Default.OpenAsync(target.WebUrl);
+        catch (Exception ex) when (ex is IOException or HttpRequestException or RemoteAuthenticationException)
+        {
+            await this.dialogs.Alert(L.Cmd_OpenOnWeb, ex.Message);
+            return;
+        }
+
+        if (url == null)
+            await this.dialogs.Toast(L.Forge_NotOnForge, ToastKind.Warning);
+        else
+            await Launcher.Default.OpenAsync(url);
     }
 
     /// <summary>
-    /// Clones a repository into a local folder: the one in a <c>gh://</c> panel (with that account's token, so
-    /// private ones work), or a URL typed in. It lands in the other panel's folder when that's local, else this one's.
+    /// Clones a repository into a local folder: the one in a forge panel (with that account's token, so private ones
+    /// work), or a URL typed in (with the token of a saved account on its server). It lands in the other panel's
+    /// folder when that's local, else this one's.
     /// </summary>
     [RelayCommand]
     async Task GitClone()
@@ -2339,18 +2355,29 @@ public partial class MainViewModel : ObservableObject,
             return;
         }
 
-        var target = RemotePath.IsRemote(this.ActivePanel.Path) ? await this.gitHub.ResolveAsync(this.ActivePanel.Path) : null;
-        var url = target?.CloneUrl;
+        string? url = null;
+        RemoteConnection? account = null;
+        if (RemotePath.IsRemote(this.ActivePanel.Path) && await this.forges.ResolveAsync(this.ActivePanel.Path) is { Connection: { } connection, Repo: { } repo })
+        {
+            try
+            {
+                url = (await this.forges.OpenAsync(connection)).CloneUrl(repo);
+                account = connection;
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+
         if (url == null)
         {
             var clip = Clipboard.Default.HasText ? (await Clipboard.Default.GetTextAsync())?.Trim() : null;
-            var suggestion = clip != null && GitRepository.ParseGitHubRemote(clip) != null ? clip : null;
-            url = await this.dialogs.Prompt(L.Git_CloneTitle, L.Git_CloneMessage, suggestion, L.Git_Clone, "https://github.com/owner/repo.git");
-            if (String.IsNullOrWhiteSpace(url))
+            var suggestion = clip != null && ShinyCommander.Core.Forges.GitRemoteUrl.Parse(clip) != null && clip.Contains("://") ? clip : null;
+            url = (await this.dialogs.Prompt(L.Git_CloneTitle, L.Git_CloneMessage, suggestion, L.Git_Clone, "https://github.com/owner/repo.git"))?.Trim();
+            if (String.IsNullOrEmpty(url))
                 return;
-            url = url.Trim();
-            var remote = GitRepository.ParseGitHubRemote(url);
-            target = remote == null ? null : new GitHubTarget(this.gitHub.ForHost(remote.Host), remote.Host, remote.FullName, null, null);
+            account = this.forges.ForRemote(url)?.Connection;
         }
 
         var parent = this.CloneDestination();
@@ -2362,12 +2389,12 @@ public partial class MainViewModel : ObservableObject,
             return;
         }
 
-        var token = target?.Connection is { } account ? this.gitHub.Token(account) : null;
+        var authorization = account == null ? null : this.forges.GitAuthorization(account);
         var panel = this.vfs.Resolve(this.InactivePanel.Path) is { IsArchive: false, IsRemote: false } ? this.InactivePanel : this.ActivePanel;
         this.RunGit(
             L.Git_CloneJobFormat(folder),
             new JobDestination(parent, folder),
-            (report, ct) => GitRepository.CloneAsync(parent, url, folder, token == null ? null : ShinyCommander.Core.Forges.GitRemoteUrl.Basic("x-access-token", token), report, ct),
+            (report, ct) => GitRepository.CloneAsync(parent, url, folder, authorization, report, ct),
             () => panel.NavigateAsync(into));
     }
 
