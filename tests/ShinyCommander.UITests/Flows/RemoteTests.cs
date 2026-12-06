@@ -102,4 +102,32 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
             await this.App.RemoveConnection("GitHub");
         }
     }
+
+    [Theory]
+    [InlineData("Gitea", "Home Gitea", "http://nas.local:3000", "me")]
+    [InlineData("AzureDevOps", "Contoso", "contoso", "me@contoso.com")]
+    [InlineData("GitLab", "GitLab", "", "me")]
+    public async Task Forge_connection_editor_takes_a_token(string protocol, string name, string host, string user)
+    {
+        await this.Start(l => { }, r => { });
+        await this.App.Connection(new { protocol, name, host, user });
+        try
+        {
+            await this.App.Command("Connections");
+            await this.App.WaitFor(x => x.Page == "ConnectionsPage", "the Connections page");
+            await this.Ui.Tap("ConnEdit:" + name);
+            await this.App.WaitFor(x => x.Page == "ConnectionEditPage", "the connection editor");
+            (await this.Ui.ById("ConnGitHubAccount")).Text.ShouldBe(user);
+            // only GitHub has an app sign-in; the others take a pasted token
+            var signIn = (await this.Ui.All()).First(x => x.AutomationId == "ConnGitHubSignIn");
+            (await this.Ui.WhyHidden(signIn)).ShouldNotBeNull();
+            await this.Shot("forge-" + protocol.ToLowerInvariant());
+            await this.Ui.Tap("PageBack");
+            await this.Ui.Tap("PageBack");
+        }
+        finally
+        {
+            await this.App.RemoveConnection(name);
+        }
+    }
 }
