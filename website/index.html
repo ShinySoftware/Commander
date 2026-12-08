@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ShinyCommander — the dual-pane file manager</title>
-    <meta name="description" content="A keyboard-first, dual-pane file manager for macOS, Windows and Linux. Folder tabs you can lock, archives that work like folders, SFTP, FTP, WebDAV, S3 and Azure in a panel, previews of photos, music, video and Office files, columns that read what's inside a file, folders shared to any browser, and the full Total Commander keymap.">
+    <meta name="description" content="A keyboard-first, dual-pane file manager for macOS, Windows and Linux. Folder tabs you can lock, archives that work like folders, SFTP, FTP, WebDAV, S3 and Azure in a panel, GitHub, GitLab, Gitea and Azure DevOps repositories and pull requests, git in the panels, previews of photos, music, video and Office files, columns that read what's inside a file, folders shared to any browser, and the full Total Commander keymap.">
     <meta name="theme-color" content="#1a1440">
     <meta property="og:title" content="ShinyCommander — the dual-pane file manager">
-    <meta property="og:description" content="Keyboard-first, dual-pane file management for macOS, Windows and Linux - local disks, archives, servers and cloud storage.">
+    <meta property="og:description" content="Keyboard-first, dual-pane file management for macOS, Windows and Linux - local disks, archives, servers, cloud storage and your code hosting.">
     <meta property="og:url" content="https://shinysoftware.github.io/Commander/">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://shinysoftware.github.io/Commander/social-card.png">
@@ -90,8 +90,8 @@
     <!-- everything it opens, scrolling past -->
     <div class="marquee" aria-hidden="true">
         <div class="marquee-track">
-            <span>zip</span><span>7z</span><span>tar.gz</span><span>rar</span><span>SFTP</span><span>FTP</span><span>WebDAV</span><span>Amazon S3</span><span>Azure Blob</span><span>SMB shares</span><span>Photos</span><span>Music</span><span>Video</span><span>Word</span><span>Excel</span><span>PowerPoint</span><span>PDF</span><span>Markdown</span><span>SQLite</span>
-            <span>zip</span><span>7z</span><span>tar.gz</span><span>rar</span><span>SFTP</span><span>FTP</span><span>WebDAV</span><span>Amazon S3</span><span>Azure Blob</span><span>SMB shares</span><span>Photos</span><span>Music</span><span>Video</span><span>Word</span><span>Excel</span><span>PowerPoint</span><span>PDF</span><span>Markdown</span><span>SQLite</span>
+            <span>zip</span><span>7z</span><span>tar.gz</span><span>rar</span><span>SFTP</span><span>FTP</span><span>WebDAV</span><span>Amazon S3</span><span>Azure Blob</span><span>SMB shares</span><span>GitHub</span><span>GitLab</span><span>Gitea</span><span>Azure DevOps</span><span>Photos</span><span>Music</span><span>Video</span><span>Word</span><span>Excel</span><span>PowerPoint</span><span>PDF</span><span>Markdown</span><span>SQLite</span>
+            <span>zip</span><span>7z</span><span>tar.gz</span><span>rar</span><span>SFTP</span><span>FTP</span><span>WebDAV</span><span>Amazon S3</span><span>Azure Blob</span><span>SMB shares</span><span>GitHub</span><span>GitLab</span><span>Gitea</span><span>Azure DevOps</span><span>Photos</span><span>Music</span><span>Video</span><span>Word</span><span>Excel</span><span>PowerPoint</span><span>PDF</span><span>Markdown</span><span>SQLite</span>
         </div>
     </div>
 </header>
@@ -180,6 +180,38 @@
                     </ul>
                 </div>
                 <figure class="shot focus" style="--zoom: 150%; --x: 0%; --y: 5%" data-zoom><img src="screenshots/connections.png" alt="The Connections page with saved servers and storage accounts beside the servers found on the network" loading="lazy" width="1440" height="900"></figure>
+            </article>
+
+            <article class="showcase flip" id="hosting">
+                <div class="showcase-copy">
+                    <span class="chip">New</span>
+                    <h3>Your code hosting, in a panel</h3>
+                    <p>Add a GitHub, GitLab, Gitea or Azure DevOps account and its repositories open like any folder: branches, files, the lot - on the cloud services or your own servers. Copy a file in, edit one with F4, rename or delete, and each change lands as <strong>one commit</strong> on the branch.</p>
+                    <div class="formats">
+                        <span class="format rw">GitHub</span><span class="format rw">GitLab</span><span class="format rw">Gitea</span><span class="format rw">Forgejo</span><span class="format rw">Azure DevOps</span>
+                    </div>
+                    <ul class="ticks">
+                        <li><strong>Pull requests</strong> with <kbd>⌘</kbd><kbd>⌥</kbd><kbd>G</kbd> - the conversation, every changed file's diff and the checks; comment, approve, merge or close</li>
+                        <li>Issues, notifications and CI runs too - re-run or cancel a run and open its log</li>
+                        <li>A new folder in a repository is a branch; an <code>@releases</code> folder uploads and downloads release assets</li>
+                        <li>Sign in to GitHub in the browser; tokens for the rest, kept in your keychain</li>
+                    </ul>
+                </div>
+                <figure class="shot focus" style="--zoom: 150%; --x: 0%; --y: 5%" data-zoom><img src="screenshots/hosting.png" alt="The Code Hosting page: a list of pull requests beside one pull request's changed files and diff" loading="lazy" width="1440" height="900"></figure>
+            </article>
+
+            <article class="showcase" id="git">
+                <div class="showcase-copy">
+                    <span class="chip">New</span>
+                    <h3>Git, right in the panels</h3>
+                    <p>Walk into a repository and the path row shows the branch, how far you're ahead or behind and how many files changed. Every changed row wears a badge - modified, added, untracked, renamed, deleted or in conflict - and folders get a dot when something inside them changed.</p>
+                    <ul class="ticks">
+                        <li>The <strong>Git tab</strong> commits the marked files or everything, shows a file's changes, pulls, pushes, fetches and switches branches - long ones as background jobs</li>
+                        <li><strong>Clone</strong> lists every repository of every account you've added - type to filter, pick one, and it lands in the other panel</li>
+                        <li>Or paste a URL - a saved account's token is used for its server</li>
+                    </ul>
+                </div>
+                <figure class="shot focus" style="--x: 0%; --y: 0%" data-zoom><img src="screenshots/git.png" alt="The Git ribbon tab over a repository, its branch on the path row and badges on the changed files" loading="lazy" width="1440" height="900"></figure>
             </article>
 
             <article class="showcase flip" id="database">
@@ -366,9 +398,19 @@
                     <p>Files iCloud Drive, OneDrive or Dropbox keep only in the cloud wear a cloud, so you know before you open one.</p>
                 </div>
                 <div class="card">
+                    <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 6"/></svg>
+                    <h4>Clone from any account</h4>
+                    <p>The Clone page lists the repositories of every GitHub, GitLab, Gitea and Azure DevOps account you've added - filter as you type, or add an account right there.</p>
+                </div>
+                <div class="card">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    <h4>Updates with the story</h4>
+                    <p>When a new version is out, the Mac app shows the notes of every release since yours. Install, and it restarts as the new version.</p>
+                </div>
+                <div class="card">
                     <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                     <h4>Your keys stay yours</h4>
-                    <p>Server passwords and storage keys go to the OS keychain. Forget one any time from its connection.</p>
+                    <p>Server passwords, storage keys and code hosting tokens go to the OS keychain. Forget one any time from its connection.</p>
                 </div>
                 <div class="card">
                     <svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>
@@ -451,6 +493,7 @@
                 <figure class="shot" data-zoom><img src="screenshots/tab-menu.png" alt="The tab menu" loading="lazy" width="1440" height="900"><figcaption>Tab colours &amp; icons</figcaption></figure>
                 <figure class="shot" data-zoom><img src="screenshots/remote.png" alt="An S3 bucket open in a panel" loading="lazy" width="1440" height="900"><figcaption>An S3 bucket in a panel</figcaption></figure>
                 <figure class="shot" data-zoom><img src="screenshots/connections.png" alt="Saved connections and servers on the network" loading="lazy" width="1440" height="900"><figcaption>Connections (⌘K)</figcaption></figure>
+                <figure class="shot" data-zoom><img src="screenshots/clone.png" alt="The Clone page: accounts on the left, an account's repositories on the right" loading="lazy" width="1440" height="900"><figcaption>Clone a repository</figcaption></figure>
                 <figure class="shot" data-zoom><img src="screenshots/connection-edit.png" alt="Adding an SFTP connection with a private key" loading="lazy" width="1440" height="900"><figcaption>A new connection</figcaption></figure>
                 <figure class="shot" data-zoom><img src="screenshots/archive.png" alt="A 7z archive open like a folder" loading="lazy" width="1440" height="900"><figcaption>Archives as folders</figcaption></figure>
             </div>

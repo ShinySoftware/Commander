@@ -306,6 +306,42 @@ public class ReadmeScreenshotsTests(AppFixture fixture) : UiTest(fixture)
     }
 
     /// <summary>
+    /// The code hosting pictures: the Git tab over this repo's work tree, then the Hosting and Clone pages filled with
+    /// their made-up samples - no account or network needed.
+    /// </summary>
+    [Fact]
+    public async Task Capture_code_hosting_screenshots()
+    {
+        Assert.SkipUnless(Enabled, "set SC_README_SCREENSHOTS=1 (run.sh --readme-screenshots)");
+
+        var root = TestConfig.RepoRoot;
+        await this.Fixture.Client.ResizeAsync(1440, 900);
+        await this.Fixture.Client.SetThemeAsync(Microsoft.Maui.DevFlow.Driver.DevFlowTheme.Light);
+        await Task.Delay(1000);
+        await this.App.Reset(root, Path.Combine(root, "src", "ShinyCommander.Core"));
+
+        await this.Ui.ById("GitBadge");
+        await this.Ui.Tap("ribbon-tab-git");
+        await this.App.Cursor("README.md", "left");
+        await this.Shot("git");
+        await this.Ui.Tap("ribbon-tab-files");
+
+        await this.App.Command("Hosting");
+        await this.App.WaitFor(x => x.Page == "ForgePage", "the code hosting page", TimeSpan.FromSeconds(10));
+        await this.App.GitHubSample(1);
+        await this.Ui.ById("ForgePatch");
+        await this.Shot("hosting", "ForgePage");
+        await this.Back();
+
+        await this.App.Command("GitClone");
+        await this.App.WaitFor(x => x.Page == "ClonePage", "the clone page", TimeSpan.FromSeconds(10));
+        await this.App.CloneSample();
+        await this.Ui.ById("CloneRepo-shinyorg/commander");
+        await this.Shot("clone", "ClonePage");
+        await this.Back();
+    }
+
+    /// <summary>
     /// The remote file system pictures: an S3 bucket in a panel, Connections and the connection editor. Needs an
     /// S3-compatible server holding a "website" bucket - <c>SC_README_S3=http://127.0.0.1:5001</c> (moto, see
     /// docs/testing.md) - and shows whatever Bonjour finds in the network list.
