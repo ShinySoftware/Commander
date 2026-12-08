@@ -57,10 +57,13 @@
          its Border: AppKit hands a layout with a recognizer every click inside it, so the padlock and the ✕ would
          never get theirs. -->
     <Grid x:Name="PanelRoot" RowDefinitions="Auto,*">
-        <!-- a fixed height: a horizontal ScrollView left to size itself in an Auto row measures 0 tall on AppKit -->
-        <ScrollView Grid.Row="0" ZIndex="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="38" Margin="8,0,8,-1" IsVisible="{Binding ShowTabs}">
+        <!-- a fixed height: a horizontal ScrollView left to size itself in an Auto row measures 0 tall on AppKit.
+             No scroll bar (it sat over the tabs) - the row scrolls with the trackpad, and an edge that cuts a tab off
+             fades out into the window so you can tell there's more that way -->
+        <Grid Grid.Row="0" ZIndex="1" HeightRequest="38" Margin="8,0,8,-1" IsVisible="{Binding ShowTabs}">
+        <ScrollView x:Name="TabScroll" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Scrolled="OnTabScrollChanged" SizeChanged="OnTabScrollChanged">
             <!-- room above the tabs for the marked-count badge -->
-            <HorizontalStackLayout Spacing="2" Padding="0,8,10,0">
+            <HorizontalStackLayout x:Name="TabRow" Spacing="2" Padding="0,8,10,0" SizeChanged="OnTabScrollChanged">
                 <HorizontalStackLayout x:Name="TabStrip" Spacing="2" BindableLayout.ItemsSource="{Binding Tabs}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:PanelTabViewModel">
@@ -142,6 +145,24 @@
                                    Clicked="OnNewTabClicked" />
             </HorizontalStackLayout>
         </ScrollView>
+            <!-- the fades stop a pixel short of the bottom so the card's top edge runs on under them -->
+            <BoxView x:Name="TabFadeStart" InputTransparent="True" IsVisible="False" WidthRequest="28" HorizontalOptions="Start" Margin="0,0,0,1">
+                <BoxView.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Offset="0" Color="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}" />
+                        <GradientStop Offset="1" Color="{AppThemeBinding Light=#00EEF1F6, Dark=#00141619}" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+            <BoxView x:Name="TabFadeEnd" InputTransparent="True" IsVisible="False" WidthRequest="28" HorizontalOptions="End" Margin="0,0,0,1">
+                <BoxView.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Offset="0" Color="{AppThemeBinding Light=#00EEF1F6, Dark=#00141619}" />
+                        <GradientStop Offset="1" Color="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+        </Grid>
 
     <Border x:Name="PanelBorder"
             Grid.Row="1"

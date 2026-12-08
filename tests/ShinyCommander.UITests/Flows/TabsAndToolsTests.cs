@@ -233,6 +233,41 @@ public class TabsAndToolsTests(AppFixture fixture) : UiTest(fixture)
         await this.Ui.ShouldBeVisible(await this.Ui.ById("LeftTabs"), "the tab row");
     }
 
+    [Fact]
+    public async Task Tabs_that_overflow_the_row_fade_out_at_the_edge_instead_of_showing_a_scroll_bar()
+    {
+        await this.Start();
+        (await this.Showing("LeftTabFadeEnd")).ShouldBeFalse("one tab fits - nothing to fade");
+
+        for (var i = 0; i < 12; i++)
+            await this.App.Key("Primary+T");
+        await this.App.WaitFor(x => x.Left.Tabs.Count == 13, "a dozen more tabs");
+
+        await this.Ui.ShouldBeVisible(await this.Ui.ById("LeftTabFadeEnd"), "the fade over the cut-off tab");
+        (await this.Showing("LeftTabFadeStart")).ShouldBeFalse("the row starts at its first tab - nothing hidden that way");
+        var panel = (await this.Fixture.Client.QueryAsync(automationId: "LeftPanel")).First();
+        if (await this.Fixture.Client.ScreenshotAsync(elementId: panel.Id) is { } png)
+        {
+            Directory.CreateDirectory(TestConfig.ArtifactDir);
+            await File.WriteAllBytesAsync(Path.Combine(TestConfig.ArtifactDir, "tabs-overflow.png"), png);
+        }
+
+        for (var i = 0; i < 12; i++)
+            await this.App.Key("Primary+W");
+        await this.App.WaitFor(x => x.Left.Tabs.Count == 1, "the tabs to close");
+        var deadline = DateTime.UtcNow.AddSeconds(3);
+        while (await this.Showing("LeftTabFadeEnd") && DateTime.UtcNow < deadline)
+            await Task.Delay(150);
+        (await this.Showing("LeftTabFadeEnd")).ShouldBeFalse("all the tabs fit again");
+    }
+
+    // a hidden element may not be in the tree at all
+    async Task<bool> Showing(string automationId)
+    {
+        var element = (await this.Ui.All()).FirstOrDefault(x => x.AutomationId == automationId);
+        return element != null && await this.Ui.WhyHidden(element) is null;
+    }
+
     // the + opens a tab on the same folder - then it goes to its own, so the tabs can be told apart
     async Task OpenSecondTab(string folder)
     {

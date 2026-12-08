@@ -95,6 +95,8 @@ public partial class FilePanelView : ContentView
             SetId(this.CrumbMenu, side + "CrumbMenu");
             SetId(this.TabStrip, side + "Tabs");
             SetId(this.NewTabButton, side + "NewTab");
+            SetId(this.TabFadeStart, side + "TabFadeStart");
+            SetId(this.TabFadeEnd, side + "TabFadeEnd");
             SetId(this.TabMenu, side + "TabMenu");
             SetId(this.TabMenuBackdrop, side + "TabMenuBackdrop");
             SetId(this.FilterEntry, side + "Filter");
@@ -677,6 +679,19 @@ public partial class FilePanelView : ContentView
             native.HasHorizontalScroller = false;
 #endif
         _ = this.PathCrumbScroll.ScrollToAsync(Math.Max(0, this.PathCrumbStrip.Width - this.PathCrumbScroll.Width), 0, false);
+    }
+
+    // the tab row has no scroll bar: AppKit's sat over the tabs. A side that hides part of a tab fades out instead
+    void OnTabScrollChanged(object? sender, EventArgs e)
+    {
+#if MACOS_APPKIT
+        // "Never" isn't honoured - AppKit brings its scroller back whenever the content outgrows the row
+        if (this.TabScroll.Handler?.PlatformView is AppKit.NSScrollView native)
+            native.HasHorizontalScroller = false;
+#endif
+        var x = this.TabScroll.ScrollX;
+        this.TabFadeStart.IsVisible = x > 1;
+        this.TabFadeEnd.IsVisible = x + this.TabScroll.Width < this.TabRow.Width - this.TabRow.Padding.Right - 1;
     }
 
     async void OnCrumbChevronTapped(object? sender, TappedEventArgs e)
