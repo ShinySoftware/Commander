@@ -498,6 +498,77 @@ kbd {
 .platform svg { width: 38px; height: 38px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; margin-bottom: 6px; }
 .platform strong { font-size: 20px; }
 .platform span { font-size: 14px; color: rgba(244, 242, 255, .7); }
+.platform { position: relative; }
+.platform-link { color: #fff; }
+.platform-link:hover { text-decoration: none; }
+/* the whole card is the link; the chips sit above it */
+.platform-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.platform-yours { border-color: rgba(236, 72, 153, .55); box-shadow: 0 0 0 1px rgba(236, 72, 153, .25), 0 18px 40px -20px rgba(236, 72, 153, .6); }
+.platform .platform-version { font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; color: rgba(244, 242, 255, .55); }
+.platform-files { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.platform-file {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font: 500 12px/1.2 "JetBrains Mono", ui-monospace, monospace;
+    color: rgba(244, 242, 255, .85);
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .16);
+}
+.platform-file:hover { text-decoration: none; background: rgba(255, 255, 255, .16); color: #fff; }
+.platform-file.chosen { border-color: rgba(236, 72, 153, .7); background: rgba(236, 72, 153, .16); color: #fff; }
+
+/* ---- Download buttons (downloads.js): this computer's file, and an arrow for every other file and release ---- */
+.download-cta { position: relative; display: flex; justify-content: center; margin-top: 30px; }
+.dl-split { position: relative; display: inline-flex; align-items: stretch; }
+.dl-split.dl-ready .dl-main { border-radius: 12px 0 0 12px; }
+.dl-more { border-radius: 0 12px 12px 0; padding: 0 14px; margin-left: 1px; cursor: pointer; border: 0; font: inherit; }
+.dl-more::after { content: none; }
+.dl-more svg { transition: transform .2s ease; }
+.dl-open .dl-more svg { transform: rotate(180deg); }
+.dl-words { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.dl-title { line-height: 1.1; }
+.dl-sub { font: 500 11.5px/1 "JetBrains Mono", ui-monospace, monospace; opacity: .78; }
+/* the row it's in goes over what follows while the menu is open (later sections reveal with transforms) */
+:has(> .dl-split.dl-open) { position: relative; z-index: 60; }
+.dl-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 60;
+    width: min(360px, calc(100vw - 32px));
+    max-height: min(70vh, 440px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border-radius: 16px;
+    text-align: left;
+    color: #F4F2FF;
+    background: linear-gradient(180deg, #241a58, #140e33);
+    border: 1px solid rgba(196, 181, 253, .22);
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 0, 0, .4);
+    animation: dl-in .18s ease both;
+}
+.download-cta .dl-menu { left: 50%; transform: translateX(-50%); }
+.dl-menu.dl-up { top: auto; bottom: calc(100% + 10px); }
+@keyframes dl-in { from { opacity: 0; translate: 0 -6px; } }
+.dl-head { padding: 2px 4px 10px; border-bottom: 1px solid rgba(255, 255, 255, .1); margin-bottom: 6px; }
+.dl-ver { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: rgba(244, 242, 255, .7); }
+.dl-ver select { flex: 1; max-width: 200px; padding: 7px 10px; border-radius: 9px; font: 500 12.5px/1 "JetBrains Mono", ui-monospace, monospace; color: #fff; background: rgba(255, 255, 255, .07); border: 1px solid rgba(196, 181, 253, .25); cursor: pointer; }
+.dl-ver select option { color: #160F35; }
+.dl-name { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #C4B5FD; }
+.dl-group { padding: 6px 0 4px; }
+.dl-os { margin: 0 0 2px; padding: 0 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(244, 242, 255, .5); }
+.dl-file { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 9px; color: #F4F2FF; font-size: 14px; font-weight: 500; }
+.dl-file:hover, .dl-file:focus-visible { text-decoration: none; background: rgba(139, 92, 246, .2); outline: none; }
+.dl-yours { background: rgba(236, 72, 153, .12); box-shadow: inset 0 0 0 1px rgba(236, 72, 153, .4); }
+.dl-what { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dl-what em { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #8B5CF6, #EC4899); }
+.dl-size { font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; color: rgba(244, 242, 255, .5); white-space: nowrap; }
+.dl-hint { margin: 4px 10px 2px; font-size: 12px; color: rgba(244, 242, 255, .6); }
+.dl-foot { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; padding: 10px 6px 2px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 12.5px; }
+.dl-foot a { color: rgba(244, 242, 255, .7); }
+.dl-foot a:hover { color: #C4B5FD; }
+
 .small { position: relative; margin-top: 28px; font-size: 14px; color: rgba(244, 242, 255, .65); }
 .small a { color: #C4B5FD; }
 
@@ -580,12 +651,16 @@ kbd {
     .nav-links a:not(.nav-cta) { display: none; }
     .section { padding: 80px 0; }
     .grid, .stack, .keys, .platforms { grid-template-columns: 1fr; }
+    .dl-split { flex-basis: 100%; }
+    .dl-split .dl-main { flex: 1; justify-content: center; }
+    .dl-menu, .download-cta .dl-menu { left: 0; right: 0; transform: none; width: auto; }
     .hero-copy { padding-top: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
+    .dl-menu { animation: none; }
     .window { transform: none; }
     .reveal { opacity: 1; transform: none; }
 }

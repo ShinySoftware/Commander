@@ -407,3 +407,6 @@ obj/
 *.binlog
 .DS_Store
 TestResults/
+
+# The website's release list, written by tools/website-downloads.py when the site is deployed
+website/downloads.json

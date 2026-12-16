@@ -313,3 +313,17 @@ jobs:
           --generate-notes
           --target "$GITHUB_SHA"
           $PRERELEASE
+
+  # The website lists the releases' files for its Download buttons when it is published, so publish it again now this
+  # release is out. Run as the Website workflow on main, since the github-pages environment only deploys from main and
+  # this run is on the tag. Prereleases too: every release so far is a beta, and the buttons say so.
+  website:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Publish the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "${{ github.repository }}" --ref main
