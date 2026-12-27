@@ -1042,6 +1042,24 @@ Quitting stops them part-way and ends every shared folder. What's already been c
   <data name="Settings_FontExtraLarge" xml:space="preserve">
     <value>Extra large (18)</value>
   </data>
+  <data name="Settings_NavColumns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="Settings_NavAppearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Palette_Placeholder" xml:space="preserve">
+    <value>Search files or run a command</value>
+  </data>
+  <data name="Palette_FindFiles" xml:space="preserve">
+    <value>Find files named “{0}”</value>
+  </data>
+  <data name="Palette_NoMatch" xml:space="preserve">
+    <value>No command matches</value>
+  </data>
+  <data name="Key_Palette" xml:space="preserve">
+    <value>Search files or run a command</value>
+  </data>
   <data name="Settings_About" xml:space="preserve">
     <value>About</value>
     <comment>Section header</comment>

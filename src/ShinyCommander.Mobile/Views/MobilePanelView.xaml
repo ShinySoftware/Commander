@@ -15,7 +15,6 @@
         <conv:RowFontConverter x:Key="RowFont" />
         <conv:BoolToThemeColorConverter x:Key="BoolColor" />
         <conv:BoolToBoldConverter x:Key="CrumbFont" />
-        <conv:BoolToDoubleConverter x:Key="ActiveStroke" True="2" False="1" />
         <conv:BoolToDoubleConverter x:Key="MarkStroke" True="2" False="0" />
         <conv:InvertBoolConverter x:Key="Not" />
         <local:RowDetailConverter x:Key="RowDetail" />
@@ -25,88 +24,82 @@
     <!-- the desktop's file panel for a touch screen: the same folder tabs, breadcrumbs, motion icons and status line;
          rows are taller with a second line (size and date) in place of the detail columns -->
     <Grid RowDefinitions="Auto,*">
-        <!-- folder tabs on top of the card, the selected one open into it (as on desktop) -->
-        <ScrollView Grid.Row="0" ZIndex="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="40" Margin="8,0,8,-1" IsVisible="{Binding ShowTabs}">
-            <HorizontalStackLayout Spacing="2" Padding="0,6,10,0">
-                <HorizontalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Tabs}">
+        <!-- folder tabs as pills over the card (as on desktop): the selected one tinted, its marked count inline -->
+        <ScrollView Grid.Row="0" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="44" Margin="8,0" IsVisible="{Binding ShowTabs}">
+            <HorizontalStackLayout Spacing="4" Padding="0,0,10,6">
+                <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Tabs}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:PanelTabViewModel">
-                            <shiny:BadgeView Text="{Binding MarkedBadge}" Position="TopRight" FontSize="9" OffsetX="-4" OffsetY="-6">
-                                <Grid>
-                                    <Border Padding="12,0"
-                                            HeightRequest="34"
-                                            StrokeShape="RoundRectangle 8,8,0,0"
-                                            StrokeThickness="1"
-                                            Stroke="{Binding IsActiveTab, Converter={StaticResource BoolColor}, ConverterParameter='Accent|Border'}"
-                                            BackgroundColor="{Binding TabBackground}">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnTabTapped" />
-                                            <LongPressGestureRecognizer LongPressed="OnTabLongPressed" />
-                                        </Border.GestureRecognizers>
-                                        <HorizontalStackLayout Spacing="6">
-                                            <shiny:MotionIconView Icon="{Binding Icon}" Trigger="Press" Color="{Binding IconColor}" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
-                                            <Label Text="{Binding Title}" FontSize="14" MaxLines="1" VerticalTextAlignment="Center"
-                                                   TextColor="{Binding IsSelected, Converter={StaticResource BoolColor}, ConverterParameter='Text|Subtle'}" />
-                                            <views:LockGlyph IsVisible="{Binding IsLocked}" />
-                                            <Label Text="✕" IsVisible="{Binding CanClose}" FontSize="11" Padding="4,0,0,0" VerticalTextAlignment="Center"
-                                                   TextColor="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}">
-                                                <Label.GestureRecognizers>
-                                                    <TapGestureRecognizer Tapped="OnTabCloseTapped" />
-                                                </Label.GestureRecognizers>
-                                            </Label>
-                                        </HorizontalStackLayout>
+                            <Border Padding="12,0" HeightRequest="34" VerticalOptions="Center" StrokeShape="RoundRectangle 9" StrokeThickness="0"
+                                    BackgroundColor="{Binding TabBackground}" AutomationId="{Binding Title, StringFormat='Tab:{0}'}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnTabTapped" />
+                                    <LongPressGestureRecognizer LongPressed="OnTabLongPressed" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="6">
+                                    <shiny:MotionIconView Icon="{Binding Icon}" Trigger="Press" Color="{Binding IconColor}" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
+                                    <Label Text="{Binding Title}" FontSize="14" MaxLines="1" VerticalTextAlignment="Center"
+                                           FontAttributes="{Binding IsSelected, Converter={StaticResource CrumbFont}}"
+                                           TextColor="{Binding IsSelected, Converter={StaticResource BoolColor}, ConverterParameter='TabSelectedText|Subtle'}" />
+                                    <Border IsVisible="{Binding HasMarkedBadge}" BackgroundColor="#D11A2A" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,0" HeightRequest="17" VerticalOptions="Center">
+                                        <Label Text="{Binding MarkedBadge}" FontSize="10" FontAttributes="Bold" TextColor="White" VerticalTextAlignment="Center" />
                                     </Border>
-                                    <BoxView IsVisible="{Binding HasColor}" Color="{Binding TabColor}" HeightRequest="3" CornerRadius="1.5" Margin="7,1,7,0" VerticalOptions="Start" />
-                                    <BoxView IsVisible="{Binding IsSelected}" HeightRequest="2" Margin="1,0" VerticalOptions="End"
-                                             Color="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}" />
-                                </Grid>
-                            </shiny:BadgeView>
+                                    <views:LockGlyph IsVisible="{Binding IsLocked}" />
+                                    <Label Text="✕" IsVisible="{Binding CanClose}" FontSize="11" Padding="4,0,0,0" VerticalTextAlignment="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource FaintLight}, Dark={StaticResource FaintDark}}">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnTabCloseTapped" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </HorizontalStackLayout>
+                            </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </HorizontalStackLayout>
-                <Border Style="{StaticResource Chip}" HeightRequest="32" WidthRequest="32" Padding="0" VerticalOptions="Center">
+                <Border Style="{StaticResource Chip}" HeightRequest="34" WidthRequest="34" Padding="0" VerticalOptions="Center" AutomationId="NewTab">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnNewTabTapped" />
                     </Border.GestureRecognizers>
-                    <shiny:MotionIconView Icon="plus" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="16" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <shiny:MotionIconView Icon="plus" Trigger="Press" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" StrokeWidth="2" WidthRequest="17" HeightRequest="17" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
             </HorizontalStackLayout>
         </ScrollView>
 
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0" Margin="6,0,6,0"
-                StrokeThickness="{Binding IsActive, Converter={StaticResource ActiveStroke}}"
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0" Margin="8,0"
                 Stroke="{Binding IsActive, Converter={StaticResource BoolColor}, ConverterParameter='Accent|Border'}">
             <Grid RowDefinitions="Auto,*,Auto">
-                <!-- back, up and the breadcrumb trail -->
-                <Grid Grid.Row="0" Padding="4,4,8,4" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="2" Style="{StaticResource Toolbar}">
-                    <Border Style="{StaticResource Chip}" HeightRequest="34" WidthRequest="34" Padding="0">
+                <!-- back, up and the breadcrumb trail, over a hairline -->
+                <Grid Grid.Row="0" Padding="4,2,8,2" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="0">
+                    <Border Style="{StaticResource Chip}" HeightRequest="38" WidthRequest="36" Padding="0">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoBackCommand}" /></Border.GestureRecognizers>
-                        <shiny:MotionIconView Icon="arrow-left" Color="{StaticResource Accent}" Trigger="Press" StrokeWidth="2" WidthRequest="17" HeightRequest="17" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <shiny:MotionIconView Icon="arrow-left" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Press" StrokeWidth="2" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Chip}" HeightRequest="34" WidthRequest="34" Padding="0">
+                    <Border Grid.Column="1" Style="{StaticResource Chip}" HeightRequest="38" WidthRequest="36" Padding="0">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoUpCommand}" /></Border.GestureRecognizers>
-                        <shiny:MotionIconView Icon="arrow-up" Color="{StaticResource Accent}" Trigger="Press" StrokeWidth="2" WidthRequest="17" HeightRequest="17" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <shiny:MotionIconView Icon="arrow-up" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" Trigger="Press" StrokeWidth="2" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
-                    <ScrollView x:Name="CrumbScroll" Grid.Column="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="34">
+                    <ScrollView x:Name="CrumbScroll" Grid.Column="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="38">
                         <HorizontalStackLayout Spacing="0" BindableLayout.ItemsSource="{Binding PathCrumbs}" VerticalOptions="Center">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="util:PathCrumb">
                                     <HorizontalStackLayout Spacing="0" VerticalOptions="Center">
-                                        <Label Text="{Binding Name}" FontSize="14" Padding="6,6" VerticalTextAlignment="Center"
+                                        <Label Text="{Binding Name}" FontSize="14" Padding="5,6" VerticalTextAlignment="Center"
                                                FontAttributes="{Binding IsCurrent, Converter={StaticResource CrumbFont}}">
                                             <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnCrumbTapped" /></Label.GestureRecognizers>
                                         </Label>
-                                        <Label Text="›" FontSize="14" VerticalTextAlignment="Center" Style="{StaticResource Subtle}" />
+                                        <Label Text="›" FontSize="14" VerticalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource FaintLight}, Dark={StaticResource FaintDark}}" />
                                     </HorizontalStackLayout>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </HorizontalStackLayout>
                     </ScrollView>
+                    <BoxView Grid.ColumnSpan="3" Style="{StaticResource Hairline}" Margin="-4,0,-8,-2" />
                 </Grid>
 
                 <Grid Grid.Row="1">
                     <!-- details: icon, name, and size + date on a second line -->
                     <CollectionView x:Name="FileList"
+                                    Margin="0,4,0,0"
                                     IsVisible="{Binding IsDetails}"
                                     ItemsSource="{Binding ActiveTab.Items}"
                                     SelectionMode="None"
@@ -121,8 +114,11 @@
                                             <SwipeItem Text="{local:Tr Cmd_Delete}" BackgroundColor="#D11A2A" Invoked="OnSwipeDelete" />
                                         </SwipeItems>
                                     </SwipeView.RightItems>
-                                    <Grid Padding="12,0,10,0" HeightRequest="54" AutomationId="{Binding FullName, StringFormat='Row:{0}'}" ColumnDefinitions="Auto,30,*,Auto" ColumnSpacing="10"
-                                          BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}">
+                                    <!-- a rounded row inset from the card's edge, tinted while marked -->
+                                    <Grid Padding="6,1" BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}">
+                                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="8,0,8,0"
+                                            BackgroundColor="{Binding IsMarked, Converter={StaticResource BoolColor}, ConverterParameter='TabSelected|Panel'}">
+                                    <Grid HeightRequest="54" AutomationId="{Binding FullName, StringFormat='Row:{0}'}" ColumnDefinitions="Auto,30,*,Auto" ColumnSpacing="10">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="OnRowTapped" />
                                             <LongPressGestureRecognizer LongPressed="OnRowLongPressed" />
@@ -151,10 +147,12 @@
                                             <Label Text="{Binding FullName}" FontSize="15" MaxLines="1" LineBreakMode="MiddleTruncation"
                                                    TextColor="{Binding RowState, Converter={StaticResource RowText}}"
                                                    FontAttributes="{Binding RowState, Converter={StaticResource RowFont}}" />
-                                            <Label Text="{Binding Converter={StaticResource RowDetail}}" Style="{StaticResource Subtle}" MaxLines="1" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding Converter={StaticResource RowDetail}}" Style="{StaticResource Subtle}" FontSize="12" MaxLines="1" LineBreakMode="TailTruncation" />
                                         </VerticalStackLayout>
 
-                                        <Label Grid.Column="3" Text="›" FontSize="20" IsVisible="{Binding IsDirectory}" VerticalTextAlignment="Center" Style="{StaticResource Subtle}" />
+                                        <Label Grid.Column="3" Text="›" FontSize="20" IsVisible="{Binding IsDirectory}" VerticalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource FaintLight}, Dark={StaticResource FaintDark}}" />
+                                    </Grid>
+                                    </Border>
                                     </Grid>
                                 </SwipeView>
                             </DataTemplate>
@@ -173,7 +171,8 @@
                         </CollectionView.ItemsLayout>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="vm:FileItemViewModel">
-                                <Border AutomationId="{Binding FullName, StringFormat='Tile:{0}'}" StrokeShape="RoundRectangle 8" StrokeThickness="{Binding IsMarked, Converter={StaticResource MarkStroke}}" Stroke="{StaticResource Accent}" Padding="6" HeightRequest="128">
+                                <Border AutomationId="{Binding FullName, StringFormat='Tile:{0}'}" StrokeShape="RoundRectangle 10" StrokeThickness="{Binding IsMarked, Converter={StaticResource MarkStroke}}" Stroke="{StaticResource Accent}" Padding="6" HeightRequest="128"
+                                        BackgroundColor="{Binding IsMarked, Converter={StaticResource BoolColor}, ConverterParameter='TabSelected|Panel'}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnRowTapped" />
                                         <LongPressGestureRecognizer LongPressed="OnRowLongPressed" />
@@ -199,7 +198,10 @@
                 </Grid>
 
                 <!-- the status line: marked / total, sizes -->
-                <Label Grid.Row="2" Text="{Binding ActiveTab.StatusText}" Style="{StaticResource Subtle}" Padding="12,6" LineBreakMode="TailTruncation" MaxLines="1" />
+                <Grid Grid.Row="2">
+                    <BoxView Style="{StaticResource Hairline}" VerticalOptions="Start" />
+                    <Label Text="{Binding ActiveTab.StatusText}" Style="{StaticResource Subtle}" FontSize="12" Padding="14,8" LineBreakMode="TailTruncation" MaxLines="1" />
+                </Grid>
             </Grid>
         </Border>
     </Grid>

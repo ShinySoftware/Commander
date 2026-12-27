@@ -196,6 +196,13 @@ public partial class MainPage : ContentPage
 
     void OnMenuTapped(object? sender, TappedEventArgs e) => Shell.Current.FlyoutIsPresented = true;
 
+    // the search field opens the More sheet with its search box focused: commands by name, and a file search
+    async void OnSearchTapped(object? sender, TappedEventArgs e)
+    {
+        if (this.main is { } vm)
+            await this.Navigation.PushModalAsync(new CommandsPage(vm, search: true));
+    }
+
     /// <summary>A toolbar button whose ClassId is a command key (CommandCatalog) - run on the active pane.</summary>
     void OnCommandTapped(object? sender, TappedEventArgs e)
     {

@@ -55,6 +55,7 @@ public static class UiTestHooks
             return Task.FromResult<object>(true);
         });
         Map(ext, "update_png", "The update window drawn by AppKit, as base64 PNG", (_, _) => Task.FromResult<object>(WindowPng((Application.Current as App)?.UpdateWindow)));
+        Map(ext, "window_png", "The main window drawn by AppKit with its titlebar, as base64 PNG", (_, _) => Task.FromResult<object>(WindowPng(Application.Current?.Windows.FirstOrDefault(), frame: true)));
         Map(ext, "sharing", "The shared folders: { port, running, shares: [{ name, id, link, dav, key }] }; { close = true } stops every share and closes the Sharing window", Sharing);
         Map(ext, "culture", "Switch the UI language live: { name = \"fr\" } - text already on screen stays; new pages and dialogs use it. Reset goes back to en", SetCulture);
         Map(ext, "connection", "Save a remote connection (in-memory settings, memory keychain): { protocol, name, host, port, user, secret, start, keyFile, region, endpoint } - returns its start path; { remove = name } deletes one", (_, a) =>
@@ -559,10 +560,11 @@ public static class UiTestHooks
     static Task<object> SharingPng(MainViewModel main, JsonElement args) => Task.FromResult<object>(WindowPng((Application.Current as App)?.SharingWindow));
 
     /// <summary>A window drawn by AppKit, as base64 PNG; empty when it isn't open (or off macOS).</summary>
-    static string WindowPng(Window? mauiWindow)
+    static string WindowPng(Window? mauiWindow, bool frame = false)
     {
 #if MACOS_APPKIT
-        if (mauiWindow?.Handler?.PlatformView is AppKit.NSWindow window && window.ContentView is { } view)
+        // the frame: the content view's parent, which draws the titlebar too
+        if (mauiWindow?.Handler?.PlatformView is AppKit.NSWindow window && (frame ? window.ContentView?.Superview : window.ContentView) is { } view)
         {
             var rep = view.BitmapImageRepForCachingDisplayInRect(view.Bounds);
             if (rep != null)

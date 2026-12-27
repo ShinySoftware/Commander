@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:barcodes="http://shiny.net/maui/barcodes"
              xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
              xmlns:views="clr-namespace:ShinyCommander.Views"
              xmlns:l="clr-namespace:ShinyCommander"
@@ -281,7 +282,10 @@
                                                 <Label Text="{Binding Stats}" Style="{StaticResource Subtle}" FontSize="11" Margin="0,2,0,0" />
                                             </VerticalStackLayout>
                                             <VerticalStackLayout Grid.Column="1" Spacing="4" HorizontalOptions="End">
-                                                <views:QrCodeView Text="{Binding LinkWithKey}" IsVisible="{Binding ShowQr}" WidthRequest="150" HeightRequest="150" />
+                                                <!-- dark on a white tile in either theme, what phone cameras read best; MarginPixels is ZXing's quiet zone, in modules -->
+                                                <Border IsVisible="{Binding ShowQr}" BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 8" WidthRequest="150" HeightRequest="150">
+                                                    <barcodes:QRCodeView Value="{Binding LinkWithKey}" Size="300" MarginPixels="4" AutomationId="SharingQr" />
+                                                </Border>
                                                 <shiny:ShinyButton Text="{l:Tr Sharing_QrCode}" Style="{StaticResource TextButton}" HorizontalOptions="Center"
                                                                    Command="{Binding ToggleQrCommand, Source={RelativeSource AncestorType={x:Type vm:SharingViewModel}}, x:DataType=vm:SharingViewModel}" CommandParameter="{Binding .}" />
                                             </VerticalStackLayout>

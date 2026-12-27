@@ -66,7 +66,12 @@ public class SharingTests(AppFixture fixture) : UiTest(fixture)
             var page = await Http.GetAsync(share.GetProperty("link").GetString());
             page.StatusCode.ShouldBe(HttpStatusCode.OK);
             (await Http.GetStringAsync(share.GetProperty("dav").GetString() + "beach.txt")).ShouldBe("sand");
+            // a new share opens with its link's QR code showing (Shiny Controls' QRCodeView); the button hides it
+            (await this.Ui.ById("SharingQr")).Bounds!.Width.ShouldBeGreaterThan(100);
             await this.Shot("served");
+            await this.Ui.Click("QR code", "type:SharingPage");
+            await this.Shot("qr-hidden");
+            await this.Ui.Click("QR code", "type:SharingPage");
 
             // the main window: the Share group on the Files tab, and the chip by the command line
             var main = (await this.Ui.All()).LastOrDefault(x => x.Type == "MainPage" && x.Bounds is { Width: > 0 });

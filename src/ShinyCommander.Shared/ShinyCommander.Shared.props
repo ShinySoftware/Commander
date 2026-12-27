@@ -52,6 +52,7 @@
         <PackageReference Include="CommunityToolkit.Mvvm" />
         <PackageReference Include="Shiny.Maui.Controls" />
         <PackageReference Include="Shiny.Maui.Controls.Markdown" />
+        <PackageReference Include="Shiny.Maui.Controls.Barcodes" />
         <PackageReference Include="Shiny.Maui.Controls.Desktop" />
         <!-- the database editor's schema diagram -->
         <PackageReference Include="Shiny.Maui.Controls.Diagram" />

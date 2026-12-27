@@ -6,6 +6,8 @@ public partial class MainPage : ContentPage
     {
         this.InitializeComponent();
         this.Loaded += this.OnPageLoaded;
+        // in the tree only while open: a hidden layer with tap recognizers still takes clicks on AppKit
+        ((Grid)this.PaletteLayer.Parent).Children.Remove(this.PaletteLayer);
 #if MACOS_APPKIT
         // Shiny's Ribbon builds its tab bodies after its native view exists, which the AppKit head never
         // lays out - use the ribbon-styled bar generated from the same command table (tools/ribbon.py).
@@ -158,10 +160,86 @@ public partial class MainPage : ContentPage
     }
 
 
+    void OnRibbonSizeChanged(object? sender, EventArgs e) => this.FitRibbonRow();
+
+    /// <summary>
+    /// The chosen tab's command row with every name showing, if it fits the window; otherwise the small commands
+    /// (RibbonCompactLabel) lose their names from the right, one at a time, until it does - they keep their icons,
+    /// and their names stay in the tooltips.
+    /// </summary>
+    void FitRibbonRow()
+    {
+        // by the tab, not by which row shows - this runs as the tab changes, maybe before its row's binding has
+        var key = "RibbonRow-" + this.ViewModel?.RibbonTab;
+        var row = this.RibbonRows.Children.OfType<HorizontalStackLayout>().FirstOrDefault(r => r.ClassId == key);
+        var room = this.RibbonRows.Width - this.RibbonRows.Padding.HorizontalThickness;
+        if (row == null || room <= 0)
+            return;
+
+        var labels = row.Children
+            .OfType<Border>()
+            .Select(b => b.Content)
+            .OfType<Grid>()
+            .SelectMany(g => g.Children.OfType<HorizontalStackLayout>())
+            .SelectMany(h => h.Children.OfType<Label>())
+            .Where(l => l.ClassId == "RibbonCompactLabel")
+            .ToList();
+
+        foreach (var label in labels)
+            label.IsVisible = true;
+
+        var i = labels.Count - 1;
+        while (i >= 0 && RowWidth(row, this.RibbonRows.Height) > room)
+        {
+            labels[i].IsVisible = false;
+            i--;
+        }
+    }
+
+    /// <summary>
+    /// How wide a stack lays out its shown children - added up from them, as the row itself may not be showing yet
+    /// (its tab has only just been chosen) and a hidden view measures empty.
+    /// </summary>
+    static double RowWidth(HorizontalStackLayout row, double height)
+    {
+        var shown = row.Children.OfType<View>().Where(v => v.IsVisible).ToList();
+        var children = shown.Sum(v => ((IView)v).Measure(Double.PositiveInfinity, height).Width + v.Margin.HorizontalThickness);
+        return children + row.Spacing * Math.Max(0, shown.Count - 1) + row.Padding.HorizontalThickness;
+    }
+
+    /// <summary>Opens the palette over the page with the keyboard in its field, or closes it and hands the keyboard back.</summary>
+    void ShowPaletteLayer(bool show)
+    {
+        var root = (Grid)this.WorkArea.Parent;
+        if (show)
+        {
+            if (!root.Children.Contains(this.PaletteLayer))
+                root.Children.Add(this.PaletteLayer);
+            this.Dispatcher.Dispatch(this.FocusPaletteEntry);
+        }
+        else
+        {
+            root.Children.Remove(this.PaletteLayer);
+            this.ViewModel?.RequestCommandLineFocus();
+        }
+    }
+
+    void FocusPaletteEntry() => this.PaletteEntry.Focus();
+
     void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.StackPanels) && this.ViewModel is { } vm)
             this.ArrangePanels(vm.StackPanels);
+        else if (e.PropertyName == nameof(MainViewModel.ShowPalette) && this.ViewModel is { } palette)
+            this.ShowPaletteLayer(palette.ShowPalette);
+        else if (e.PropertyName == nameof(MainViewModel.SelectedPaletteItem) && this.ViewModel?.SelectedPaletteItem is { } selected && this.PaletteLayer.Parent != null)
+            this.PaletteList.ScrollTo(selected, position: ScrollToPosition.MakeVisible, animate: false);
+        else if (e.PropertyName == nameof(MainViewModel.RibbonTab))
+        {
+            // now, so the row lays out once at its fitted width, and again once its binding has shown it
+            this.FitRibbonRow();
+            this.Dispatcher.Dispatch(this.FitRibbonRow);
+        }
         else if (e.PropertyName == nameof(MainViewModel.CommandOutput))
             this.Dispatcher.Dispatch(async () =>
             {

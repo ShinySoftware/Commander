@@ -81,7 +81,7 @@ public partial class App : Application
         Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetFullSizeContentView(window, false);
         Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetTitlebarStyle(window, Microsoft.Maui.Platforms.MacOS.Platform.MacOSTitlebarStyle.UnifiedCompact);
         Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetTitleVisibility(window, Microsoft.Maui.Platforms.MacOS.Platform.MacOSTitleVisibility.Visible);
-        Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetTitlebarSeparatorStyle(window, Microsoft.Maui.Platforms.MacOS.Platform.MacOSTitlebarSeparatorStyle.Line);
+        UnifyTitlebar(window);
 #endif
         // closing while copies/moves are still running asks first
         this.quitGuard.Attach(window);
@@ -162,6 +162,7 @@ public partial class App : Application
         Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetFullSizeContentView(window, false);
         Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetTitlebarStyle(window, Microsoft.Maui.Platforms.MacOS.Platform.MacOSTitlebarStyle.UnifiedCompact);
         Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetTitleVisibility(window, Microsoft.Maui.Platforms.MacOS.Platform.MacOSTitleVisibility.Visible);
+        UnifyTitlebar(window);
 #endif
         window.Destroying += this.OnSharingWindowDestroying;
         this.sharingWindow = window;
@@ -217,6 +218,49 @@ public partial class App : Application
         if (this.sharingWindow == sender)
             this.sharingWindow = null;
     }
+
+#if MACOS_APPKIT
+    /// <summary>
+    /// A clear titlebar with no rule under it, over a window painted the page's own grey, so the title, the ribbon's
+    /// tabs and a page's top bar read as one band.
+    /// </summary>
+    static void UnifyTitlebar(Window window)
+    {
+        Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetTitlebarTransparent(window, true);
+        Microsoft.Maui.Platforms.MacOS.Platform.MacOSWindow.SetTitlebarSeparatorStyle(window, Microsoft.Maui.Platforms.MacOS.Platform.MacOSTitlebarSeparatorStyle.None);
+        window.HandlerChanged += OnUnifiedWindowHandlerChanged;
+    }
+
+    static void OnUnifiedWindowHandlerChanged(object? sender, EventArgs e)
+    {
+        if (sender is not Window window)
+            return;
+
+        PaintWindow(window);
+        if (Current is { } app && !themeWatched)
+        {
+            themeWatched = true;
+            app.RequestedThemeChanged += OnThemeChangedRepaintWindows;
+        }
+    }
+
+    static bool themeWatched;
+
+    static void OnThemeChangedRepaintWindows(object? sender, AppThemeChangedEventArgs e)
+    {
+        foreach (var window in Current?.Windows ?? [])
+            PaintWindow(window);
+    }
+
+    static void PaintWindow(Window window)
+    {
+        if (window.Handler?.PlatformView is not AppKit.NSWindow native)
+            return;
+
+        var color = ThemeColors.Get("Window");
+        native.BackgroundColor = AppKit.NSColor.FromSrgb((nfloat)color.Red, (nfloat)color.Green, (nfloat)color.Blue, 1);
+    }
+#endif
 
     /// <summary>The app is closing: the Sharing window goes with it, and every share ends - nothing is restored next time.</summary>
     void OnMainWindowDestroying(object? sender, EventArgs e)

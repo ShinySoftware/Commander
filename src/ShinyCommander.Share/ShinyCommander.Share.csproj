@@ -10,7 +10,6 @@
         <PackageReference Include="Shiny.Net.HttpServer.Tus" />
         <PackageReference Include="Shiny.Net.HttpServer.Ssh" />
         <PackageReference Include="Shiny.Net.HttpServer.Discovery" />
-        <PackageReference Include="QRCoder" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="ShinyCommander.Core.Tests" />

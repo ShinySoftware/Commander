@@ -4,6 +4,10 @@ namespace ShinyCommander.Views;
 
 public partial class SettingsPage : ContentPage
 {
+    // the sidebar's sections, each the table groups it shows (desktop only - a phone lists every group)
+    readonly Dictionary<string, Shiny.Maui.Controls.Sections.TableSection[]> categories;
+    string category = "panels";
+
     public SettingsPage()
     {
         this.InitializeComponent();
@@ -28,22 +32,80 @@ public partial class SettingsPage : ContentPage
         this.PanelsSection.Cells.Remove(this.CustomizeToolbarCell);
         this.OperationsSection.Cells.Remove(this.ExternalEditorCell);
 #endif
+
+        this.categories = new()
+        {
+            ["panels"] = [this.PanelsSection, this.PreviewSection],
+            ["columns"] = [this.ColumnsSection, this.ColumnSetsSection, this.FolderSetupsSection],
+            ["previewers"] = [this.PreviewersSection],
+            ["operations"] = [this.OperationsSection, this.KeepAwakeSection],
+            ["appearance"] = [this.ThemeSection, this.FontSection, this.LanguageSection],
+            ["about"] = [this.AboutSection]
+        };
+#if MOBILE
+        this.Nav.IsVisible = false;
+        this.NavRule.IsVisible = false;
+        this.NavTitle.IsVisible = false;
+#else
+        this.ShowCategory(this.category);
+#endif
+    }
+
+    // the sidebar item (the Border, or its Label) names its section in ClassId
+    void OnNavTapped(object? sender, TappedEventArgs e)
+    {
+        for (var element = sender as Element; element != null; element = element.Parent)
+        {
+            if (element is Border { ClassId: { } key } && this.categories.ContainsKey(key))
+            {
+                this.ShowCategory(key);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Shows one sidebar section's groups and marks it in the sidebar.</summary>
+    void ShowCategory(string key)
+    {
+        if (!this.categories.TryGetValue(key, out var sections))
+            return;
+
+        // hidden rather than taken out: a group whose rows come from ItemsSource doesn't build them again when it's added back
+        this.category = key;
+        foreach (var section in this.categories.Values.SelectMany(x => x))
+            section.IsVisible = sections.Contains(section);
+
+        foreach (var item in this.NavList.Children.OfType<Border>())
+        {
+            var selected = item.ClassId == key;
+            item.BackgroundColor = selected ? ThemeColors.Get("TabSelected") : Colors.Transparent;
+            foreach (var label in (item.Content as Grid)?.Children.OfType<Label>() ?? [])
+            {
+                label.TextColor = ThemeColors.Get(selected ? "TabSelectedText" : "Text");
+                label.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
+                if (selected)
+                    this.NavTitle.Text = label.Text;
+            }
+        }
+        this.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(50), this.ReapplyRadioSelections);
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
-        // RadioCell applies a section's SelectedValue only to cells that already exist; the binding lands
-        // before the cells are built, so re-apply it once the table is up.
-        this.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(50), () =>
+        this.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(50), this.ReapplyRadioSelections);
+    }
+
+    // RadioCell applies a section's SelectedValue only to cells that already exist; the binding lands before the
+    // cells are built (and a section the sidebar brings back builds them again), so re-apply it once the table is up.
+    void ReapplyRadioSelections()
+    {
+        foreach (var section in new BindableObject[] { this.PreviewSection, this.KeepAwakeSection, this.LanguageSection, this.ThemeSection, this.FontSection })
         {
-            foreach (var section in new BindableObject[] { this.PreviewSection, this.KeepAwakeSection, this.LanguageSection, this.ThemeSection, this.FontSection })
-            {
-                var value = RadioCell.GetSelectedValue(section);
-                RadioCell.SetSelectedValue(section, null);
-                RadioCell.SetSelectedValue(section, value);
-            }
-        });
+            var value = RadioCell.GetSelectedValue(section);
+            RadioCell.SetSelectedValue(section, null);
+            RadioCell.SetSelectedValue(section, value);
+        }
     }
 }

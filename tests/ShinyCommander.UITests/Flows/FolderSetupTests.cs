@@ -111,6 +111,7 @@ public class FolderSetupTests(AppFixture fixture) : UiTest(fixture)
 
         await this.App.Command("Settings");
         await this.App.WaitFor(x => x.Page == "SettingsPage", "the settings page");
+        await this.Ui.Tap("SettingsNav_columns");
         // below the column sets - scroll it into view so the table builds the row
         var below = await this.Ui.ById("SettingsColumnSet_apps");
         await this.Fixture.Client.ScrollAsync(below.Id, animated: false);

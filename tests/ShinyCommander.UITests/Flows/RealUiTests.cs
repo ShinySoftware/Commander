@@ -654,6 +654,7 @@ public class RealUiTests(AppFixture fixture) : UiTest(fixture)
         await this.Ui.Tap("ribbon-tab-tools");
         await this.Ui.Tap("ribbon-Settings");
         await this.App.WaitFor(x => x.Page == "SettingsPage", "the settings page");
+        await this.Ui.Tap("SettingsNav_operations");
         // below the column sets - scroll it into view so the table builds the rows
         var cell = await this.Ui.ById("SettingsKeepAwakePluggedIn");
         await this.Fixture.Client.ScrollAsync(cell.Id, animated: false);

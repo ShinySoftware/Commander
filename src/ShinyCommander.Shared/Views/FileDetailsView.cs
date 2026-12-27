@@ -80,7 +80,12 @@ public class FileDetailsView : GraphicsView, IDrawable
         var state = item.RowState;
         // the name is the one strong column - the details sit back in the subtle colour unless marked
         var bold = state.EndsWith("Marked", StringComparison.Ordinal);
-        canvas.FontColor = ThemeColors.Get(bold ? "Marked" : "Subtle");
+        canvas.FontColor = ThemeColors.Get(state switch
+        {
+            "ActiveMarked" => "MarkedOnCursor",
+            "Active" => "CursorSubtle",
+            _ => bold ? "Marked" : "Subtle"
+        });
         var mono = new Font(MonoFamily, bold ? FontWeights.Bold : FontWeights.Normal);
         // the system font's digits are tabular, so sizes and dates still line up
         var plain = new Font(null, bold ? FontWeights.Bold : FontWeights.Normal);

@@ -159,6 +159,7 @@ public class CustomColumnTests(AppFixture fixture) : UiTest(fixture)
 
         await this.App.Command("Settings");
         await this.App.WaitFor(x => x.Page == "SettingsPage", "the settings page");
+        await this.Ui.Tap("SettingsNav_columns");
         await this.Ui.Tap("SettingsColumnSet_music");
         await this.App.Key("Escape");
         var s = await this.App.WaitFor(x => x.Page == "MainPage" && x.Left.ColumnSet == null, "the music set off");
@@ -205,6 +206,7 @@ public class CustomColumnTests(AppFixture fixture) : UiTest(fixture)
 
         await this.App.Command("Settings");
         await this.App.WaitFor(x => x.Page == "SettingsPage", "the settings page");
+        await this.Ui.Tap("SettingsNav_columns");
         var cell = await this.Ui.ById("SettingsColumnSet_text");
         await this.Fixture.Client.ScrollAsync(cell.Id, animated: false);
         await this.Shot("custom-columns-settings");

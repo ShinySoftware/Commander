@@ -37,9 +37,9 @@ public class RowBackgroundConverter : IValueConverter
     {
         // the folder dragged files would drop into
         "DropTarget" => ThemeColors.Get("Accent").WithAlpha(0.28f),
-        // a soft accent tint for the active panel's cursor, a neutral one for the other panel's
-        "Active" or "ActiveMarked" => ThemeColors.Get("CursorInactive"),
-        "Inactive" or "InactiveMarked" => ThemeColors.Get("Header"),
+        // the active panel's cursor is solid accent, the other panel's a soft tint of it
+        "Active" or "ActiveMarked" => ThemeColors.Get("Accent"),
+        "Inactive" or "InactiveMarked" => ThemeColors.Get("CursorInactive"),
         _ => Colors.Transparent
     };
 
@@ -50,7 +50,10 @@ public class RowTextConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => (value as string) switch
     {
-        "Marked" or "InactiveMarked" or "ActiveMarked" => ThemeColors.Get("Marked"),
+        // on the solid cursor: white, and a pale red for a marked file
+        "Active" => ThemeColors.Get("CursorText"),
+        "ActiveMarked" => ThemeColors.Get("MarkedOnCursor"),
+        "Marked" or "InactiveMarked" => ThemeColors.Get("Marked"),
         _ => ThemeColors.Get("Text")
     };
 
@@ -110,14 +113,14 @@ public class RibbonTabVisibleConverter : IValueConverter
 public class RibbonTabBackgroundConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => Equals(value as string, parameter as string) ? ThemeColors.Get("Panel") : Colors.Transparent;
+        => Equals(value as string, parameter as string) ? ThemeColors.Get("SegmentOn") : Colors.Transparent;
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
 public class RibbonTabTextConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => Equals(value as string, parameter as string) ? ThemeColors.Get("Accent") : ThemeColors.Get("Text");
+        => Equals(value as string, parameter as string) ? ThemeColors.Get("Text") : ThemeColors.Get("Subtle");
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 

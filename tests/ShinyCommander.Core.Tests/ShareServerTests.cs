@@ -403,13 +403,6 @@ public sealed class ShareServerTests : IAsyncLifetime
         (await this.client.GetAsync("api/s/nosuchshare/list")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    [Fact]
-    public void A_QR_code_has_a_square_matrix()
-    {
-        var qr = QrMatrix.Create("http://192.168.1.20:8080/s/abcdefghij?key=k7mp-2xqa-9fhd");
-        qr.Size.ShouldBeGreaterThan(20);
-    }
-
     static async Task WaitFor(Func<bool> condition)
     {
         for (var i = 0; i < 100 && !condition(); i++)

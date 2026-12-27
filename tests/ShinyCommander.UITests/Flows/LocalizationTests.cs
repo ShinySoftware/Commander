@@ -51,6 +51,7 @@ public class LocalizationTests(AppFixture fixture) : UiTest(fixture)
         await this.App.Command("Settings");
 
         await this.Ui.ByText("Mostrar archivos ocultos");
+        await this.Ui.Tap("SettingsNav_appearance");
         await this.Ui.ByText("Español");
     }
 

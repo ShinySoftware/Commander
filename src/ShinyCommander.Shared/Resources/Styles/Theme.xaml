@@ -6,30 +6,54 @@
                     xmlns:views="clr-namespace:ShinyCommander.Views"
                     xmlns:mdt="clr-namespace:Shiny.Maui.Controls.Markdown;assembly=Shiny.Maui.Controls.Markdown">
 
-    <!-- palette: a modern take on Total Commander's classic blue cursor / red marks -->
+    <!-- palette ("quiet native"): one soft window grey, white cards, a single blue accent; Total Commander's red marks -->
     <Color x:Key="Accent">#2F6FDE</Color>
-    <Color x:Key="WindowLight">#EEF1F6</Color>
-    <Color x:Key="WindowDark">#141619</Color>
+    <Color x:Key="WindowLight">#F3F4F6</Color>
+    <Color x:Key="WindowDark">#131417</Color>
     <Color x:Key="PanelLight">#FFFFFF</Color>
-    <Color x:Key="PanelDark">#1C1E22</Color>
-    <Color x:Key="HeaderLight">#E9ECF1</Color>
-    <Color x:Key="HeaderDark">#272A30</Color>
-    <Color x:Key="BorderLight">#D0D5DD</Color>
-    <Color x:Key="BorderDark">#383D45</Color>
-    <Color x:Key="TextLight">#1D1F23</Color>
-    <Color x:Key="TextDark">#E4E6EA</Color>
-    <Color x:Key="SubtleLight">#6B7280</Color>
-    <Color x:Key="SubtleDark">#9AA1AD</Color>
-    <Color x:Key="CursorInactiveLight">#D7E3F8</Color>
-    <Color x:Key="CursorInactiveDark">#2E3A4C</Color>
+    <Color x:Key="PanelDark">#1B1D21</Color>
+    <Color x:Key="HeaderLight">#F1F3F5</Color>
+    <Color x:Key="HeaderDark">#25282D</Color>
+    <Color x:Key="BorderLight">#E1E4E8</Color>
+    <Color x:Key="BorderDark">#30343B</Color>
+    <Color x:Key="HairLight">#ECEEF1</Color>
+    <Color x:Key="HairDark">#26292E</Color>
+    <Color x:Key="TextLight">#1B1D21</Color>
+    <Color x:Key="TextDark">#E6E7EA</Color>
+    <Color x:Key="SubtleLight">#646B76</Color>
+    <Color x:Key="SubtleDark">#9BA1AC</Color>
+    <Color x:Key="FaintLight">#A3A9B3</Color>
+    <Color x:Key="FaintDark">#6B717C</Color>
+    <!-- the cursor: solid accent in the active panel, a soft tint in the other one -->
+    <Color x:Key="CursorInactiveLight">#E6EDFA</Color>
+    <Color x:Key="CursorInactiveDark">#262E3B</Color>
+    <Color x:Key="CursorTextLight">#FFFFFF</Color>
+    <Color x:Key="CursorTextDark">#FFFFFF</Color>
+    <Color x:Key="CursorSubtleLight">#DCE6FA</Color>
+    <Color x:Key="CursorSubtleDark">#DCE6FA</Color>
     <Color x:Key="MarkedLight">#D11A2A</Color>
     <Color x:Key="MarkedDark">#FF6B72</Color>
     <Color x:Key="MarkedOnCursor">#FFD3D6</Color>
+    <!-- segmented controls (the ribbon's tabs, Settings' choices): a grey track with the chosen one raised -->
+    <Color x:Key="SegmentLight">#E5E7EB</Color>
+    <Color x:Key="SegmentDark">#26292E</Color>
+    <Color x:Key="SegmentOnLight">#FFFFFF</Color>
+    <Color x:Key="SegmentOnDark">#3A3E45</Color>
+    <!-- a panel's selected folder tab: an accent tint pill -->
+    <Color x:Key="TabSelectedLight">#EAF0FC</Color>
+    <Color x:Key="TabSelectedDark">#24324A</Color>
+    <Color x:Key="TabSelectedTextLight">#2457B8</Color>
+    <Color x:Key="TabSelectedTextDark">#9DBBF5</Color>
+    <!-- a page's sidebar (Settings) -->
+    <Color x:Key="SidebarLight">#ECEEF1</Color>
+    <Color x:Key="SidebarDark">#17191C</Color>
+    <Color x:Key="KeyLight">#EAECEF</Color>
+    <Color x:Key="KeyDark">#2A2D33</Color>
     <!-- ribbon buttons (Views/RibbonButtonState): hover, held down, and a toggle that's on -->
-    <Color x:Key="RibbonHoverLight">#EAF0FC</Color>
-    <Color x:Key="RibbonHoverDark">#26324A</Color>
-    <Color x:Key="RibbonPressedLight">#C4D6F5</Color>
-    <Color x:Key="RibbonPressedDark">#34476A</Color>
+    <Color x:Key="RibbonHoverLight">#E8EAEE</Color>
+    <Color x:Key="RibbonHoverDark">#2A2D33</Color>
+    <Color x:Key="RibbonPressedLight">#DCDFE4</Color>
+    <Color x:Key="RibbonPressedDark">#353940</Color>
     <Color x:Key="RibbonCheckedLight">#DCE7FA</Color>
     <Color x:Key="RibbonCheckedDark">#2A3A55</Color>
     <Color x:Key="RibbonCheckedHoverLight">#CFDEF8</Color>
@@ -111,7 +135,7 @@
     <Style x:Key="KeyCapKey" TargetType="Border">
         <Setter Property="StrokeShape" Value="RoundRectangle 4" />
         <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HeaderLight}, Dark={StaticResource HeaderDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource KeyLight}, Dark={StaticResource KeyDark}}" />
         <Setter Property="Padding" Value="5,1" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
@@ -133,39 +157,31 @@
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
-    <!-- AppKit ribbon bar -->
-    <Style x:Key="RibbonAppButton" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="Transparent" />
+    <!-- AppKit ribbon: the tabs are one segmented control, the chosen tab's commands one slim row of icon + label -->
+    <Style x:Key="Segment" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 9" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SegmentLight}, Dark={StaticResource SegmentDark}}" />
+    </Style>
+    <Style x:Key="SegmentItem" TargetType="Border">
         <Setter Property="StrokeShape" Value="RoundRectangle 7" />
         <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="Padding" Value="14,0" />
-        <Setter Property="HeightRequest" Value="28" />
-        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Padding" Value="13,0" />
+        <Setter Property="HeightRequest" Value="26" />
     </Style>
-    <Style x:Key="RibbonTabHeader" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 7,7,0,0" />
-        <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="Padding" Value="14,0" />
-        <Setter Property="HeightRequest" Value="32" />
-        <Setter Property="VerticalOptions" Value="End" />
-    </Style>
-    <!-- hover / held down / toggled on come from RibbonButtonState; the 1px stroke is the toggle's ring, transparent
-         otherwise, and the padding is a pixel less to make room for it -->
     <Style x:Key="RibbonLarge" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 7" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Stroke" Value="Transparent" />
-        <Setter Property="Padding" Value="7,3" />
-        <Setter Property="MinimumWidthRequest" Value="58" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="HeightRequest" Value="30" />
         <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="views:RibbonButtonState.IsAttached" Value="True" />
     </Style>
-    <Style x:Key="RibbonSmall" TargetType="Border" BasedOn="{StaticResource RibbonLarge}">
-        <Setter Property="Padding" Value="5,1" />
-        <Setter Property="MinimumWidthRequest" Value="0" />
-        <Setter Property="HeightRequest" Value="22" />
-    </Style>
+    <Style x:Key="RibbonSmall" TargetType="Border" BasedOn="{StaticResource RibbonLarge}" />
     <!-- an icon button on a pane's path row (PaneToolbar) - the ribbon's hover / held-down looks -->
     <Style x:Key="PaneToolButton" TargetType="Border" BasedOn="{StaticResource RibbonLarge}">
         <Setter Property="Padding" Value="0" />
@@ -173,7 +189,7 @@
         <Setter Property="HeightRequest" Value="26" />
     </Style>
     <Style x:Key="RibbonText" TargetType="Label">
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="12.5" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
     </Style>
     <Style x:Key="RibbonGroupTitle" TargetType="Label">
@@ -183,7 +199,9 @@
     </Style>
     <Style x:Key="RibbonDivider" TargetType="BoxView">
         <Setter Property="WidthRequest" Value="1" />
-        <Setter Property="Margin" Value="4,6" />
+        <Setter Property="HeightRequest" Value="18" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="6,0" />
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
     </Style>
 
@@ -191,10 +209,11 @@
     <Style x:Key="Hairline" TargetType="BoxView">
         <Setter Property="HeightRequest" Value="1" />
         <Setter Property="VerticalOptions" Value="End" />
-        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource HairLight}, Dark={StaticResource HairDark}}" />
     </Style>
 
+    <!-- a page's top bar: the window's own grey, so it reads as part of the title bar -->
     <Style x:Key="Toolbar" TargetType="Grid">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HeaderLight}, Dark={StaticResource HeaderDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource WindowLight}, Dark={StaticResource WindowDark}}" />
     </Style>
 </ResourceDictionary>

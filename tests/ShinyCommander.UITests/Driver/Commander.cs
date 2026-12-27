@@ -182,6 +182,14 @@ public sealed class Commander(AgentClient client)
         return String.IsNullOrEmpty(text) ? null : Convert.FromBase64String(text);
     }
 
+    /// <summary>The main window drawn natively with its titlebar (macOS), or null.</summary>
+    public async Task<byte[]?> WindowPng()
+    {
+        await this.Call("window_png");
+        var text = this.LastResult.ValueKind == JsonValueKind.String ? this.LastResult.GetString() : null;
+        return String.IsNullOrEmpty(text) ? null : Convert.FromBase64String(text);
+    }
+
     public Task<AppState> RealDialogs(bool on = true) => this.Call("real_dialogs", new { on });
 
     /// <summary>The state right now, without waiting for the app to settle (e.g. while a real dialog is open).</summary>

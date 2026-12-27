@@ -72,7 +72,17 @@ public partial class SearchViewModel(IMediator mediator, INavigator navigator, I
     [ObservableProperty]
     public partial IReadOnlyList<SearchResultItem> Results { get; set; } = [];
 
-    public void OnAppearing() { }
+    /// <summary>Search as soon as the page shows - the command palette's "find files named …".</summary>
+    public bool StartOnAppearing { get; set; }
+
+    public void OnAppearing()
+    {
+        if (!this.StartOnAppearing)
+            return;
+
+        this.StartOnAppearing = false;
+        this.StartCommand.Execute(null);
+    }
 
     public void OnDisappearing() => this.cts?.Cancel();
 

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text;
 using ShinyCommander.Core.Git;
 using ShinyCommander.Core.Platform;
@@ -534,17 +535,31 @@ public partial class MainViewModel : ObservableObject,
     // keyboard navigation (CanExecute == false hands the key back to the focused text box)
     // ===========================================================================================
 
-    bool CanNavigate() => !this.IsPathEditing && !this.IsInlineEditing;
-    bool CommandLineEmpty() => !this.IsPathEditing && !this.IsFilterEditing && !this.IsInlineEditing && String.IsNullOrEmpty(this.CommandText);
+    bool CanNavigate() => !this.IsPathEditing && !this.IsInlineEditing && !this.ShowPalette;
+    bool CommandLineEmpty() => !this.IsPathEditing && !this.IsFilterEditing && !this.IsInlineEditing && !this.ShowPalette && String.IsNullOrEmpty(this.CommandText);
+    // Up / Down / Enter: the palette's while it's open
+    bool CanNavigateOrPalette() => this.ShowPalette || this.CanNavigate();
 
     // thumbnail view is a grid: Up/Down step a whole row, Left/Right one tile
     int RowStep => this.ActivePanel is { IsThumbnails: true } p ? Math.Max(1, p.ThumbnailSpan) : 1;
 
-    [RelayCommand(CanExecute = nameof(CanNavigate))]
-    void CursorUp() => this.Tab?.MoveCursor(-this.RowStep);
+    [RelayCommand(CanExecute = nameof(CanNavigateOrPalette))]
+    void CursorUp()
+    {
+        if (this.ShowPalette)
+            this.MovePalette(-1);
+        else
+            this.Tab?.MoveCursor(-this.RowStep);
+    }
 
-    [RelayCommand(CanExecute = nameof(CanNavigate))]
-    void CursorDown() => this.Tab?.MoveCursor(this.RowStep);
+    [RelayCommand(CanExecute = nameof(CanNavigateOrPalette))]
+    void CursorDown()
+    {
+        if (this.ShowPalette)
+            this.MovePalette(1);
+        else
+            this.Tab?.MoveCursor(this.RowStep);
+    }
 
     // only claimed in thumbnail view with an empty command line - otherwise the caret keeps them
     bool CanMoveSideways() => this.CommandLineEmpty() && this.ActivePanel is { IsThumbnails: true };
@@ -634,7 +649,11 @@ public partial class MainViewModel : ObservableObject,
     [RelayCommand]
     void Escape()
     {
-        if (this.inlineEdit is { } edit)
+        if (this.ShowPalette)
+        {
+            this.ShowPalette = false;
+        }
+        else if (this.inlineEdit is { } edit)
         {
             edit.Cancel();
         }
@@ -657,9 +676,14 @@ public partial class MainViewModel : ObservableObject,
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanNavigate))]
+    [RelayCommand(CanExecute = nameof(CanNavigateOrPalette))]
     async Task Enter()
     {
+        if (this.ShowPalette)
+        {
+            await this.RunPaletteItem(null);
+            return;
+        }
         if (!String.IsNullOrWhiteSpace(this.CommandText))
         {
             await this.RunCommandLine();
@@ -2404,5 +2428,125 @@ public partial class MainViewModel : ObservableObject,
                 return local.Path;
         }
         return DriveService.HomeFolder;
+    }
+
+    // ===========================================================================================
+    // the command palette (Primary+P, or the search box at the top right): every ribbon command by name, and a file
+    // search for what's typed. Up / Down / Enter / Escape go to it while it's open.
+    // ===========================================================================================
+
+    [ObservableProperty]
+    public partial bool ShowPalette { get; set; }
+
+    [ObservableProperty]
+    public partial string PaletteQuery { get; set; } = String.Empty;
+
+    public ObservableCollection<PaletteItem> PaletteItems { get; } = [];
+
+    public bool PaletteIsEmpty => this.PaletteItems.Count == 0;
+
+    int paletteIndex;
+
+    partial void OnShowPaletteChanged(bool value)
+    {
+        if (value)
+        {
+            this.PaletteQuery = String.Empty;
+            this.FilterPalette();
+        }
+        this.RefreshKeyStates();
+    }
+
+    partial void OnPaletteQueryChanged(string value) => this.FilterPalette();
+
+    [RelayCommand]
+    void OpenPalette() => this.ShowPalette = true;
+
+    [RelayCommand]
+    void ClosePalette() => this.ShowPalette = false;
+
+    void FilterPalette()
+    {
+        var query = this.PaletteQuery.Trim();
+        var commands = CommandCatalog.All
+            .Where(c => CommandCatalog.Resolve(this, c.Key) != null)
+            .Where(c => query.Length == 0
+                || c.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || c.Group.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+            // names that start with it first, then the ribbon's order
+            .OrderBy(c => query.Length > 0 && !c.Text.StartsWith(query, StringComparison.CurrentCultureIgnoreCase))
+            .Select(c => new PaletteItem
+            {
+                Title = c.Text.TrimEnd('…'),
+                Group = c.Group,
+                Icon = c.Icon,
+                Shortcut = c.Shortcut.Replace("Primary", OperatingSystem.IsMacOS() ? "⌘" : "Ctrl"),
+                CommandKey = c.Key
+            });
+
+        // the commands first (Enter runs the best match); the file search last - alone, and so chosen, when nothing matches
+        var items = commands.ToList();
+        if (query.Length > 0)
+        {
+            items.Add(new PaletteItem
+            {
+                Title = L.Palette_FindFilesFormat(query),
+                Group = L.Cat_Tools,
+                Icon = "search",
+                Shortcut = "Alt+F7",
+                FindText = query
+            });
+        }
+
+        this.PaletteItems.Clear();
+        foreach (var item in items)
+            this.PaletteItems.Add(item);
+        this.paletteIndex = 0;
+        this.SelectPaletteItem();
+        this.OnPropertyChanged(nameof(this.PaletteIsEmpty));
+    }
+
+    void MovePalette(int step)
+    {
+        if (this.PaletteItems.Count == 0)
+            return;
+
+        this.paletteIndex = Math.Clamp(this.paletteIndex + step, 0, this.PaletteItems.Count - 1);
+        this.SelectPaletteItem();
+    }
+
+    void SelectPaletteItem()
+    {
+        for (var i = 0; i < this.PaletteItems.Count; i++)
+            this.PaletteItems[i].IsSelected = i == this.paletteIndex;
+        this.OnPropertyChanged(nameof(this.SelectedPaletteItem));
+    }
+
+    /// <summary>The selected row moved, for the page to scroll it into view.</summary>
+    public PaletteItem? SelectedPaletteItem => this.paletteIndex < this.PaletteItems.Count ? this.PaletteItems[this.paletteIndex] : null;
+
+    [RelayCommand]
+    async Task RunPaletteItem(PaletteItem? item)
+    {
+        item ??= this.SelectedPaletteItem;
+        this.ShowPalette = false;
+        if (item == null)
+            return;
+
+        if (item.FindText is { } text)
+        {
+            var mask = text.Contains('*') || text.Contains('?') ? text : $"*{text}*";
+            var start = this.vfs.Resolve(this.ActivePanel.Path) is { IsArchive: false, IsRemote: false } local ? local.Path : DriveService.HomeFolder;
+            await this.navigator.NavigateTo<SearchViewModel>(vm =>
+            {
+                vm.StartPath = start;
+                vm.NameMask = mask;
+                vm.StartOnAppearing = true;
+            });
+            return;
+        }
+
+        if (CommandCatalog.Resolve(this, item.CommandKey!) is { } command && command.CanExecute(null))
+            command.Execute(null);
     }
 }

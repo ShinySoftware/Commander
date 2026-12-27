@@ -24,6 +24,17 @@ public class ScreensTests(AppFixture fixture) : UiTest(fixture)
         await File.WriteAllBytesAsync(Path.Combine(dir, name + ".png"), png!);
     }
 
+    // the whole window, titlebar and all, as AppKit draws it
+    async Task WindowShot(string name)
+    {
+        await Task.Delay(600);
+        var png = await this.App.WindowPng();
+        png.ShouldNotBeNull("the window couldn't be drawn");
+        var dir = Path.Combine(TestConfig.ArtifactDir, "screens");
+        Directory.CreateDirectory(dir);
+        await File.WriteAllBytesAsync(Path.Combine(dir, name + ".png"), png!);
+    }
+
     void Populate(TestTree t)
     {
         t.Dir("Documents").Dir("Pictures").Dir("src").Dir("a folder with a really long name that should truncate nicely");
@@ -60,6 +71,17 @@ public class ScreensTests(AppFixture fixture) : UiTest(fixture)
         await this.App.Cursor("notes.txt");
         await this.App.Mark("file03.log", "file04.log");
         await this.Shot("01-main-details");
+        await this.WindowShot("00-window-light");
+        await this.App.Theme("dark");
+        await this.WindowShot("00-window-dark");
+        await this.App.Theme("unspecified");
+
+        await this.App.Key("Primary+P");
+        await this.Ui.ById("PaletteEntry");
+        await this.WindowShot("00-palette");
+        await this.Ui.Fill(await this.Ui.ById("PaletteEntry"), "co");
+        await this.WindowShot("00-palette-typed");
+        await this.App.Key("Escape");
 
         foreach (var tab in new[] { "select", "view", "go", "tools", "files" })
         {

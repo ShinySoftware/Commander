@@ -89,10 +89,10 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
     public Color? TabColor => TabColors.Get(this.ColorKey);
     public bool HasColor => this.TabColor != null;
 
-    /// <summary>The panel's colour on the tab you're on (it opens into the panel), otherwise a tint of the tab's colour.</summary>
+    /// <summary>An accent tint pill on the tab you're on; a tab with a colour of its own is a tint of that instead.</summary>
     public Color TabBackground => this.IsSelected
-        ? ThemeColors.Get("Panel")
-        : this.TabColor?.WithAlpha(ThemeColors.IsDark ? 0.3f : 0.2f) ?? ThemeColors.Get("Header");
+        ? this.TabColor?.WithAlpha(ThemeColors.IsDark ? 0.36f : 0.24f) ?? ThemeColors.Get("TabSelected")
+        : this.TabColor?.WithAlpha(ThemeColors.IsDark ? 0.18f : 0.12f) ?? Colors.Transparent;
 
     /// <summary>The tab's own colour when it has one, otherwise the accent on the tab you're on.</summary>
     public Color IconColor => this.TabColor ?? ThemeColors.Get(this.IsSelected ? "Accent" : "Subtle");
@@ -250,10 +250,16 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
     partial void OnSortColumnChanged(SortColumn value) => this.SortChanged();
     partial void OnSortDescendingChanged(bool value) => this.SortChanged();
     partial void OnSortKeyChanged(string? value) => this.SortChanged();
-    partial void OnMarkedCountChanged(int value) => this.OnPropertyChanged(nameof(this.MarkedBadge));
+    partial void OnMarkedCountChanged(int value)
+    {
+        this.OnPropertyChanged(nameof(this.MarkedBadge));
+        this.OnPropertyChanged(nameof(this.HasMarkedBadge));
+    }
 
-    /// <summary>BadgeView hides itself on an empty string.</summary>
+    /// <summary>How many files are marked in the tab, shown as a count inside it; empty with none.</summary>
     public string MarkedBadge => this.MarkedCount > 0 ? this.MarkedCount.ToString() : String.Empty;
+
+    public bool HasMarkedBadge => this.MarkedCount > 0;
 
     void SortChanged()
     {

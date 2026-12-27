@@ -1020,6 +1020,24 @@ Quitter les arrête en cours de route et met fin à tous les partages. Ce qui a 
   <data name="Settings_FontExtraLarge" xml:space="preserve">
     <value>Très grande (18)</value>
   </data>
+  <data name="Settings_NavColumns" xml:space="preserve">
+    <value>Colonnes</value>
+  </data>
+  <data name="Settings_NavAppearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="Palette_Placeholder" xml:space="preserve">
+    <value>Chercher des fichiers ou lancer une commande</value>
+  </data>
+  <data name="Palette_FindFiles" xml:space="preserve">
+    <value>Chercher les fichiers nommés « {0} »</value>
+  </data>
+  <data name="Palette_NoMatch" xml:space="preserve">
+    <value>Aucune commande ne correspond</value>
+  </data>
+  <data name="Key_Palette" xml:space="preserve">
+    <value>Chercher des fichiers ou lancer une commande</value>
+  </data>
   <data name="Settings_About" xml:space="preserve">
     <value>À propos</value>
   </data>

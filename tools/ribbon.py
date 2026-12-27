@@ -2,8 +2,8 @@
 """
 Generates the ribbon markup in Views/MainPage.xaml from one command table:
   * <shiny:Ribbon>  - Shiny's ribbon, used on Windows + Linux
-  * AppKitRibbon    - a ribbon-styled bar of plain layouts for the macOS AppKit head, where the Shiny
-                      ribbon's body currently doesn't draw (it is built after the native view exists)
+  * AppKitRibbon    - the macOS AppKit head's bar of plain layouts (a segmented control of tabs over one slim row
+                      of commands), as the Shiny ribbon's body doesn't draw there (it is built after the native view exists)
   * Services/CommandCatalog.g.cs - every command, for the customizable pane toolbar
 Run after editing RIBBON:  python3 tools/ribbon.py
 
@@ -128,78 +128,63 @@ def ak_hit(cmd): return f'<Label Text=" "><Label.GestureRecognizers><TapGestureR
 
 def ak_checked(cmd): return f' views:RibbonButtonState.IsChecked="{{Binding {STATE[cmd]}}}"' if cmd in STATE else ""
 
-def ak_large(text, icon, cmd, sc, color):
-    return f'''                            <Border Style="{{StaticResource RibbonLarge}}" AutomationId="ribbon-{cmd[:-7]}"{ak_checked(cmd)} ToolTipProperties.Text="{tr_tip(cmd_key(cmd), sc)}">
-                                <Border.GestureRecognizers><TapGestureRecognizer Command="{{Binding {cmd}}}" /></Border.GestureRecognizers>
-                                <Grid>
-                                    <VerticalStackLayout Spacing="3">
-                                        <shiny:MotionIconView Icon="{icon}" Color="{color}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" />
-                                        <Label Text="{tr(cmd_key(cmd))}" Style="{{StaticResource RibbonText}}" HorizontalTextAlignment="Center" />
-                                    </VerticalStackLayout>
-                                    {ak_hit(cmd)}
-                                </Grid>
-                            </Border>'''
-
-def ak_small(text, icon, cmd, sc, color):
-    return f'''                                <Border Style="{{StaticResource RibbonSmall}}" AutomationId="ribbon-{cmd[:-7]}"{ak_checked(cmd)} ToolTipProperties.Text="{tr_tip(cmd_key(cmd), sc)}">
-                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{{Binding {cmd}}}" /></Border.GestureRecognizers>
-                                    <Grid>
-                                        <HorizontalStackLayout Spacing="6">
-                                            <shiny:MotionIconView Icon="{icon}" Color="{color}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
-                                            <Label Text="{tr(cmd_key(cmd))}" Style="{{StaticResource RibbonText}}" VerticalTextAlignment="Center" />
-                                        </HorizontalStackLayout>
-                                        {ak_hit(cmd)}
-                                    </Grid>
-                                </Border>'''
+# one button shape for every command: a small icon and its name, in one slim row. A small ("S") command's name is
+# marked RibbonCompactLabel - MainPage hides those when the row is wider than the window, leaving their icons and
+# tooltips, so the row never runs off the edge
+def ak_button(text, icon, cmd, size, sc, color):
+    compact = '' if size == 'L' else ' ClassId="RibbonCompactLabel"'
+    return f'''                        <Border Style="{{StaticResource RibbonLarge}}" AutomationId="ribbon-{cmd[:-7]}"{ak_checked(cmd)} ToolTipProperties.Text="{tr_tip(cmd_key(cmd), sc)}">
+                            <Border.GestureRecognizers><TapGestureRecognizer Command="{{Binding {cmd}}}" /></Border.GestureRecognizers>
+                            <Grid>
+                                <HorizontalStackLayout Spacing="6">
+                                    <shiny:MotionIconView Icon="{icon}" Color="{color}" Trigger="Appear,Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
+                                    <Label Text="{tr(cmd_key(cmd))}"{compact} Style="{{StaticResource RibbonText}}" VerticalTextAlignment="Center" />
+                                </HorizontalStackLayout>
+                                {ak_hit(cmd)}
+                            </Grid>
+                        </Border>'''
 
 def appkit_ribbon():
-    o=['''        <Grid x:Name="AppKitRibbon" Grid.Row="0" RowDefinitions="38,92" IsVisible="False" Style="{StaticResource Toolbar}">
-            <Grid ColumnDefinitions="Auto,*,Auto" Padding="8,6,8,0" ColumnSpacing="10">
-                <Border Style="{StaticResource RibbonAppButton}">
-                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding HelpCommand}" /></Border.GestureRecognizers>
-                    <Label Text="ShinyCommander" TextColor="{StaticResource Accent}" FontAttributes="Bold" FontSize="13" VerticalTextAlignment="Center" />
-                </Border>
-                <HorizontalStackLayout Grid.Column="1" Spacing="2">''']
+    o=['''        <Grid x:Name="AppKitRibbon" Grid.Row="0" RowDefinitions="44,40" IsVisible="False" Style="{StaticResource Toolbar}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Padding="10,6,12,0" ColumnSpacing="10">
+                <!-- the tabs: one segmented control, the chosen one raised -->
+                <Border Style="{StaticResource Segment}">
+                    <HorizontalStackLayout Spacing="0">''']
     for tab,key,color,_ in RIBBON:
-        o.append(f'''                    <Border Style="{{StaticResource RibbonTabHeader}}" AutomationId="ribbon-tab-{key}" BackgroundColor="{{Binding RibbonTab, Converter={{StaticResource RibbonTabBackground}}, ConverterParameter={key}}}">
-                        <Border.GestureRecognizers><TapGestureRecognizer Command="{{Binding SelectRibbonTabCommand}}" CommandParameter="{key}" /></Border.GestureRecognizers>
-                        <Label Text="{tr(tab_key(key))}" FontSize="13" VerticalTextAlignment="Center" TextColor="{{Binding RibbonTab, Converter={{StaticResource RibbonTabText}}, ConverterParameter={key}}}" />
-                    </Border>''')
-    o.append('''                </HorizontalStackLayout>
-                <HorizontalStackLayout Grid.Column="2" Spacing="4">
-                    <shiny:MotionIconView Icon="settings" Trigger="Hover,Press" Command="{Binding SettingsCommand}" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
-                    <shiny:MotionIconView Icon="help" Trigger="Hover,Press" Command="{Binding HelpCommand}" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" Margin="6,0,0,0" />
+        o.append(f'''                        <Border Style="{{StaticResource SegmentItem}}" AutomationId="ribbon-tab-{key}" BackgroundColor="{{Binding RibbonTab, Converter={{StaticResource RibbonTabBackground}}, ConverterParameter={key}}}">
+                            <Border.GestureRecognizers><TapGestureRecognizer Command="{{Binding SelectRibbonTabCommand}}" CommandParameter="{key}" /></Border.GestureRecognizers>
+                            <Label Text="{tr(tab_key(key))}" FontSize="12.5" VerticalTextAlignment="Center" TextColor="{{Binding RibbonTab, Converter={{StaticResource RibbonTabText}}, ConverterParameter={key}}}" />
+                        </Border>''')
+    o.append('''                    </HorizontalStackLayout>
+                </Border>
+                <HorizontalStackLayout Grid.Column="2" Spacing="12">
+                    <!-- opens the command palette (Primary+P): every command by name, and a file search -->
+                    <Border AutomationId="PaletteBox" WidthRequest="300" HeightRequest="28" Padding="10,0,6,0" StrokeShape="RoundRectangle 8" StrokeThickness="1" VerticalOptions="Center"
+                            Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}"
+                            ToolTipProperties.Text="{l:Tr Key_Palette, Suffix=' (Primary+P)'}">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenPaletteCommand}" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <shiny:MotionIconView Icon="search" StrokeWidth="2" WidthRequest="13" HeightRequest="13" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Palette_Placeholder}" FontSize="12.5" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Border Grid.Column="2" Style="{StaticResource KeyCapKey}"><Label Text="⌘P" Style="{StaticResource KeyCapKeyText}" /></Border>
+                            <Label Grid.ColumnSpan="3" Text=" "><Label.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenPaletteCommand}" /></Label.GestureRecognizers></Label>
+                        </Grid>
+                    </Border>
+                    <shiny:MotionIconView Icon="settings" Trigger="Hover,Press" Command="{Binding SettingsCommand}" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" WidthRequest="17" HeightRequest="17" VerticalOptions="Center" ToolTipProperties.Text="{l:Tr Cmd_Settings, Suffix=' (Primary+,)'}" />
+                    <shiny:MotionIconView Icon="help" Trigger="Hover,Press" Command="{Binding HelpCommand}" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" WidthRequest="17" HeightRequest="17" VerticalOptions="Center" ToolTipProperties.Text="{l:Tr Cmd_Help, Suffix=' (F1)'}" />
                 </HorizontalStackLayout>
             </Grid>
-            <Border Grid.Row="1" StrokeThickness="0" Padding="8,4" BackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}">
-                <Grid>''')
+            <!-- the chosen tab's commands, groups split by a thin rule -->
+            <Grid x:Name="RibbonRows" Grid.Row="1" Padding="8,0" SizeChanged="OnRibbonSizeChanged">''')
     for tab,key,color,groups in RIBBON:
-        o.append(f'''                    <HorizontalStackLayout Spacing="0" IsVisible="{{Binding RibbonTab, Converter={{StaticResource RibbonTabVisible}}, ConverterParameter={key}}}">''')
+        o.append(f'''                    <HorizontalStackLayout ClassId="RibbonRow-{key}" Spacing="1" IsVisible="{{Binding RibbonTab, Converter={{StaticResource RibbonTabVisible}}, ConverterParameter={key}}}">''')
         for gi,(gt,items) in enumerate(groups):
             if gi>0:
                 o.append('                        <BoxView Style="{StaticResource RibbonDivider}" />')
-            o.append('''                        <Grid RowDefinitions="*,Auto" Padding="4,0">
-                            <HorizontalStackLayout Spacing="2">''')
-            col=[]
-            def flush():
-                if col:
-                    o.append('                                <VerticalStackLayout Spacing="0" VerticalOptions="Center">')
-                    o.extend(col); col.clear()
-                    o.append('                                </VerticalStackLayout>')
-            for (text,icon,cmd,size,sc) in items:
-                if size=='L':
-                    flush()
-                    o.append(ak_large(text,icon,cmd,sc,color))
-                else:
-                    col.append(ak_small(text,icon,cmd,sc,color))
-                    if len(col)==3: flush()
-            flush()
-            o.append(f'''                            </HorizontalStackLayout>
-                            <Label Grid.Row="1" Text="{tr(group_key(gt))}" Style="{{StaticResource RibbonGroupTitle}}" />
-                        </Grid>''')
+            o += [ak_button(*it, color) for it in items]
         o.append('                    </HorizontalStackLayout>')
-    o.append('''                </Grid>
-            </Border>
+    o.append('''            </Grid>
         </Grid>''')
     return "\n".join(o)
 

@@ -14,6 +14,7 @@ public class SystemFileOperationsTests(AppFixture fixture) : UiTest(fixture)
         await this.Start();
         await this.App.Command("Settings");
         await this.App.WaitFor(x => x.Page == "SettingsPage", "the settings page");
+        await this.Ui.Tap("SettingsNav_operations");
 
         var cell = await this.Ui.ById("SettingsSystemFileOps");
         cell.ShouldNotBeNull();

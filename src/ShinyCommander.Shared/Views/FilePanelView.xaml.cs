@@ -400,7 +400,8 @@ public partial class FilePanelView : ContentView
     void OnFileListSizeChanged(object? sender, EventArgs e)
     {
         if (this.panel != null && this.FileList.Width > 0)
-            this.panel.Columns.AvailableWidth = this.FileList.Width;
+            // the rows' inset from the card's edge comes out of the name column, not out of which columns fit
+            this.panel.Columns.AvailableWidth = this.FileList.Width + this.FileList.Margin.HorizontalThickness;
     }
 
     void OnThumbListSizeChanged(object? sender, EventArgs e) => this.UpdateThumbnailSpan(this.ThumbList.Width);

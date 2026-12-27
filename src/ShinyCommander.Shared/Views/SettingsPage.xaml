@@ -13,13 +13,78 @@
 
     <Grid RowDefinitions="Auto,*">
         <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <BoxView Grid.ColumnSpan="3" Style="{StaticResource Hairline}" Margin="-10,0,-10,-6" Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             <Label Grid.Column="1" Text="{l:Tr Settings_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
         </Grid>
 
-        <!-- a 680pt column on a computer; the screen's width on a phone -->
-        <Grid Grid.Row="1" HorizontalOptions="{OnPlatform Default=Center, iOS=Fill, Android=Fill}" WidthRequest="{OnPlatform Default=680, iOS=-1, Android=-1}" Padding="0,8">
-            <shiny:TableView CellAccentColor="{StaticResource Accent}"
+        <!-- on a computer: a sidebar of sections, each showing only its own groups; on a phone: every group, one list -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <Border x:Name="Nav" StrokeThickness="0" Padding="10,12" WidthRequest="210"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SidebarLight}, Dark={StaticResource SidebarDark}}">
+                <VerticalStackLayout x:Name="NavList" Spacing="2">
+                    <Border ClassId="panels" AutomationId="SettingsNav_panels" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shiny:MotionIconView Icon="folder-open" Trigger="Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Settings_Panels}" FontSize="13" VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                    <Border ClassId="columns" AutomationId="SettingsNav_columns" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shiny:MotionIconView Icon="sort" Trigger="Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Settings_NavColumns}" FontSize="13" VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                    <Border ClassId="previewers" AutomationId="SettingsNav_previewers" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shiny:MotionIconView Icon="eye" Trigger="Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Settings_Previewers}" FontSize="13" VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                    <Border ClassId="operations" AutomationId="SettingsNav_operations" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shiny:MotionIconView Icon="copy" Trigger="Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Settings_Operations}" FontSize="13" VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                    <Border ClassId="appearance" AutomationId="SettingsNav_appearance" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shiny:MotionIconView Icon="image" Trigger="Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Settings_NavAppearance}" FontSize="13" VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                    <Border ClassId="about" AutomationId="SettingsNav_about" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shiny:MotionIconView Icon="help" Trigger="Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Settings_About}" FontSize="13" VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+            <BoxView x:Name="NavRule" WidthRequest="1" HorizontalOptions="End" Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+
+        <!-- a 640pt column on a computer; the screen's width on a phone -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*" HorizontalOptions="{OnPlatform Default=Center, iOS=Fill, Android=Fill}" WidthRequest="{OnPlatform Default=640, iOS=-1, Android=-1}" Padding="0,8">
+            <Label x:Name="NavTitle" FontSize="22" FontAttributes="Bold" Padding="16,22,16,0" />
+            <shiny:TableView Grid.Row="1" CellAccentColor="{StaticResource Accent}"
                              CellBackgroundColor="{AppThemeBinding Light={StaticResource PanelLight}, Dark={StaticResource PanelDark}}"
                              CellTitleColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}"
                              CellDescriptionColor="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}"
@@ -27,13 +92,13 @@
                              CellTitleFontSize="13"
                              CellDescriptionFontSize="11"
                              CellValueTextFontSize="13"
-                             SeparatorColor="{AppThemeBinding Light=#E6E9EE, Dark=#2C3036}"
+                             SeparatorColor="{AppThemeBinding Light={StaticResource HairLight}, Dark={StaticResource HairDark}}"
                              SeparatorPadding="16"
                              HeaderBackgroundColor="Transparent"
                              HeaderTextColor="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}"
                              HeaderFontSize="11"
                              HeaderFontAttributes="Bold"
-                             HeaderPadding="16,18,16,6"
+                             HeaderPadding="16,20,16,6"
                              ShowSectionSeparator="False">
                 <shiny:TableRoot x:Name="Root">
                     <shiny:TableSection x:Name="PanelsSection" Title="{l:Tr Settings_Panels}">
@@ -49,7 +114,7 @@
                         <shiny:RadioCell Title="{l:Tr Settings_PreviewBottom}" Value="Bottom" />
                     </shiny:TableSection>
 
-                    <shiny:TableSection Title="{l:Tr Settings_Previewers}" FooterText="{l:Tr Settings_PreviewersDesc}" ItemsSource="{Binding Previewers}">
+                    <shiny:TableSection x:Name="PreviewersSection" Title="{l:Tr Settings_Previewers}" FooterText="{l:Tr Settings_PreviewersDesc}" ItemsSource="{Binding Previewers}">
                         <shiny:TableSection.ItemTemplate>
                             <DataTemplate x:DataType="vm:PreviewerToggle">
                                 <shiny:SwitchCell Title="{Binding Title}" On="{Binding IsEnabled, Mode=TwoWay}" AutomationId="{Binding Key, StringFormat='SettingsPreviewer_{0}'}" />
@@ -70,7 +135,7 @@
                         </shiny:TableSection.ItemTemplate>
                     </shiny:TableSection>
 
-                    <shiny:TableSection Title="{l:Tr Settings_FolderSetups}" FooterText="{l:Tr Settings_FolderSetupsDesc}" ItemsSource="{Binding FolderSetupItems}">
+                    <shiny:TableSection x:Name="FolderSetupsSection" Title="{l:Tr Settings_FolderSetups}" FooterText="{l:Tr Settings_FolderSetupsDesc}" ItemsSource="{Binding FolderSetupItems}">
                         <shiny:TableSection.ItemTemplate>
                             <DataTemplate x:DataType="vm:FolderSetupItem">
                                 <shiny:CommandCell Title="{Binding Title}" Description="{Binding Description}" Command="{Binding Forget}" CommandParameter="{Binding .}"
@@ -121,6 +186,7 @@
                     </shiny:TableSection>
                 </shiny:TableRoot>
             </shiny:TableView>
+        </Grid>
         </Grid>
     </Grid>
 </ContentPage>

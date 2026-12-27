@@ -17,18 +17,17 @@
             <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipedRight" />
         </Grid.GestureRecognizers>
 
-        <Grid Padding="8,6" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="6" Style="{StaticResource Toolbar}">
-            <Border Style="{StaticResource Chip}" HeightRequest="36" Padding="8,0" AutomationId="PreviewDone">
-                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnCloseTapped" /></Border.GestureRecognizers>
-                <Label Text="{local:Tr Common_Done}" TextColor="{StaticResource Accent}" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center" />
-            </Border>
+        <Grid Padding="8,6" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="6">
+            <Label Text="{local:Tr Common_Done}" TextColor="{StaticResource Accent}" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center" Padding="8,8" AutomationId="PreviewDone">
+                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnCloseTapped" /></Label.GestureRecognizers>
+            </Label>
             <shiny:MotionIconView Grid.Column="1" Icon="{Binding MotionIcon}" Color="{Binding IconColor}" Trigger="Appear" StrokeWidth="2" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
             <Label Grid.Column="2" Text="{Binding Title}" FontAttributes="Bold" FontSize="15" VerticalTextAlignment="Center" LineBreakMode="MiddleTruncation" MaxLines="1" />
-            <Border Grid.Column="3" Style="{StaticResource Chip}" HeightRequest="36" WidthRequest="40" Padding="0" AutomationId="PreviewEdit">
+            <Border Grid.Column="3" Style="{StaticResource Chip}" HeightRequest="38" WidthRequest="40" Padding="0" AutomationId="PreviewEdit">
                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnEditTapped" /></Border.GestureRecognizers>
                 <shiny:MotionIconView Icon="edit" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" HorizontalOptions="Center" VerticalOptions="Center" />
             </Border>
-            <Border Grid.Column="4" Style="{StaticResource Chip}" HeightRequest="36" WidthRequest="40" Padding="0" AutomationId="PreviewShare">
+            <Border Grid.Column="4" Style="{StaticResource Chip}" HeightRequest="38" WidthRequest="40" Padding="0" AutomationId="PreviewShare">
                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnOpenInTapped" /></Border.GestureRecognizers>
                 <shiny:MotionIconView Icon="share" Trigger="Press" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="19" HeightRequest="19" HorizontalOptions="Center" VerticalOptions="Center" />
             </Border>
@@ -45,7 +44,9 @@
             </VerticalStackLayout>
             <shiny:MotionIconView Icon="loader" IsPlaying="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Accent}" WidthRequest="32" HeightRequest="32" HorizontalOptions="Center" VerticalOptions="Center" />
         </Grid>
+        <BoxView Grid.Row="0" Style="{StaticResource Hairline}" />
+        <BoxView Grid.Row="2" Style="{StaticResource Hairline}" VerticalOptions="Start" IsVisible="{Binding HasContent}" />
 
-        <Label Grid.Row="2" Text="{Binding Info}" IsVisible="{Binding HasContent}" Style="{StaticResource Subtle}" Padding="12,6" LineBreakMode="TailTruncation" />
+        <Label Grid.Row="2" Text="{Binding Info}" IsVisible="{Binding HasContent}" Style="{StaticResource Subtle}" FontSize="12" Padding="14,8" LineBreakMode="TailTruncation" />
     </Grid>
 </ContentPage>

@@ -86,6 +86,7 @@ public class PreviewPaneTests(AppFixture fixture) : UiTest(fixture)
         await this.Ui.Click("Under the file panels");
         (await this.App.WaitFor(x => x.Preview.Position == "Bottom", "the preview docked at the bottom")).Preview.IsOpen.ShouldBeTrue();
         await this.Shot("settings-preview");
+        await this.Ui.Tap("SettingsNav_previewers");
         await this.Ui.Tap("SettingsPreviewer_markdown");
 
         await this.App.Key("Escape");
