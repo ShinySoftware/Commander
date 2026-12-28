@@ -3681,4 +3681,19 @@ Try again.</value>
   <data name="Clone_WhichHost" xml:space="preserve">
     <value>Add an account on</value>
   </data>
+  <data name="Cmd_GitInit" xml:space="preserve">
+    <value>New Repository</value>
+  </data>
+  <data name="Ribbon_Group_Repository" xml:space="preserve">
+    <value>Repository</value>
+  </data>
+  <data name="Git_InitDoneFormat" xml:space="preserve">
+    <value>{0} is now a git repository</value>
+  </data>
+  <data name="Git_AlreadyARepo" xml:space="preserve">
+    <value>This folder is already in a git repository</value>
+  </data>
+  <data name="Git_InitLocalOnly" xml:space="preserve">
+    <value>A repository can only be created in a local folder</value>
+  </data>
 </root>

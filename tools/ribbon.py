@@ -47,13 +47,24 @@ RIBBON = [
    ("Compare",[("Sync Dirs","refresh","SynchronizeCommand","L","Primary+Shift+S"),("Compare Files","activity","CompareFilesCommand","S","Primary+Shift+F2")]),
    ("App",[("Settings","settings","SettingsCommand","S","Primary+,"),("Keyboard Help","help","HelpCommand","S","F1"),("Check for Updates","rocket","CheckForUpdatesCommand","S","")]),
  ]),
+ # the work-tree groups show only while the active panel is in a git repository; outside one the tab offers just
+ # Clone and New Repository (the tab's label dims too - see TAB_LIT)
  ("Git","git",ICON,[
-   ("Changes",[("Commit…","check","GitCommitCommand","L","Primary+Alt+C"),("Show Changes","file-text","GitDiffCommand","S","Primary+Alt+D")]),
-   ("Sync",[("Pull","download","GitPullCommand","L",""),("Push","upload","GitPushCommand","S",""),("Fetch","refresh","GitFetchCommand","S","")]),
-   ("Branch",[("Switch Branch…","shuffle","GitSwitchBranchCommand","L","Primary+Alt+B")]),
-   ("Hosting",[("Pull Requests","book","HostingCommand","L","Primary+Alt+G"),("Open on Web","external-link","OpenOnWebCommand","S",""),("Clone…","copy","GitCloneCommand","S","")]),
+   ("Changes",[("Commit…","check","GitCommitCommand","L","Primary+Alt+C"),("Show Changes","file-text","GitDiffCommand","S","Primary+Alt+D")],"InGitRepo"),
+   ("Sync",[("Pull","download","GitPullCommand","L",""),("Push","upload","GitPushCommand","S",""),("Fetch","refresh","GitFetchCommand","S","")],"InGitRepo"),
+   ("Branch",[("Switch Branch…","shuffle","GitSwitchBranchCommand","L","Primary+Alt+B")],"InGitRepo"),
+   ("Hosting",[("Pull Requests","book","HostingCommand","L","Primary+Alt+G"),("Open on Web","external-link","OpenOnWebCommand","S","")],"InGitRepo"),
+   ("Repository",[("Clone…","copy","GitCloneCommand","L",""),("New Repository","plus","GitInitCommand","S","","NotInGitRepo")]),
  ]),
 ]
+
+# A group is (title, items[, shown]) and an item is (text, icon, command, size, shortcut[, shown]): "shown" names a
+# bool on MainViewModel the group or item is visible by. Every command stays in the catalog (palette, pane toolbar).
+def group_parts(g): return g[0], g[1], (g[2] if len(g) > 2 else None)
+def item_parts(it): return it[:5], (it[5] if len(it) > 5 else None)
+
+# a tab whose label is drawn dimmed (AppKit ribbon) while this bool is false - it still opens
+TAB_LIT = {"git": "InGitRepo"}
 
 # toggles: drawn pressed while the bool (on MainViewModel) is true. The Shiny ribbon's RibbonToggleButton binds it
 # two-way and runs no command - it flips the bool itself, so the setter does the command's work. The AppKit ribbon
@@ -83,11 +94,14 @@ def tr_tip(key, sc):
     return "{l:Tr " + key + ", Suffix=' (" + esc(sc).replace("\\", "\\\\") + ")'}"
 
 # ---------------------------------------------------------------- Shiny Ribbon (Windows / Linux)
-def shiny_item(text, icon, cmd, size, sc, color):
+def shown(prop): return f' IsVisible="{{Binding {prop}}}"' if prop else ""
+
+def shiny_item(item, color):
+    (text, icon, cmd, size, sc), when = item_parts(item)
     sz = 'Large' if size=='L' else 'Small'
     px = 30 if size=='L' else 18
     kind, action = ("RibbonToggleButton", f'IsChecked="{{Binding {STATE[cmd]}}}"') if cmd in STATE else ("RibbonButton", f'Command="{{Binding {cmd}}}"')
-    return f'''                    <shiny:{kind} Text="{tr(cmd_key(cmd))}" Size="{sz}" {action}{f' Shortcut="{esc(sc)}"' if sc else ""} Tooltip="{tr_tip(cmd_key(cmd), sc)}">
+    return f'''                    <shiny:{kind} Text="{tr(cmd_key(cmd))}" Size="{sz}" {action}{f' Shortcut="{esc(sc)}"' if sc else ""} Tooltip="{tr_tip(cmd_key(cmd), sc)}"{shown(when)}>
                         <shiny:RibbonButton.IconTemplate>
                             <DataTemplate><shiny:MotionIconView Icon="{icon}" Color="{color}" Trigger="Appear" StrokeWidth="2" WidthRequest="{px}" HeightRequest="{px}" /></DataTemplate>
                         </shiny:RibbonButton.IconTemplate>
@@ -111,9 +125,10 @@ def shiny_ribbon():
             </shiny:Ribbon.QuickAccessItems>''']
     for tab,key,color,groups in RIBBON:
         o.append(f'            <shiny:RibbonTab Title="{tr(tab_key(key))}" Key="{key}">')
-        for gt,items in groups:
-            o.append(f'                <shiny:RibbonGroup Title="{tr(group_key(gt))}">')
-            o += [shiny_item(*it, color) for it in items]
+        for g in groups:
+            gt, items, when = group_parts(g)
+            o.append(f'                <shiny:RibbonGroup Title="{tr(group_key(gt))}"{shown(when)}>')
+            o += [shiny_item(it, color) for it in items]
             o.append('                </shiny:RibbonGroup>')
         o.append('            </shiny:RibbonTab>')
     o.append('        </shiny:Ribbon>')
@@ -131,9 +146,10 @@ def ak_checked(cmd): return f' views:RibbonButtonState.IsChecked="{{Binding {STA
 # one button shape for every command: a small icon and its name, in one slim row. A small ("S") command's name is
 # marked RibbonCompactLabel - MainPage hides those when the row is wider than the window, leaving their icons and
 # tooltips, so the row never runs off the edge
-def ak_button(text, icon, cmd, size, sc, color):
+def ak_button(item, group_when, color):
+    (text, icon, cmd, size, sc), when = item_parts(item)
     compact = '' if size == 'L' else ' ClassId="RibbonCompactLabel"'
-    return f'''                        <Border Style="{{StaticResource RibbonLarge}}" AutomationId="ribbon-{cmd[:-7]}"{ak_checked(cmd)} ToolTipProperties.Text="{tr_tip(cmd_key(cmd), sc)}">
+    return f'''                        <Border Style="{{StaticResource RibbonLarge}}" AutomationId="ribbon-{cmd[:-7]}"{ak_checked(cmd)}{shown(when or group_when)} ToolTipProperties.Text="{tr_tip(cmd_key(cmd), sc)}">
                             <Border.GestureRecognizers><TapGestureRecognizer Command="{{Binding {cmd}}}" /></Border.GestureRecognizers>
                             <Grid>
                                 <HorizontalStackLayout Spacing="6">
@@ -144,6 +160,16 @@ def ak_button(text, icon, cmd, size, sc, color):
                             </Grid>
                         </Border>'''
 
+def lit(key): return f' Opacity="{{Binding {TAB_LIT[key]}, Converter={{StaticResource RibbonTabLit}}}}"' if key in TAB_LIT else ""
+
+# the rule before a group shows with it - and, before an always-there group, only while something before it shows
+def divider_when(groups, gi):
+    when = group_parts(groups[gi])[2]
+    if when:
+        return when
+    before = {group_parts(g)[2] for g in groups[:gi]}
+    return before.pop() if len(before) == 1 else None
+
 def appkit_ribbon():
     o=['''        <Grid x:Name="AppKitRibbon" Grid.Row="0" RowDefinitions="44,40" IsVisible="False" Style="{StaticResource Toolbar}">
             <Grid ColumnDefinitions="Auto,*,Auto" Padding="10,6,12,0" ColumnSpacing="10">
@@ -153,7 +179,7 @@ def appkit_ribbon():
     for tab,key,color,_ in RIBBON:
         o.append(f'''                        <Border Style="{{StaticResource SegmentItem}}" AutomationId="ribbon-tab-{key}" BackgroundColor="{{Binding RibbonTab, Converter={{StaticResource RibbonTabBackground}}, ConverterParameter={key}}}">
                             <Border.GestureRecognizers><TapGestureRecognizer Command="{{Binding SelectRibbonTabCommand}}" CommandParameter="{key}" /></Border.GestureRecognizers>
-                            <Label Text="{tr(tab_key(key))}" FontSize="12.5" VerticalTextAlignment="Center" TextColor="{{Binding RibbonTab, Converter={{StaticResource RibbonTabText}}, ConverterParameter={key}}}" />
+                            <Label Text="{tr(tab_key(key))}" FontSize="12.5" VerticalTextAlignment="Center" TextColor="{{Binding RibbonTab, Converter={{StaticResource RibbonTabText}}, ConverterParameter={key}}}"{lit(key)} />
                         </Border>''')
     o.append('''                    </HorizontalStackLayout>
                 </Border>
@@ -179,10 +205,11 @@ def appkit_ribbon():
             <Grid x:Name="RibbonRows" Grid.Row="1" Padding="8,0" SizeChanged="OnRibbonSizeChanged">''')
     for tab,key,color,groups in RIBBON:
         o.append(f'''                    <HorizontalStackLayout ClassId="RibbonRow-{key}" Spacing="1" IsVisible="{{Binding RibbonTab, Converter={{StaticResource RibbonTabVisible}}, ConverterParameter={key}}}">''')
-        for gi,(gt,items) in enumerate(groups):
+        for gi,g in enumerate(groups):
+            gt, items, when = group_parts(g)
             if gi>0:
-                o.append('                        <BoxView Style="{StaticResource RibbonDivider}" />')
-            o += [ak_button(*it, color) for it in items]
+                o.append(f'                        <BoxView Style="{{StaticResource RibbonDivider}}"{shown(divider_when(groups, gi))} />')
+            o += [ak_button(it, when, color) for it in items]
         o.append('                    </HorizontalStackLayout>')
     o.append('''            </Grid>
         </Grid>''')
@@ -200,8 +227,9 @@ root.write_text(s)
 def cs(v): return '"' + v.replace('\\', '\\\\').replace('"', '\\"') + '"'
 entries, cases = [], []
 for tab,tkey,_,groups in RIBBON:
-    for _,items in groups:
-        for text,icon,cmd,_,sc in items:
+    for g in groups:
+        for it in group_parts(g)[1]:
+            (text,icon,cmd,_,sc), _w = item_parts(it)
             key = cmd[:-len("Command")]
             entries.append(f"        new({cs(key)}, {cs(icon)}, {cs(sc)}, {cs(tkey)}),")
             cases.append(f"        {cs(key)} => vm.{cmd},")
@@ -226,15 +254,17 @@ public static partial class CommandCatalog
 }
 """)
 
-print("ribbon regenerated:", sum(len(i) for _,_,_,g in RIBBON for _,i in g), "commands")
+print("ribbon regenerated:", sum(len(group_parts(x)[1]) for _,_,_,g in RIBBON for x in g), "commands")
 
 # ---------------------------------------------------------------- check the strings
 expected = {"Ribbon_Help": "Help"}
 for tab,key,_,groups in RIBBON:
     expected[tab_key(key)] = tab
-    for gt,items in groups:
+    for g in groups:
+        gt, items, _w = group_parts(g)
         expected[group_key(gt)] = gt
-        for text,_,cmd,_,_ in items:
+        for it in items:
+            (text,_,cmd,_,_), _w = item_parts(it)
             expected[cmd_key(cmd)] = text
 
 import xml.etree.ElementTree as ET

@@ -3401,4 +3401,19 @@ Réessayez.</value>
   <data name="Clone_WhichHost" xml:space="preserve">
     <value>Ajouter un compte sur</value>
   </data>
+  <data name="Cmd_GitInit" xml:space="preserve">
+    <value>Nouveau dépôt</value>
+  </data>
+  <data name="Ribbon_Group_Repository" xml:space="preserve">
+    <value>Dépôt</value>
+  </data>
+  <data name="Git_InitDoneFormat" xml:space="preserve">
+    <value>{0} est maintenant un dépôt git</value>
+  </data>
+  <data name="Git_AlreadyARepo" xml:space="preserve">
+    <value>Ce dossier est déjà dans un dépôt git</value>
+  </data>
+  <data name="Git_InitLocalOnly" xml:space="preserve">
+    <value>Un dépôt ne peut être créé que dans un dossier local</value>
+  </data>
 </root>

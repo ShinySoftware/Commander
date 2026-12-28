@@ -249,6 +249,9 @@ public partial class PanelViewModel : ObservableObject
             this.Activated?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>The active tab's folder is inside a git work tree.</summary>
+    public bool HasGit => this.ActiveTab?.HasGit == true;
+
     partial void OnActiveTabChanged(PanelTabViewModel? oldValue, PanelTabViewModel? newValue)
     {
         if (oldValue != null)
@@ -270,6 +273,7 @@ public partial class PanelViewModel : ObservableObject
             this.ScrollRequested?.Invoke(this, newValue.CursorIndex);
         }
         this.OnPropertyChanged(nameof(this.Path));
+        this.OnPropertyChanged(nameof(this.HasGit));
     }
 
     void OnTabCursorMoved(object? sender, EventArgs e)
@@ -290,6 +294,10 @@ public partial class PanelViewModel : ObservableObject
             // each tab's sort is saved with it
             this.UpdateHeaders();
             this.TabsChanged?.Invoke(this, EventArgs.Empty);
+        }
+        else if (e.PropertyName == nameof(PanelTabViewModel.HasGit))
+        {
+            this.OnPropertyChanged(nameof(this.HasGit));
         }
         else if (e.PropertyName == nameof(PanelTabViewModel.CustomColumns))
         {

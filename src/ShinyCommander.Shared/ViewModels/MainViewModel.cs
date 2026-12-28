@@ -319,7 +319,25 @@ public partial class MainViewModel : ObservableObject,
         }
     }
 
-    partial void OnActivePanelChanged(PanelViewModel value) => this.OnRibbonStatesChanged();
+    partial void OnActivePanelChanged(PanelViewModel value)
+    {
+        this.OnRibbonStatesChanged();
+        this.OnGitStateChanged();
+    }
+
+    /// <summary>
+    /// The active panel is in a git work tree: the Git tab lights up and offers its commands. Outside one it offers
+    /// only Clone and New Repository.
+    /// </summary>
+    public bool InGitRepo => this.ActivePanel?.HasGit == true;
+
+    public bool NotInGitRepo => !this.InGitRepo;
+
+    void OnGitStateChanged()
+    {
+        this.OnPropertyChanged(nameof(this.InGitRepo));
+        this.OnPropertyChanged(nameof(this.NotInGitRepo));
+    }
 
     void OnRibbonStatesChanged()
     {
@@ -461,6 +479,8 @@ public partial class MainViewModel : ObservableObject,
         // a new folder or tab drops branch view; the rest are the panel's own toggles
         if (sender == this.ActivePanel && e.PropertyName is nameof(PanelViewModel.Path) or nameof(PanelViewModel.ActiveTab) or nameof(PanelViewModel.ShowTree) or nameof(PanelViewModel.ShowQuickFilter) or nameof(PanelViewModel.ViewMode))
             this.OnRibbonStatesChanged();
+        if (sender == this.ActivePanel && e.PropertyName == nameof(PanelViewModel.HasGit))
+            this.OnGitStateChanged();
     }
 
     void UpdatePrompt() => this.CommandPrompt = (this.Tab?.Path ?? String.Empty) + (OperatingSystem.IsWindows() ? ">" : " $");
@@ -2138,6 +2158,35 @@ public partial class MainViewModel : ObservableObject,
         if (root == null)
             await this.dialogs.Toast(L.Git_NotARepo, ToastKind.Warning);
         return root;
+    }
+
+    /// <summary>Makes the active panel's folder a new git repository (git init) - a local folder not already in one.</summary>
+    [RelayCommand]
+    async Task GitInit()
+    {
+        if (!GitCli.IsAvailable)
+        {
+            await this.dialogs.Toast(L.Git_NotInstalled, ToastKind.Warning);
+            return;
+        }
+        if (this.Tab is not { IsRemote: false, IsArchive: false } tab || !Directory.Exists(tab.Path))
+        {
+            await this.dialogs.Toast(L.Git_InitLocalOnly, ToastKind.Warning);
+            return;
+        }
+        if (GitRepository.FindRoot(tab.Path) != null)
+        {
+            await this.dialogs.Toast(L.Git_AlreadyARepo, ToastKind.Warning);
+            return;
+        }
+
+        var folder = tab.Path;
+        var done = await this.TryGit(async () => { await GitRepository.InitAsync(folder); return true; });
+        if (!done)
+            return;
+
+        await this.RefreshPanels();
+        await this.dialogs.Toast(L.Git_InitDoneFormat(System.IO.Path.GetFileName(folder.TrimEnd(System.IO.Path.DirectorySeparatorChar))), ToastKind.Success);
     }
 
     /// <summary>A long git command in the jobs pane: its progress lines feed the job, the panels reread afterwards.</summary>

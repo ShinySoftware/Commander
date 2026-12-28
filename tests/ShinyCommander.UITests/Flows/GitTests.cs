@@ -82,6 +82,52 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
         await this.Ui.Tap("ribbon-tab-files");
     }
 
+    async Task WaitForRibbon(bool inRepo)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        Dictionary<string, bool> shown = [];
+        while (DateTime.UtcNow < deadline)
+        {
+            var all = await this.Ui.All();
+            shown = new[] { "ribbon-GitCommit", "ribbon-GitPull", "ribbon-Hosting", "ribbon-GitClone", "ribbon-GitInit" }
+                .ToDictionary(id => id, id => all.Any(x => x.AutomationId == id && x.IsVisible));
+            var expected = shown["ribbon-GitCommit"] == inRepo && shown["ribbon-GitPull"] == inRepo && shown["ribbon-Hosting"] == inRepo
+                && shown["ribbon-GitClone"] && shown["ribbon-GitInit"] != inRepo;
+            if (expected && (await this.App.State()).InGitRepo == inRepo)
+                return;
+            await Task.Delay(200);
+        }
+        throw new ShouldAssertException($"the Git tab didn't settle {(inRepo ? "in" : "outside")} a repository - shown: {String.Join(", ", shown.Select(x => $"{x.Key}={x.Value}"))}");
+    }
+
+    [Fact]
+    public async Task Outside_a_repository_the_git_tab_offers_only_clone_and_new_repository()
+    {
+        // the suite's work folder is inside this repository's own checkout - use one outside any work tree
+        var plain = Path.Combine(Path.GetTempPath(), "sc-uitest-norepo-" + Guid.NewGuid().ToString("N")[..6]);
+        Directory.CreateDirectory(plain);
+        await File.WriteAllTextAsync(Path.Combine(plain, "readme.md"), "# hi");
+        try
+        {
+            await this.Start();
+            await this.App.Navigate(plain, "left");
+            await this.Ui.Tap("ribbon-tab-git");
+            await this.WaitForRibbon(inRepo: false);
+            await this.Shot("no-repo");
+
+            // New Repository makes the folder a work tree: the tab lights up with the rest of its commands
+            await this.App.Command("GitInit");
+            await this.WaitForRibbon(inRepo: true);
+            Directory.Exists(Path.Combine(plain, ".git")).ShouldBeTrue();
+            await this.Shot("new-repo");
+            await this.Ui.Tap("ribbon-tab-files");
+        }
+        finally
+        {
+            Directory.Delete(plain, true);
+        }
+    }
+
     [Fact]
     public async Task Hosting_page_without_an_account_offers_to_add_one()
     {

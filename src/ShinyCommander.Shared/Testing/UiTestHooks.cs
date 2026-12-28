@@ -756,6 +756,7 @@ public static class UiTestHooks
                 errors = j.Errors
             }).ToList(),
             ribbonTab = main.RibbonTab,
+            inGitRepo = main.InGitRepo,
             ribbonPressed = RibbonPressed(),
             columns = Enum.GetValues<PanelColumn>().Where(columns.IsVisible).Select(x => x.ToString()).ToList(),
             left = PanelState(main.Left),

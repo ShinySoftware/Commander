@@ -226,6 +226,10 @@ public static class GitRepository
     public static Task CreateBranchAsync(string root, string name, CancellationToken ct = default)
         => GitCli.RunCheckedAsync(root, ["switch", "-c", name], ct);
 
+    /// <summary>Makes the folder a new, empty repository (git init).</summary>
+    public static Task InitAsync(string folder, CancellationToken ct = default)
+        => GitCli.RunCheckedAsync(folder, ["init"], ct);
+
     /// <summary>What changed against the last commit - one file, or the whole work tree - as a unified diff.</summary>
     public static async Task<string> DiffAsync(string root, string? relativePath, bool untracked, CancellationToken ct = default)
     {

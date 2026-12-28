@@ -234,8 +234,9 @@ public partial class MainPage : ContentPage
             this.ShowPaletteLayer(palette.ShowPalette);
         else if (e.PropertyName == nameof(MainViewModel.SelectedPaletteItem) && this.ViewModel?.SelectedPaletteItem is { } selected && this.PaletteLayer.Parent != null)
             this.PaletteList.ScrollTo(selected, position: ScrollToPosition.MakeVisible, animate: false);
-        else if (e.PropertyName == nameof(MainViewModel.RibbonTab))
+        else if (e.PropertyName is nameof(MainViewModel.RibbonTab) or nameof(MainViewModel.InGitRepo))
         {
+            // a new tab, or the Git tab's commands coming and going with the repository
             // now, so the row lays out once at its fitted width, and again once its binding has shown it
             this.FitRibbonRow();
             this.Dispatcher.Dispatch(this.FitRibbonRow);

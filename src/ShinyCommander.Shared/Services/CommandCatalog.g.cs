@@ -73,6 +73,7 @@ public static partial class CommandCatalog
         new("Hosting", "book", "Primary+Alt+G", "git"),
         new("OpenOnWeb", "external-link", "", "git"),
         new("GitClone", "copy", "", "git"),
+        new("GitInit", "plus", "", "git"),
     ];
 
     /// <summary>The command behind a key, on the main view model; null for a key that no longer exists.</summary>
@@ -145,6 +146,7 @@ public static partial class CommandCatalog
         "Hosting" => vm.HostingCommand,
         "OpenOnWeb" => vm.OpenOnWebCommand,
         "GitClone" => vm.GitCloneCommand,
+        "GitInit" => vm.GitInitCommand,
         _ => null
     };
 }

@@ -20,6 +20,9 @@ public sealed record AppState
     public List<JobRecord> Jobs { get; init; } = [];
     public string? RibbonTab { get; init; }
 
+    /// <summary>The active panel is in a git work tree (the Git tab lit, its commands shown).</summary>
+    public bool InGitRepo { get; init; }
+
     /// <summary>The ribbon's toggle buttons drawn pressed in, by AutomationId (ribbon-ToggleTree...).</summary>
     public List<string> RibbonPressed { get; init; } = [];
     public List<string> Columns { get; init; } = [];

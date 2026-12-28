@@ -3401,4 +3401,19 @@ Inténtalo de nuevo.</value>
   <data name="Clone_WhichHost" xml:space="preserve">
     <value>Añadir una cuenta en</value>
   </data>
+  <data name="Cmd_GitInit" xml:space="preserve">
+    <value>Nuevo repositorio</value>
+  </data>
+  <data name="Ribbon_Group_Repository" xml:space="preserve">
+    <value>Repositorio</value>
+  </data>
+  <data name="Git_InitDoneFormat" xml:space="preserve">
+    <value>{0} ahora es un repositorio git</value>
+  </data>
+  <data name="Git_AlreadyARepo" xml:space="preserve">
+    <value>Esta carpeta ya está en un repositorio git</value>
+  </data>
+  <data name="Git_InitLocalOnly" xml:space="preserve">
+    <value>Solo se puede crear un repositorio en una carpeta local</value>
+  </data>
 </root>
