@@ -38,6 +38,7 @@ public static class MauiProgram
         builder.AddMauiDevFlowAgent();
 #endif
 
+        BorderlessEntry.Register();
         builder.Services.AddSingleton<BackgroundJobs>();
         var app = builder.Build();
         // follows the job queue from the start

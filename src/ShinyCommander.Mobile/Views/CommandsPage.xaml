@@ -23,7 +23,7 @@
                 BackgroundColor="{AppThemeBinding Light={StaticResource SegmentLight}, Dark={StaticResource SegmentDark}}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                 <shiny:MotionIconView Icon="search" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
-                <Entry x:Name="SearchEntry" Grid.Column="1" AutomationId="CommandSearch" Placeholder="{local:Tr Palette_Placeholder}" FontSize="15" BackgroundColor="Transparent"
+                <Entry x:Name="SearchEntry" Grid.Column="1" ClassId="Borderless" AutomationId="CommandSearch" Placeholder="{local:Tr Palette_Placeholder}" FontSize="15" BackgroundColor="Transparent"
                        ClearButtonVisibility="WhileEditing" ReturnType="Search" TextChanged="OnSearchChanged" Completed="OnSearchCompleted" />
             </Grid>
         </Border>

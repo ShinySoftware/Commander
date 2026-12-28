@@ -128,7 +128,7 @@
                                         <ContentView IsVisible="{Binding Entry.IsParentLink, Converter={StaticResource Not}}" VerticalOptions="Center">
                                             <shiny:MotionIconView Icon="check-circle"
                                                                   IsVisible="{Binding IsSelecting, Source={x:Static local:MobileState.Instance}}"
-                                                                  Color="{Binding IsMarked, Converter={StaticResource BoolColor}, ConverterParameter='Marked|Subtle'}"
+                                                                  Color="{Binding IsMarked, Converter={StaticResource BoolColor}, ConverterParameter='Accent|Faint'}"
                                                                   StrokeWidth="2" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
                                         </ContentView>
 
@@ -145,7 +145,7 @@
 
                                         <VerticalStackLayout Grid.Column="2" Spacing="1" VerticalOptions="Center">
                                             <Label Text="{Binding FullName}" FontSize="15" MaxLines="1" LineBreakMode="MiddleTruncation"
-                                                   TextColor="{Binding RowState, Converter={StaticResource RowText}}"
+                                                   TextColor="{Binding IsMarked, Converter={StaticResource BoolColor}, ConverterParameter='TabSelectedText|Text'}"
                                                    FontAttributes="{Binding RowState, Converter={StaticResource RowFont}}" />
                                             <Label Text="{Binding Converter={StaticResource RowDetail}}" Style="{StaticResource Subtle}" FontSize="12" MaxLines="1" LineBreakMode="TailTruncation" />
                                         </VerticalStackLayout>

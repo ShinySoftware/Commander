@@ -13,7 +13,12 @@ public partial class FileItemViewModel(FileEntry entry, bool friendlySizes) : Ob
 
     public string Icon => FileIcons.For(this.Entry);
     public string MotionIcon => FileIcons.Motion(this.Entry).Icon;
+#if MOBILE
+    // a phone has no cursor bar (rows are tapped, and marked rows are tinted), so no row takes the cursor's colours
+    public Color IconColor => ThemeColors.Get(FileIcons.Motion(this.Entry).Color);
+#else
     public Color IconColor => ThemeColors.Get(this.Cursor == CursorState.Active ? "CursorText" : FileIcons.Motion(this.Entry).Color);
+#endif
 
     /// <summary>The icon under the active cursor gently animates.</summary>
     public bool IsActiveCursor => this.Cursor == CursorState.Active;
@@ -127,6 +132,9 @@ public partial class FileItemViewModel(FileEntry entry, bool friendlySizes) : Ob
     public partial bool IsDropTarget { get; set; }
 
     /// <summary>One mutually exclusive value for the row's DataTriggers (cursor x marked, or a drop target).</summary>
+#if MOBILE
+    public string RowState => this.IsMarked ? "Marked" : "Normal";
+#else
     public string RowState => this.IsDropTarget ? "DropTarget" : (this.Cursor, this.IsMarked) switch
     {
         (CursorState.Active, true) => "ActiveMarked",
@@ -136,6 +144,7 @@ public partial class FileItemViewModel(FileEntry entry, bool friendlySizes) : Ob
         (_, true) => "Marked",
         _ => "Normal"
     };
+#endif
 
     public long EffectiveSize => this.Entry.IsDirectory ? this.CalculatedSize ?? 0 : this.Entry.Size;
 

@@ -75,16 +75,22 @@ jobs:
         run: dotnet build src/ShinyCommander.Windows/ShinyCommander.Windows.csproj -c Release -f net11.0-windows10.0.19041.0
 
   macos:
-    runs-on: xcode-27
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v7
 
-      # The workload's macOS SDK needs Xcode 27.2 exactly (see release.yml).
+      # The workload's macOS SDK needs Xcode 27.2 exactly (see release.yml), whichever app it's installed as.
+      # The Mac is self-hosted and shared with other jobs: DEVELOPER_DIR picks the Xcode for this job alone, where
+      # xcode-select would switch it for the whole machine (and needs sudo).
       - name: Xcode
         run: |
-          XCODE=/Applications/Xcode_27.2.app
-          if [ ! -d "$XCODE" ]; then ls -d /Applications/Xcode*.app; echo "No $XCODE on this runner"; exit 1; fi
-          sudo xcode-select -s "$XCODE/Contents/Developer"
+          XCODE=""
+          for app in /Applications/Xcode*.app; do
+            if [ -z "$XCODE" ] && [ "$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2>/dev/null)" = "27.2" ]; then XCODE="$app"; fi
+          done
+          if [ -z "$XCODE" ]; then ls -d /Applications/Xcode*.app; echo "No Xcode 27.2 on this runner"; exit 1; fi
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE/Contents/Developer" xcodebuild -version
 
       - uses: actions/setup-dotnet@v6
         with:
