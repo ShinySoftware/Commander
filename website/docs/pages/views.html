@@ -1,0 +1,63 @@
+<p>Each panel can show its folder as details or as thumbnails, with the columns you choose. You can also give a folder a look of its own.</p>
+
+<h2>Details and thumbnails</h2>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Primary+F2"></span></td><td>Details: one row per file, with columns</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Shift+F1"></span></td><td>Thumbnails on or off: a grid of pictures</td></tr>
+    </tbody>
+</table>
+<p>Each panel has its own view, so one can show thumbnails while the other shows details.</p>
+<figure>
+    <img src="../screenshots/thumbnails.png" alt="Thumbnails in the right panel" width="1440" height="900">
+</figure>
+
+<h2>Sorting</h2>
+<p>Click a column header to sort by it, and click again to reverse. That works for the custom columns too: sort a music folder by Duration, or photos by Date taken.</p>
+
+<h2>The Columns screen</h2>
+<p><span class="combo" data-keys="Primary+Shift+K"></span> opens <strong>Columns</strong>: every column beside Name, built-in or custom, in the order you want.</p>
+<ul>
+    <li><strong>Add</strong> any column to every folder. A column like Camera or Duration fills in only for the files it applies to and stays blank for the rest.</li>
+    <li><strong>Move</strong> columns left and right. Built-in and custom columns can sit in any order.</li>
+    <li><strong>Reset</strong> goes back to the defaults.</li>
+</ul>
+<p>In a folder that has a <a href="#folder-setups">folder setup</a>, the screen edits that folder's columns, and every other folder's are a click away. When a panel gets narrow, the least useful columns drop out first so Name stays readable.</p>
+<figure>
+    <img src="../screenshots/columns.png" alt="The Columns screen" width="1440" height="900">
+</figure>
+
+<h2>Custom columns</h2>
+<p>When a folder is mostly one kind of file, it gets that kind's columns, read from inside the files:</p>
+<table>
+    <thead><tr><th>Kind</th><th>Columns</th></tr></thead>
+    <tbody>
+        <tr><td>Photos</td><td>Dimensions, date taken, camera, lens, aperture, shutter, ISO, focal length, orientation, GPS</td></tr>
+        <tr><td>Video</td><td>Duration, dimensions, codecs</td></tr>
+        <tr><td>Music</td><td>Duration, title, artist, album, track, year, genre, bitrate, sample rate</td></tr>
+        <tr><td>Documents</td><td>PDF and Office pages, words, author</td></tr>
+        <tr><td>Text &amp; code</td><td>Lines</td></tr>
+        <tr><td>Archives</td><td>Files, unpacked size (zip, 7z, rar)</td></tr>
+        <tr><td>Apps</td><td>Version, company</td></tr>
+    </tbody>
+</table>
+<p>The files are read in the background, and only the ones on screen (more as you scroll). Sorting by a custom column reads them all. Each column set can be turned off, or given different columns, in Settings → <strong>Column sets</strong>.</p>
+<figure>
+    <img src="../screenshots/custom-columns.png" alt="A music folder with Duration, Artist, Album and Track columns above a photo folder with Dimensions" width="1440" height="900">
+</figure>
+
+<h2>Folder setups</h2>
+<p>The global settings suit almost every folder. For the few that need something else, use <strong>Folder Setup</strong> (<span class="combo" data-keys="Primary+Shift+V"></span>, or on the View tab). It remembers that folder's columns, custom columns, sort and view: your wallpapers as thumbnails, your music sorted by duration.</p>
+<ul>
+    <li>Choose <strong>just this folder</strong>, or <strong>this folder and everything below it</strong>. When several setups apply, the nearest folder's wins.</li>
+    <li>While you're in a remembered folder, changes to its view update its setup.</li>
+    <li>A badge on the path row shows a setup is in use. Click it for the same menu.</li>
+    <li>Settings → <strong>Folder setups</strong> lists them all, each with a Forget button.</li>
+</ul>
+<figure>
+    <img src="../screenshots/folder-setup.png" alt="A wallpaper folder remembered as thumbnails" width="1440" height="900">
+</figure>
+
+<h2>The pane toolbar</h2>
+<p>Right-click the path row to choose which buttons sit beside each path, and in what order.</p>

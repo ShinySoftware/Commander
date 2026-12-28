@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}} · ShinyCommander docs</title>
+    <meta name="description" content="{{summary}}">
+    <meta name="theme-color" content="#FAFAF8">
+    <meta property="og:title" content="{{title}} · ShinyCommander docs">
+    <meta property="og:description" content="{{summary}}">
+    <meta property="og:image" content="https://shinysoftware.github.io/Commander/social-card.png">
+    <link rel="icon" type="image/png" href="../appicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="docs.css">
+</head>
+<body class="docs" data-page="{{slug}}">
+
+<header class="topbar solid">
+    <div class="topbar-inner docs-topbar">
+        <button class="side-toggle" aria-label="Contents" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </button>
+        <a class="brand" href="../">
+            <img src="../appicon.png" alt="" width="30" height="30">
+            <span>ShinyCommander</span>
+        </a>
+        <a class="brand-tag" href="./">Docs</a>
+        <button class="search-open" aria-label="Search the docs">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Search the docs</span>
+            <kbd class="search-key">⌘K</kbd>
+        </button>
+        <nav class="toplinks">
+            <a href="../#features">Features</a>
+            <a href="./" class="on">Docs</a>
+            <a class="icon-link" href="https://github.com/ShinySoftware/Commander" aria-label="Source on GitHub" title="Source on GitHub">
+                <svg viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            </a>
+            <a class="cta" href="../#download">Download</a>
+        </nav>
+    </div>
+</header>
+
+<div class="docs-shell">
+    <aside class="sidebar" id="sidebar">
+        {{sidebar}}
+        <div class="side-foot">
+            <a href="https://github.com/ShinySoftware/Commander/issues">Report an issue</a>
+            <a href="https://github.com/ShinySoftware/Commander/releases">Release notes</a>
+        </div>
+    </aside>
+
+    <main class="doc">
+        <article class="prose">
+            <p class="doc-group">{{group}}</p>
+            <h1>{{title}}</h1>
+            <p class="doc-summary">{{summary}}</p>
+            {{body}}
+        </article>
+        {{pager}}
+        <footer class="doc-foot">
+            <span>Something missing or wrong? <a href="https://github.com/ShinySoftware/Commander/edit/main/website/docs/pages/{{slug}}.html">Edit this page on GitHub</a>.</span>
+            <span>Keys are shown for the computer you're on - <button class="os-flip">show the other</button>.</span>
+        </footer>
+    </main>
+
+    {{toc}}
+</div>
+
+<div class="search" hidden>
+    <div class="search-box" role="dialog" aria-label="Search the docs">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" placeholder="Search the docs - try “bucket” or “F4”" aria-label="Search" autocomplete="off" spellcheck="false">
+            <kbd>esc</kbd>
+        </div>
+        <ul class="search-results" role="listbox"></ul>
+        <p class="search-empty" hidden>Nothing found. Try another word.</p>
+    </div>
+</div>
+
+<div class="lightbox" hidden>
+    <button class="lightbox-close" aria-label="Close">×</button>
+    <img alt="">
+</div>
+
+<script src="docs.js"></script>
+</body>
+</html>

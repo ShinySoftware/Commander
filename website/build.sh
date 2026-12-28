@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Puts the website together in one folder: the pages here, plus the README's screenshots, the app icon and the
-# ShinySoft logo, which live elsewhere in the repo so there's one copy of each. downloads.json, the releases the
+# Puts the website together in one folder: the pages here, the docs (docs/build.py turns docs/pages into docs/*.html),
+# plus the README's screenshots, the app icon and the ShinySoft logo, which live elsewhere in the repo so there's one copy of each. downloads.json, the releases the
 # Download buttons offer, goes in when tools/website-downloads.py has written it; without it the buttons keep their
 # links to GitHub's latest release.
 #
@@ -20,6 +20,7 @@ assemble() {
     cp "$ROOT"/docs/screenshots/*.png "$out/screenshots/"
     cp "$ROOT"/src/ShinyCommander.Shared/Resources/AppIcon/appicon.png "$out/appicon.png"
     cp "$ROOT"/art/shinysoft-logo.png "$out/shinysoft-logo.png"
+    python3 "$HERE/docs/build.py" "$out/docs"
 }
 
 if [[ "${1:-}" == "--serve" ]]; then

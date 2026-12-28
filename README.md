@@ -4,7 +4,7 @@ A modern, keyboard-first, dual-pane file manager in the spirit of Total Commande
 **Windows** (WinUI), **macOS** (native AppKit via [maui-labs](https://github.com/dotnet/maui-labs), not Catalyst)
 and **Linux** (GTK4 via maui-labs), and dressed in [Shiny Controls](https://github.com/shinyorg/controls).
 
-**[shinysoftware.github.io/Commander](https://shinysoftware.github.io/Commander/)** · [Download](https://github.com/ShinySoftware/Commander/releases/latest)
+**[shinysoftware.github.io/Commander](https://shinysoftware.github.io/Commander/)** · [Docs](https://shinysoftware.github.io/Commander/docs/) · [Download](https://github.com/ShinySoftware/Commander/releases/latest)
 
 ![ShinyCommander on macOS](docs/screenshots/main.png)
 
@@ -136,7 +136,7 @@ src/ShinyCommander.Linux     net11.0 GTK4 head (maui-labs)
 tests/ShinyCommander.Core.Tests
 tools/ribbon.py              generates the ribbon markup from one command table
 tests/ShinyCommander.UITests UI tests driving the real macOS app via DevFlow (docs/testing.md)
-website/                     the product website - shinysoftware.github.io/Commander (.github/workflows/pages.yml)
+website/                     the product website and its docs (website/docs) - shinysoftware.github.io/Commander
 docs/ROADMAP.md              planned: custom button bar + user commands, side-by-side file diff
 docs/RELEASING.md            tag a version → signed/notarized macOS, Windows installer, Linux .deb/.rpm
 ```

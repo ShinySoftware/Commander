@@ -1,0 +1,37 @@
+<p>An archive is just another folder. Press <span class="combo" data-keys="Enter"></span> on one to go inside, then copy, move, rename and delete the same way you would on disk.</p>
+
+<figure>
+    <img src="../screenshots/archive.png" alt="A 7z archive open in the right panel like a folder" width="1440" height="900">
+    <figcaption>docs.7z, open in the right panel.</figcaption>
+</figure>
+
+<h2>Formats</h2>
+<table>
+    <thead><tr><th>Format</th><th>Browse &amp; copy out</th><th>Change in place</th></tr></thead>
+    <tbody>
+        <tr><td><code>zip</code> (and jar, nupkg, apk, docx…)</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td><code>7z</code></td><td>Yes</td><td>Yes</td></tr>
+        <tr><td><code>tar</code>, <code>tar.gz</code>, <code>tar.bz2</code>, <code>tar.zst</code></td><td>Yes</td><td>Yes</td></tr>
+        <tr><td><code>rar</code>, <code>tar.xz</code></td><td>Yes</td><td>-</td></tr>
+        <tr><td>Lone <code>.gz</code>, <code>.bz2</code>, <code>.xz</code></td><td>Yes</td><td>-</td></tr>
+    </tbody>
+</table>
+
+<h2>Working inside an archive</h2>
+<p>In a writable archive you can:</p>
+<ul>
+    <li><strong>Copy and move</strong> files in and out with <span class="combo" data-keys="F5"></span> / <span class="combo" data-keys="F6"></span>, even straight from one archive into another;</li>
+    <li><strong>Delete</strong>, <strong>rename</strong> and <strong>move</strong> files within it;</li>
+    <li>make <strong>new folders</strong> and <strong>new files</strong>;</li>
+    <li><strong>Multi-rename</strong> its files, with undo;</li>
+    <li><strong>Edit</strong> a file with <span class="combo" data-keys="F4"></span>: every save is written back into the archive.</li>
+</ul>
+<p>Changes to a tar keep its links, permissions and macOS metadata. 7z archives are written by a built-in writer, so nothing else needs installing.</p>
+<div class="tip"><p>Office files, apps and packages are zips underneath. <span class="combo" data-keys="Primary+PageDown"></span> goes inside any zip-based file, such as a <code>.docx</code>, <code>.xlsx</code> or <code>.apk</code>, instead of opening it in its app.</p></div>
+
+<h2>Pack</h2>
+<p><span class="combo" data-keys="Alt+F5"></span> packs the marked files into an archive. Whole folders go in with everything under them. You type the archive's path, which starts out in the other panel, and <strong>its extension picks the format</strong>: zip, 7z, tar, tar.gz, tar.bz2 or tar.zst. Pick an existing archive to add to it.</p>
+
+<h2>Unpack</h2>
+<p><span class="combo" data-keys="Alt+F9"></span> unpacks the marked archives, or the one under the cursor, into the other panel's folder. Any format you can browse can be unpacked. Settings → <strong>Unpack each archive into its own folder</strong> keeps several archives from spilling into one place.</p>
+<p>Packing and unpacking run as <a href="operations.html#background-jobs">background jobs</a>.</p>

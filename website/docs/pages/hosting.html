@@ -1,0 +1,41 @@
+<p>Add a GitHub, GitLab, Gitea (or Forgejo) or Azure DevOps account, and its repositories open in a panel like any server. That works on the cloud services and on your own servers. The <strong>Code Hosting</strong> page brings pull requests, issues, notifications and CI runs in beside them.</p>
+
+<h2>Adding an account</h2>
+<ol class="steps">
+    <li>Open <strong>Connections</strong> (<span class="combo" data-keys="Primary+K"></span>) and click <strong>New Connection</strong>.</li>
+    <li>Pick GitHub, GitLab, Gitea or Azure DevOps. For your own server, enter its address. For Azure DevOps, enter the organization.</li>
+    <li><strong>GitHub</strong>: click <strong>Sign in with GitHub</strong> and approve in your browser, or paste a token. <strong>The others</strong>: paste a personal access token.</li>
+</ol>
+<p>Tokens are kept in your keychain.</p>
+
+<h2>Repositories as folders</h2>
+<p>An account opens to its groups or projects, then their repositories, then each repository's branches and files.</p>
+<ul>
+    <li><strong>Copy out</strong>, view and preview anything.</li>
+    <li><strong>Copy in</strong>, <strong>edit</strong> (<span class="combo" data-keys="F4"></span>), <strong>rename</strong>, <strong>delete</strong> or make a folder, and each change lands as <strong>one commit</strong> on the branch.</li>
+    <li>A <strong>new folder in a repository</strong> is a new branch. A new folder in an account is a new private repository.</li>
+    <li>Repositories are never deleted from here.</li>
+    <li>GitHub and Gitea repositories have an <code>@releases</code> folder. Copy assets out to download them, or in to upload. A new folder there drafts a release.</li>
+</ul>
+
+<h2>Pull requests</h2>
+<p><span class="combo" data-keys="Primary+Alt+G"></span> (<strong>Pull Requests</strong> on the Git tab) opens <strong>Code Hosting</strong> for any saved account: for the repository the panel is in, or for everything.</p>
+<figure>
+    <img src="../screenshots/hosting.png" alt="The Code Hosting page: pull requests beside one pull request's diff" width="1440" height="900">
+</figure>
+<table>
+    <thead><tr><th>Tab</th><th>Shows</th></tr></thead>
+    <tbody>
+        <tr><td>Pull requests</td><td>Filtered by review requested, assigned, mine, involved, mentioned, or this repository. (Merge requests on GitLab.)</td></tr>
+        <tr><td>Issues</td><td>Issues - work items on Azure DevOps</td></tr>
+        <tr><td>Notifications</td><td>Unread or all - to-dos on GitLab</td></tr>
+        <tr><td>Actions</td><td>CI runs - pipelines and builds elsewhere</td></tr>
+    </tbody>
+</table>
+<p>A pull request has three views:</p>
+<ul>
+    <li><strong>Conversation</strong>: the description and comments. Leave a comment (Markdown), <strong>Approve</strong> or <strong>Request Changes</strong>.</li>
+    <li><strong>Files</strong>: every changed file with its diff.</li>
+    <li><strong>Checks</strong>: what passed, failed or is still running.</li>
+</ul>
+<p><strong>Merge…</strong> offers a merge commit, squash or rebase, wherever the service allows it. <strong>Close</strong> and <strong>Reopen</strong> are there too. A CI run can be <strong>re-run</strong> or <strong>cancelled</strong>, and <strong>Open Logs</strong> shows its log. <strong>Open in Browser</strong> takes whatever is selected to the website.</p>

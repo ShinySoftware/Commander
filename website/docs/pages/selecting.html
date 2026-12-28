@@ -1,0 +1,35 @@
+<p>Commands work on the <strong>marked</strong> files, and when nothing is marked, on the file under the cursor. Marked names turn red, and each tab's badge counts them.</p>
+
+<h2>From the keyboard</h2>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Insert"></span></td><td>Mark or unmark, and move down - hold it to sweep down a list</td></tr>
+        <tr><td><span class="combo" data-keys="Space"></span></td><td>Mark or unmark; on a folder it also works out the folder's size</td></tr>
+        <tr><td><span class="combo" data-keys="Shift+Down"></span> / <span class="combo" data-keys="Shift+Up"></span></td><td>Mark while moving</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+A"></span></td><td>Select all</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Shift+A"></span></td><td>Unselect all</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+I"></span></td><td>Invert the selection</td></tr>
+        <tr><td><span class="combo" data-keys="Alt+Shift+E"></span></td><td>Select every file with the same extension as the one under the cursor</td></tr>
+    </tbody>
+</table>
+
+<h2>By pattern</h2>
+<p><span class="combo" data-keys="Primary+G"></span> (<strong>Select Group…</strong>) marks every name matching a mask, and <span class="combo" data-keys="Primary+Shift+G"></span> unmarks them. Masks use the same syntax as <a href="tools.html#masks">Find files</a>:</p>
+<ul>
+    <li><code>*.jpg</code> - every JPEG</li>
+    <li><code>*.cs;*.xaml</code> - several masks, separated by <code>;</code></li>
+    <li><code>report-??.pdf</code> - <code>?</code> stands for any one character</li>
+</ul>
+
+<h2>With the mouse</h2>
+<p>Clicking selects the way Finder and Explorer do, on every platform:</p>
+<ul>
+    <li><strong>Click</strong> a row to select it.</li>
+    <li><strong>Shift-click</strong> selects the range from the last click.</li>
+    <li><span class="combo" data-keys="Primary"></span><strong>-click</strong> adds or removes one row.</li>
+</ul>
+<p>On a Mac you can also drag the selection out of the panel. See <a href="operations.html#drag-and-drop">Drag and drop</a>.</p>
+
+<h2>Folder sizes</h2>
+<p>Folders show <code>&lt;DIR&gt;</code> until you size them. <span class="combo" data-keys="Space"></span> sizes the folder under the cursor. <span class="combo" data-keys="Alt+Shift+Enter"></span> (or <strong>Folder Size</strong> on the Files tab) sizes the marked folders, or the one under the cursor, or every folder when nothing is marked. The footer's totals include the folders you've sized.</p>

@@ -1,0 +1,38 @@
+<p>There are two ways to share. <strong>Serve a folder</strong> gives people a link they open in any browser. <strong>The share sheet</strong> hands files to AirDrop, Mail and friends.</p>
+
+<h2>Serve a folder</h2>
+<p><span class="combo" data-keys="Primary+Shift+P"></span> serves the folder under the cursor over HTTP. Anyone on your network can open the link in a browser, and with a public address, anyone anywhere can. There they can browse, download (folders come as a zip), upload by drag and drop (big files resumably), make folders, rename and delete: whatever you allow.</p>
+
+<h3>Choosing what visitors can do</h3>
+<table>
+    <thead><tr><th>Setting</th><th>Choices</th></tr></thead>
+    <tbody>
+        <tr><td>Visitors can</td><td>Download only · Drop box (upload only) · Download and upload · Full access. Add <strong>Also rename and delete</strong> where it applies</td></tr>
+        <tr><td>Require a key</td><td>A key in the link, or typed in. <strong>New key</strong> makes a fresh one</td></tr>
+        <tr><td>Stop sharing</td><td>When I stop it · after 1 hour, 4 hours, 1 day or 7 days · or after a number of downloads</td></tr>
+        <tr><td>Speed limit</td><td>Unlimited, or a cap</td></tr>
+        <tr><td>Include hidden files</td><td>Off by default</td></tr>
+        <tr><td>Show on the network</td><td>Listed in Finder and other ShinyCommanders (Bonjour)</td></tr>
+    </tbody>
+</table>
+<p>Nothing is saved: <strong>closing the app ends every share.</strong></p>
+
+<h3>Mounting with WebDAV</h3>
+<p>The same folder is also a WebDAV mount. Its WebDAV address works in Finder (<kbd>⌘</kbd><kbd>K</kbd>), Windows Explorer or another ShinyCommander's <a href="remote.html">Connections</a>.</p>
+
+<h3>The public address</h3>
+<p>To share outside your network, click <strong>Open public address</strong> in the Sharing window. It goes through <a href="https://pinggy.io">pinggy.io</a>. Only shares with a <strong>key</strong> are reachable that way. A share without one stays on your network. If you have a pinggy token, add it in the window's Settings (it's optional, and kept in your keychain).</p>
+<div class="note"><p>A share without a key never goes through the public address, whatever else is on.</p></div>
+
+<h2>The Sharing window</h2>
+<p><span class="combo" data-keys="Primary+Shift+J"></span> opens <strong>Sharing</strong>. It shows:</p>
+<ul>
+    <li><strong>Shared folders</strong>, each with its link, WebDAV address, key and QR code. <strong>Edit</strong> or <strong>Stop</strong> any of them, or <strong>Stop all</strong>.</li>
+    <li><strong>Transfers</strong>: downloads and uploads as they happen, with speed, progress and time left, and Stop.</li>
+    <li><strong>Who's connecting</strong>: each visitor, with <strong>Block</strong> / <strong>Unblock</strong>.</li>
+    <li><strong>Activity</strong>: visits, keys given, downloads, uploads, renames and deletes.</li>
+    <li><strong>Settings</strong>: the port (the next free one is used if it's taken), the pinggy token, keeping the computer awake while sharing, and a notification for each upload.</li>
+</ul>
+
+<h2>The share sheet</h2>
+<p><span class="combo" data-keys="Primary+Shift+E"></span> sends the marked files, or the one under the cursor, to the system share sheet: AirDrop, Mail, Messages and the rest on a Mac, or Nearby Share and apps on Windows. Folders are zipped first. A file inside an archive or on a server is copied out first, as a background job.</p>

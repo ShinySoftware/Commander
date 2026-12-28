@@ -1,0 +1,74 @@
+<p>The Tools tab holds the heavier lifting: finding files across a tree, renaming hundreds at once, and keeping two folders in step.</p>
+
+<h2>Find files</h2>
+<p><span class="combo" data-keys="Alt+F7"></span> opens <strong>Find files</strong>, starting from the active panel's folder.</p>
+<figure>
+    <img src="../screenshots/find.png" alt="The Find files page" width="1440" height="900">
+</figure>
+<table>
+    <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+    <tbody>
+        <tr><td>Search in</td><td>The folder to start from</td></tr>
+        <tr><td>File name</td><td>A mask - see below</td></tr>
+        <tr><td>Containing text</td><td>Only files with this text inside (optional)</td></tr>
+        <tr><td>Subfolders</td><td>Look in every folder below, too</td></tr>
+        <tr><td>Case sensitive</td><td>For the containing text</td></tr>
+        <tr><td>Hidden files</td><td>Include hidden files and folders</td></tr>
+        <tr><td>Folders only</td><td>Find folders, not files</td></tr>
+        <tr><td>Min size (KB)</td><td>Skip anything smaller</td></tr>
+    </tbody>
+</table>
+<p>Press <span class="combo" data-keys="Enter"></span> to start, and again to stop. In the results, <span class="combo" data-keys="F3"></span> views a file and <strong>Go to file</strong> opens its folder in the panel with the cursor on it.</p>
+
+<h3 id="masks">Masks</h3>
+<p>Masks use Total Commander's syntax:</p>
+<table>
+    <thead><tr><th>Mask</th><th>Finds</th></tr></thead>
+    <tbody>
+        <tr><td><code>*.cs</code></td><td>Every C# file</td></tr>
+        <tr><td><code>*.cs;*.xaml</code></td><td>Several masks, separated by <code>;</code></td></tr>
+        <tr><td><code>invoice-????.pdf</code></td><td><code>?</code> is any one character</td></tr>
+        <tr><td><code>*.cs | bin/ obj/</code></td><td>After <code>|</code>, what to leave out - a name ending in <code>/</code> skips that folder</td></tr>
+    </tbody>
+</table>
+
+<h2>Multi-rename</h2>
+<p><span class="combo" data-keys="Primary+M"></span> renames the marked files with a live preview of every new name before anything changes.</p>
+<figure>
+    <img src="../screenshots/multi-rename.png" alt="Multi-rename with a mask and a preview of the new names" width="1440" height="900">
+</figure>
+
+<h3>The rename mask</h3>
+<p>The <strong>Rename mask</strong> builds each new name, and the <strong>Extension</strong> box builds the extension. Placeholders in square brackets are filled in per file:</p>
+<table>
+    <thead><tr><th>Placeholder</th><th>Becomes</th></tr></thead>
+    <tbody>
+        <tr><td><code>[N]</code></td><td>The old name, without its extension</td></tr>
+        <tr><td><code>[N2-5]</code></td><td>Characters 2 to 5 of the old name</td></tr>
+        <tr><td><code>[E]</code></td><td>The old extension</td></tr>
+        <tr><td><code>[C]</code></td><td>A counter - set its start, step and digits below</td></tr>
+        <tr><td><code>[P]</code></td><td>The parent folder's name</td></tr>
+        <tr><td><code>[YMD]</code></td><td>The file's date</td></tr>
+        <tr><td><code>[hms]</code></td><td>The file's time</td></tr>
+    </tbody>
+</table>
+<p>So <code>[P]-[C]</code> turns a folder of holiday photos into <code>Rome-1.jpg</code>, <code>Rome-2.jpg</code> and so on.</p>
+
+<h3>Search and replace, and case</h3>
+<ul>
+    <li><strong>Search for</strong> / <strong>Replace with</strong> changes text in the names. Use <code>a|b</code> to replace several things at once, or turn on <strong>Regular expressions</strong>.</li>
+    <li><strong>Case</strong>: lowercase, UPPERCASE, First letter upper or Title Case.</li>
+</ul>
+<p>The status line counts how many names will change. Names that would clash are marked as problems in the preview, and you fix them before renaming. <strong>Undo</strong> puts everything back, even inside an archive.</p>
+
+<h2>Synchronize directories</h2>
+<p><span class="combo" data-keys="Primary+Shift+S"></span> compares the left and right panels' folders and copies what's different, in either direction.</p>
+<ol class="steps">
+    <li>Choose how to compare: <strong>Subfolders</strong>, <strong>By content</strong>, <strong>Ignore date</strong>, and an optional <strong>Mask</strong>.</li>
+    <li>Press <strong>Compare</strong>. Each row shows whether it's <em>newer →</em>, <em>← newer</em>, <em>left only</em> or <em>right only</em>. Turn on <strong>Show equal</strong> to see the rest as well.</li>
+    <li>Click ⇄ on a row, or press <span class="combo" data-keys="Space"></span>, to change which way it goes.</li>
+    <li>Press <strong>Synchronize…</strong> to copy.</li>
+</ol>
+
+<h2>Compare files</h2>
+<p><span class="combo" data-keys="Primary+Shift+F2"></span> compares two files byte for byte and tells you whether they're identical - and if not, both sizes.</p>

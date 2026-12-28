@@ -1,0 +1,78 @@
+<p>The F-keys do the everyday work. Each one acts on the marked files, or the file under the cursor when nothing is marked. Copy and move go to the other panel's folder.</p>
+
+<h2>Copy and move</h2>
+<p><span class="combo" data-keys="F5"></span> copies and <span class="combo" data-keys="F6"></span> moves. Both first show the destination, the other panel's folder, so you can change it (to a new name, say). Then the job runs in the background.</p>
+<ul>
+    <li>A move on the same disk, archive or server is an <strong>instant rename</strong>. Nothing is copied and deleted.</li>
+    <li>Copies work between any two places: disk to archive, archive to archive, disk to S3, SFTP to WebDAV, and so on.</li>
+    <li>On a Mac, Settings can hand copies and moves to Finder instead (<strong>Copy and move with Finder</strong>).</li>
+</ul>
+
+<h3>When a file already exists</h3>
+<p>You're asked once per clash, with both files' sizes and dates:</p>
+<table>
+    <thead><tr><th>Choice</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td>Overwrite</td><td>Replace this one</td></tr>
+        <tr><td>Overwrite all</td><td>Replace this and every later clash</td></tr>
+        <tr><td>Overwrite all older</td><td>Replace only where the existing file is older</td></tr>
+        <tr><td>Skip / Skip all</td><td>Leave the existing file alone</td></tr>
+        <tr><td>Keep both</td><td>Copy under a new name beside it</td></tr>
+    </tbody>
+</table>
+
+<h2>Delete</h2>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="F8"></span> or <span class="combo" data-keys="Delete"></span></td><td>Move to the trash / recycle bin</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Backspace"></span></td><td>The same - Finder's own shortcut</td></tr>
+        <tr><td><span class="combo" data-keys="Shift+F8"></span>, <span class="combo" data-keys="Shift+Delete"></span> or <span class="combo" data-keys="Primary+Alt+Backspace"></span></td><td>Delete permanently</td></tr>
+    </tbody>
+</table>
+<p>Settings can turn off the confirmation, or the trash altogether. Files in archives and on servers have no trash, so they're always deleted for good, after you confirm.</p>
+
+<h2>Rename</h2>
+<p><span class="combo" data-keys="F2"></span> (or <span class="combo" data-keys="Shift+F6"></span>) edits the name right on its row or tile. The extension is left out of the selection, so you can just type. <span class="combo" data-keys="Enter"></span> keeps the new name and <span class="combo" data-keys="Escape"></span> backs out. Tabs rename the same way.</p>
+<figure>
+    <img src="../screenshots/rename.png" alt="A file name being edited on its row" width="1440" height="900">
+</figure>
+<p>To rename many files at once, use <a href="tools.html#multi-rename">Multi-rename</a>.</p>
+
+<h2>New folders and files</h2>
+<p><span class="combo" data-keys="F7"></span> makes a folder and <span class="combo" data-keys="Shift+F4"></span> makes a new file and opens it in the editor. What a "folder" means depends on where you are: in a repository it's a new <a href="hosting.html">branch</a>, and in a storage account's list of buckets it's a new bucket.</p>
+
+<h2>Background jobs</h2>
+<p>Copies, moves, deletes, packs, unpacks, uploads and downloads all run as <strong>background jobs</strong>, so you can keep working. The jobs pane opens under the panels while they run. <span class="combo" data-keys="Primary+J"></span> shows or hides it.</p>
+<ul>
+    <li>Each job shows its progress in bytes and items, with <strong>Stop</strong>.</li>
+    <li><strong>Go To</strong> opens the folder the result went into, with the cursor on it.</li>
+    <li><strong>Clear Completed</strong> tidies the list.</li>
+    <li>Closing or quitting while a job runs asks first.</li>
+    <li>While jobs run, the computer won't go to sleep. By default that's only when it's plugged in, and Settings → <strong>Keep awake</strong> changes it.</li>
+</ul>
+
+<h2>The clipboard</h2>
+<p>Files move between ShinyCommander and other apps through the system clipboard:</p>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Primary+C"></span></td><td>Copy the files, to paste in another app</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+X"></span></td><td>Cut them, to move them where they're pasted</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+V"></span></td><td>Paste files copied in another app</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Shift+C"></span></td><td>Copy the full paths as text</td></tr>
+    </tbody>
+</table>
+
+<h2>Drag and drop</h2>
+<p>On macOS you can drag files out of a panel: the selection, or just the row you grabbed. Drop them on the other panel, a folder row, Finder, the Desktop or another app. You can also drop files in from other apps. Finder's rules pick the operation: a move on the same volume, a copy onto another volume, archive or server. Hold <kbd>⌥</kbd> to force a copy, or <kbd>⌘</kbd> to force a move. Dropping files back where they already are does nothing.</p>
+
+<h2>Opening in other apps</h2>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Primary+O"></span></td><td>Open a terminal in this folder</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+E"></span></td><td>Reveal in Finder / Explorer / your file manager</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Shift+E"></span></td><td>Share with the system share sheet - see <a href="sharing.html#the-share-sheet">Sharing</a></td></tr>
+    </tbody>
+</table>

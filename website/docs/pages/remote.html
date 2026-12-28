@@ -1,0 +1,68 @@
+<p>Servers and storage accounts open in a panel like any folder. Copy up and down with <span class="combo" data-keys="F5"></span>, move, rename, delete and make folders, or <span class="combo" data-keys="F4"></span> a file and every save goes straight back to the server.</p>
+
+<figure>
+    <img src="../screenshots/remote.png" alt="A website folder on the left and its S3 bucket in the right panel" width="1440" height="900">
+    <figcaption>A local folder on the left, its S3 bucket on the right.</figcaption>
+</figure>
+
+<h2>What you can connect to</h2>
+<table>
+    <thead><tr><th>Protocol</th><th>Notes</th></tr></thead>
+    <tbody>
+        <tr><td>SFTP</td><td>Password or private key (with passphrase). Host keys are checked on every connect</td></tr>
+        <tr><td>FTP, FTPS</td><td>Plain or over TLS</td></tr>
+        <tr><td>WebDAV</td><td>Over HTTP or HTTPS - Nextcloud, ownCloud, a NAS, or another ShinyCommander's <a href="sharing.html">shared folder</a></td></tr>
+        <tr><td>SMB</td><td>Network shares, mounted the way your OS does it, then opened like any drive</td></tr>
+        <tr><td>Amazon S3</td><td>And S3-compatible services: MinIO, Cloudflare R2, Wasabi, Backblaze B2</td></tr>
+        <tr><td>Azure Blob</td><td>A storage account's containers</td></tr>
+        <tr><td>Code hosting</td><td>GitHub, GitLab, Gitea and Azure DevOps - see <a href="hosting.html">Code hosting</a></td></tr>
+    </tbody>
+</table>
+
+<h2>Connections (Primary+K)</h2>
+<p><span class="combo" data-keys="Primary+K"></span> opens <strong>Connections</strong>. Saved connections are on one side. On the other are the file servers announcing themselves on your network (over Bonjour): NAS boxes, Macs and servers speaking SMB, SFTP, WebDAV or FTP.</p>
+<figure>
+    <img src="../screenshots/connections.png" alt="The Connections page" width="1440" height="900">
+</figure>
+<ul>
+    <li><strong>Open in panel</strong>, <strong>Edit</strong>, <strong>Disconnect</strong> or delete a saved connection. Deleting one forgets its password, and nothing on the server is touched.</li>
+    <li>Click a server found on the network to connect to it.</li>
+    <li><strong>Connect to Share…</strong> takes an SMB address like <code>smb://nas/media</code> or <code>\\nas\media</code>.</li>
+    <li>Saved connections also show up in the drive menu (<span class="combo" data-keys="Alt+F1"></span> / <span class="combo" data-keys="Alt+F2"></span>), beside your disks.</li>
+</ul>
+
+<h2>Adding a connection</h2>
+<p>Click <strong>New Connection</strong> and pick a protocol. Its fields follow:</p>
+<table>
+    <thead><tr><th>Field</th><th>For</th></tr></thead>
+    <tbody>
+        <tr><td>Name</td><td>Shown in the drive bar and the connections list</td></tr>
+        <tr><td>Server, Port</td><td>SFTP, FTP, WebDAV, SMB</td></tr>
+        <tr><td>Storage account</td><td>Azure Blob</td></tr>
+        <tr><td>Region, Endpoint</td><td>S3. Endpoint is only for S3-compatible services: MinIO, R2, Azurite…</td></tr>
+        <tr><td>User name, Password</td><td>Most protocols. Leave the password empty to be asked each time</td></tr>
+        <tr><td>Private key, Key passphrase</td><td>SFTP with a key, e.g. <code>~/.ssh/id_ed25519</code></td></tr>
+        <tr><td>Access key ID, Secret access key</td><td>S3. Leave them empty for a public bucket</td></tr>
+        <tr><td>Key, SAS or connection string</td><td>Azure Blob</td></tr>
+        <tr><td>Start folder</td><td>Where the panel opens</td></tr>
+    </tbody>
+</table>
+<p><strong>Test</strong> tries the connection before you save it.</p>
+<figure>
+    <img src="../screenshots/connection-edit.png" alt="Adding an SFTP connection with a private key" width="1440" height="900">
+</figure>
+
+<h2>Passwords and keys</h2>
+<p>Passwords, secret keys and tokens are kept in your OS keychain: macOS Keychain, Windows Credential Manager or the Linux Secret Service. They're never in a settings file. <strong>Forget saved password</strong> on a connection removes it from the keychain.</p>
+
+<h2>Buckets and containers</h2>
+<p>A storage account's buckets (S3) or containers (Azure) are its top-level folders. <span class="combo" data-keys="F7"></span> there makes a new bucket, and deleting one removes it.</p>
+
+<h2>Good to know</h2>
+<ul>
+    <li><strong>Moves on one server are renames.</strong> Nothing comes down and goes back up.</li>
+    <li><strong>Copies between servers</strong> work too, SFTP to S3 for example. The files pass through your computer.</li>
+    <li><strong>Editing</strong> a remote file (<span class="combo" data-keys="F4"></span>) edits a local copy and uploads every save.</li>
+    <li>Uploads and downloads are <a href="operations.html#background-jobs">background jobs</a>, with progress and Stop.</li>
+    <li>Branch view and the system file manager work on local folders only.</li>
+</ul>

@@ -1,0 +1,58 @@
+<p>Everything happens in one window. From the top down: the ribbon, the two panels, and a bottom bar with the command line and the F-key captions.</p>
+
+<figure>
+    <img src="../screenshots/main.png" alt="The main window" width="1440" height="900">
+</figure>
+
+
+<ul class="callouts">
+    <li><strong>Ribbon tabs</strong>: Files, Selection, View, Go, Tools and Git</li>
+    <li><strong>Command row</strong>: the active tab's commands</li>
+    <li><strong>Search box</strong>: the command palette (<span class="combo" data-keys="Primary+P"></span>)</li>
+    <li><strong>Folder tabs</strong> on top of each panel</li>
+    <li><strong>Path row</strong>: back, forward, up and breadcrumbs</li>
+    <li><strong>Pane toolbar</strong>: the git branch and your own buttons</li>
+    <li><strong>File list</strong>, with the cursor and marked files</li>
+    <li><strong>Footer</strong>: selection totals and free space</li>
+    <li><strong>Command line</strong> and the <strong>F-key bar</strong></li>
+</ul>
+
+<h2>The ribbon</h2>
+<p>The segmented control at the top switches the ribbon tab, and the slim row under it holds that tab's commands. Each button's tooltip shows its shortcut.</p>
+<table>
+    <thead><tr><th>Tab</th><th>What's on it</th></tr></thead>
+    <tbody>
+        <tr><td>Files</td><td>Copy, Move, Delete, Jobs · New Folder, New File, Rename · View, Edit, Terminal, Reveal · Pack, Unpack · Share, Serve Folder, Sharing · Copy Paths, Name to Cmd · Folder Size</td></tr>
+        <tr><td>Selection</td><td>Select All, Unselect All, Invert · Select Group, Unselect Group, Same Extension</td></tr>
+        <tr><td>View</td><td>Reread, Hidden Files, Branch View, Quick Filter · Thumbnails, Details, Columns, Folder Setup, Folder Tree · Preview, Stack Panels, Swap, Target = Source · New Tab, Close Tab, Next Tab</td></tr>
+        <tr><td>Go</td><td>Back, Forward, Parent · Home, Root, Hotlist · Left Drive, Right Drive, Other Panel · Connect</td></tr>
+        <tr><td>Tools</td><td>Find Files · Multi-Rename · Sync Dirs, Compare Files · Settings, Keyboard Help, Check for Updates</td></tr>
+        <tr><td>Git</td><td>Commit, Show Changes · Pull, Push, Fetch · Switch Branch · Pull Requests, Open on Web, Clone</td></tr>
+    </tbody>
+</table>
+<p>Toggles such as Hidden Files, Thumbnails, Folder Tree and Preview stay pressed while they're on, for the panel you're in.</p>
+
+<h2>The panels</h2>
+<p>Each panel shows one folder. The <strong>active</strong> panel has a blue ring and a solid blue cursor row. The other panel's cursor is a soft tint. <span class="combo" data-keys="Tab"></span> switches between them, and so does clicking in a panel.</p>
+<ul>
+    <li><strong>Side by side or stacked</strong>: <span class="combo" data-keys="Primary+Shift+L"></span> stacks the panels top and bottom, which leaves room for more columns.</li>
+    <li><strong>Swap</strong> the two panels' folders with <span class="combo" data-keys="Primary+U"></span>.</li>
+    <li><strong>Target = Source</strong> (<span class="combo" data-keys="Primary+Period"></span>) opens the active panel's folder in the other panel too.</li>
+    <li>Both panels' folders, tabs and views come back the next time you launch.</li>
+</ul>
+
+<h2>Folder tabs</h2>
+<p>Each panel has its own row of tabs, with a badge counting the marked files. Right-click a tab to lock, rename, colour or give it an icon. See <a href="navigation.html#tabs">Tabs</a>.</p>
+
+<h2>The path row</h2>
+<p>Back, forward and up buttons, then the folder's path as <strong>breadcrumbs</strong>, with the current folder in bold. Click a crumb to go there, or its <code>›</code> to drop down the folders inside it. The pencil turns the trail into a box you can type a path into.</p>
+<p>Inside a git repository, a chip shows the branch, how far you're ahead or behind, and how many files changed. See <a href="git.html">Git in the panels</a>. The buttons after it are your own: right-click the path row to choose them.</p>
+
+<h2>The footer</h2>
+<p>Under each panel: the size and count of the marked files out of the whole folder, and a meter with the drive's free space.</p>
+
+<h2>The bottom bar</h2>
+<p>On the left is the <strong>command line</strong>. Start typing anywhere and it goes there. <code>cd</code> moves the panel, and anything else runs in your shell. See <a href="command-line.html">Command line &amp; palette</a>. On the right are the <strong>F-key captions</strong>. They're buttons too, so you can click them.</p>
+
+<h2>Background jobs</h2>
+<p>Long copies, moves, deletes, packs and unpacks run in the background, and a jobs pane slides up under the panels while they run. <span class="combo" data-keys="Primary+J"></span> shows or hides it. See <a href="operations.html#background-jobs">Background jobs</a>.</p>

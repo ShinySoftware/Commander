@@ -1,0 +1,46 @@
+<h2>Is it really free?</h2>
+<p>Yes. ShinyCommander is free and open source. The code is on <a href="https://github.com/ShinySoftware/Commander">GitHub</a>.</p>
+
+<h2>macOS keeps asking for permission</h2>
+<p>macOS asks once for each protected place: Desktop, Documents, Downloads, removable drives and network volumes. Allow it each time, or give ShinyCommander <strong>Full Disk Access</strong> in System Settings → Privacy &amp; Security → Full Disk Access, and the questions stop.</p>
+
+<h2>Windows says it "protected your PC"</h2>
+<p>The installer isn't code-signed yet, so SmartScreen warns about it. Click <strong>More info → Run anyway</strong>. Check the download against <code>SHA256SUMS.txt</code> on the release page if you'd like to be sure. See <a href="install.html#windows">Install</a>.</p>
+
+<h2>Does it run on Intel Macs?</h2>
+<p>The released Mac build is for Apple silicon only. You can build an Intel copy from source.</p>
+
+<h2>What's different between the platforms?</h2>
+<table>
+    <thead><tr><th>Feature</th><th>macOS</th><th>Windows</th><th>Linux</th></tr></thead>
+    <tbody>
+        <tr><td>Everything on these pages, unless listed here</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Word, Excel and PowerPoint previews</td><td>Yes</td><td>Yes</td><td>-</td></tr>
+        <tr><td>Dragging files in and out of the panels</td><td>Yes</td><td>-</td><td>-</td></tr>
+        <tr><td>Share sheet</td><td>AirDrop, Mail…</td><td>Nearby Share, apps</td><td>-</td></tr>
+        <tr><td>Updates itself</td><td>Yes</td><td>-</td><td>-</td></tr>
+        <tr><td>Copy and move with Finder</td><td>Yes</td><td>-</td><td>-</td></tr>
+    </tbody>
+</table>
+<p>Git in the panels needs <code>git</code> installed, on any platform.</p>
+
+<h2>I double-clicked a .docx and it opened in Word - I wanted to look inside</h2>
+<p>That's by design: Enter and double-click open a file in its own app. To go inside a zip-based file (docx, xlsx, apk, jar…) as an archive, press <span class="combo" data-keys="Primary+PageDown"></span>.</p>
+
+<h2>Typing a letter didn't jump to the file</h2>
+<p>Typing goes to the command line. To narrow the list down, use the quick filter (<span class="combo" data-keys="Primary+F"></span>), or find a file in the command palette (<span class="combo" data-keys="Primary+P"></span>).</p>
+
+<h2>A copy is running - can I quit?</h2>
+<p>You can, but the app asks first, because quitting stops every running job. Open the jobs pane (<span class="combo" data-keys="Primary+J"></span>) to see what's left.</p>
+
+<h2>Is my server password safe?</h2>
+<p>Passwords, secret keys and tokens go to the OS keychain: macOS Keychain, Windows Credential Manager or the Linux Secret Service. They're never written to a settings file. SFTP host keys are checked on every connect.</p>
+
+<h2>Can people reach my shared folder from the internet?</h2>
+<p>Only if you open the public address in the Sharing window, and only for shares that need a key. Shares without a key stay on your network. Closing the app ends every share. See <a href="sharing.html">Sharing</a>.</p>
+
+<h2>How do I change the language?</h2>
+<p>Settings → Appearance → <strong>Language</strong>: English, French or Spanish, or follow the system. It applies on the next launch.</p>
+
+<h2>I found a bug</h2>
+<p>Please <a href="https://github.com/ShinySoftware/Commander/issues">open an issue</a> with what you did, what you expected, and your platform and version (Settings → About).</p>

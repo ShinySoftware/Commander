@@ -1,0 +1,81 @@
+<p>You can get anywhere without the mouse. This page covers moving the cursor and changing folders, then tabs, drives, the hotlist and the folder tree.</p>
+
+<h2>The cursor</h2>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Up"></span> <span class="combo" data-keys="Down"></span></td><td>Move the cursor</td></tr>
+        <tr><td><span class="combo" data-keys="PageUp"></span> <span class="combo" data-keys="PageDown"></span></td><td>A page at a time</td></tr>
+        <tr><td><span class="combo" data-keys="Home"></span> <span class="combo" data-keys="End"></span></td><td>First and last item</td></tr>
+        <tr><td><span class="combo" data-keys="Left"></span> <span class="combo" data-keys="Right"></span></td><td>Previous and next tile, in thumbnail view</td></tr>
+        <tr><td><span class="combo" data-keys="Tab"></span></td><td>Switch to the other panel</td></tr>
+    </tbody>
+</table>
+<p>To jump to a file, type the start of its name in the <a href="#quick-filter">quick filter</a>. Plain typing goes to the command line.</p>
+
+<h2>Opening things</h2>
+<p><span class="combo" data-keys="Enter"></span> (or a double-click) opens what's under the cursor:</p>
+<ul>
+    <li>a <strong>folder</strong> goes in;</li>
+    <li>an <strong>archive</strong> (zip, 7z, tar…) goes in too, like a folder - see <a href="archives.html">Archives</a>;</li>
+    <li>a <strong>file</strong> opens in its default app. When no app claims it, you're asked which app to use.</li>
+</ul>
+<p>Word, Excel, PowerPoint, OpenDocument and EPUB files are zips underneath, but Enter opens them in their app. To look inside one as an archive, press <span class="combo" data-keys="Primary+PageDown"></span>.</p>
+
+<h2>Going up and back</h2>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Backspace"></span> or <span class="combo" data-keys="Primary+PageUp"></span></td><td>Parent folder - the cursor lands on the folder you came from</td></tr>
+        <tr><td><span class="combo" data-keys="Alt+Left"></span> / <span class="combo" data-keys="Alt+Right"></span></td><td>Back and forward through the panel's history</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Backslash"></span></td><td>The root of the drive</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Shift+H"></span></td><td>Your home folder</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Right"></span> / <span class="combo" data-keys="Primary+Left"></span></td><td>Open the folder under the cursor in the other panel</td></tr>
+    </tbody>
+</table>
+
+<h2>Breadcrumbs</h2>
+<p>The path row is a trail of breadcrumbs. Click a crumb to go there, or the <code>›</code> after it to see the folders inside it and pick one. To type a path, click the pencil at the end of the trail. Enter goes there and Escape backs out.</p>
+<figure>
+    <img src="../screenshots/breadcrumbs.png" alt="A breadcrumb dropdown listing the folders inside src" width="1440" height="900">
+    <figcaption>A crumb's dropdown lists the folders inside it.</figcaption>
+</figure>
+
+<h2>Tabs</h2>
+<p>Each panel keeps its own tabs. They come back on the next launch with their folders, locks, names, colours and icons.</p>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Primary+T"></span></td><td>New tab on the same folder</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+W"></span></td><td>Close the tab</td></tr>
+        <tr><td><span class="combo" data-keys="Ctrl+Tab"></span> / <span class="combo" data-keys="Ctrl+Shift+Tab"></span></td><td>Next and previous tab</td></tr>
+    </tbody>
+</table>
+<p><strong>Right-click a tab</strong> for its menu:</p>
+<ul>
+    <li><strong>Lock tab</strong>: the tab stays on its folder. Going anywhere else opens a new tab, and a locked tab can't be closed until you unlock it. A padlock marks it.</li>
+    <li><strong>Rename tab…</strong>: give it a name of its own, instead of the folder's.</li>
+    <li><strong>Colour</strong> and <strong>Icon</strong>: pick one from the swatches and line icons.</li>
+</ul>
+<p>Your Home, Desktop, Documents and Downloads folders, and cloud folders, start out as locked tabs. When there are more tabs than fit, the row scrolls and fades out at the edge. You can turn tabs off in Settings.</p>
+<figure>
+    <img src="../screenshots/tab-menu.png" alt="The tab menu with lock, rename, colours and icons" width="1440" height="900">
+</figure>
+
+<h2>Drives</h2>
+<p><span class="combo" data-keys="Alt+F1"></span> and <span class="combo" data-keys="Alt+F2"></span> open the drive menu for the left and right panel. It lists your disks and volumes, plus your saved <a href="remote.html">server connections</a>.</p>
+
+<h2>The hotlist</h2>
+<p><span class="combo" data-keys="Primary+D"></span> opens the directory hotlist: your favourite folders, one keystroke away. Add the current folder from the same menu.</p>
+
+<h2>The folder tree</h2>
+<p><span class="combo" data-keys="Primary+F8"></span> shows a folder tree beside the active panel's list. It follows the panel's folder, and you can drag its edge to resize it. Each panel has its own tree.</p>
+
+<h2>Quick filter</h2>
+<p><span class="combo" data-keys="Primary+F"></span> filters the panel to the names that match what you type. Escape clears it.</p>
+
+<h2>Branch view</h2>
+<p><span class="combo" data-keys="Primary+B"></span> flattens the folder: every file in every subfolder, in one list. It's handy for finding the biggest file in a tree, or for marking all the images under a folder at once. It works on local folders only.</p>
+
+<h2>Hidden files</h2>
+<p><span class="combo" data-keys="Primary+H"></span> shows or hides hidden files in the active panel. Settings has the default.</p>

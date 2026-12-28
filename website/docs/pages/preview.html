@@ -1,0 +1,67 @@
+<p>There are three ways to look at a file without leaving the app: the <strong>preview panel</strong> follows the cursor, the <strong>lister</strong> (<span class="combo" data-keys="F3"></span>) opens one file full-window, and the <strong>editors</strong> (<span class="combo" data-keys="F4"></span>) change it.</p>
+
+<h2>The preview panel</h2>
+<p><span class="combo" data-keys="Ctrl+Q"></span> opens a third pane beside or under both file panels. It shows whatever is under the cursor and follows as you move. It works inside archives and on servers too.</p>
+<figure>
+    <img src="../screenshots/office-preview.png" alt="A Word document in the preview panel" width="1440" height="900">
+</figure>
+<table>
+    <thead><tr><th>File</th><th>Preview</th></tr></thead>
+    <tbody>
+        <tr><td>Images</td><td>The picture, with camera and date taken</td></tr>
+        <tr><td>Audio &amp; video</td><td>A player, with title and artist from the tags. Nothing plays until you press play</td></tr>
+        <tr><td>Word, Excel, PowerPoint</td><td>The document, read-only, so a stray key never changes a thing (not on Linux)</td></tr>
+        <tr><td>PDF</td><td>The pages</td></tr>
+        <tr><td>Markdown</td><td>Rendered</td></tr>
+        <tr><td>HTML</td><td>Rendered with scripts off. Links open in your browser</td></tr>
+        <tr><td>SQLite</td><td>Its tables and their first rows</td></tr>
+        <tr><td>Folders</td><td>A size summary</td></tr>
+        <tr><td>Anything else</td><td>Text, or hex for binary files</td></tr>
+    </tbody>
+</table>
+<ul>
+    <li>Dock it <strong>right of</strong> or <strong>under</strong> the panels with its dock button, and drag the edge to resize it. Both are remembered.</li>
+    <li>Each previewer can be switched off in Settings → <strong>Previewers</strong>.</li>
+</ul>
+<figure>
+    <img src="../screenshots/media-preview.png" alt="A song in the preview panel" width="1440" height="900">
+</figure>
+
+<h2>The lister (F3)</h2>
+<p><span class="combo" data-keys="F3"></span> opens the file under the cursor full-window: text, hex, images or rendered Markdown, including files inside archives.</p>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><kbd>1</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Text, hex and Markdown modes</td></tr>
+        <tr><td><kbd>W</kbd></td><td>Word wrap</td></tr>
+        <tr><td><kbd>N</kbd> / <kbd>P</kbd></td><td>Next and previous file in the folder</td></tr>
+        <tr><td><span class="combo" data-keys="Escape"></span></td><td>Back to the panels</td></tr>
+    </tbody>
+</table>
+<figure>
+    <img src="../screenshots/viewer.png" alt="The lister showing rendered Markdown" width="1440" height="900">
+</figure>
+
+<h2>The editors (F4)</h2>
+<p><span class="combo" data-keys="F4"></span> picks the editor that understands the file. For a file in an archive or on a server, it edits a copy, and every save is written back where the file came from.</p>
+
+<h3>Databases</h3>
+<p>F4 on a SQLite file (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>) opens a database workbench. The file's header is checked, so a <code>Thumbs.db</code> still opens as text.</p>
+<ul>
+    <li><strong>Data</strong>: the rows a page at a time. Click a row to edit it in place, insert with a form, delete with a confirm.</li>
+    <li><strong>Schema</strong>: a table designer for columns, types, keys, defaults and foreign keys. Where SQLite can't ALTER, the app does the create-copy-drop rebuild for you, and keeps the rows, indexes and triggers. You can also edit any CREATE statement.</li>
+    <li><strong>Diagram</strong>: every table and foreign key. Drag from one table to another to add a key, or select a line to drop it.</li>
+    <li><strong>SQL</strong>: run anything.</li>
+</ul>
+<figure>
+    <img src="../screenshots/database.png" alt="The database editor's diagram" width="1280" height="780">
+</figure>
+
+<h3>Photo metadata</h3>
+<p>F4 on a JPEG opens its EXIF: title, description, keywords, author, copyright, date taken, camera and GPS location, with every other tag listed below. Only the metadata is rewritten, and the picture stays byte for byte what it was. <strong>Remove location</strong> or <strong>strip everything</strong> before you share a photo.</p>
+<figure>
+    <img src="../screenshots/photo-metadata.png" alt="A photo beside its metadata" width="1280" height="780">
+</figure>
+
+<h3>Markdown and text</h3>
+<p>Markdown files open in an editor with a live preview. Other text files open in the built-in text editor, or in your own editor if you've chosen one in Settings → <strong>External editor (F4)</strong>.</p>

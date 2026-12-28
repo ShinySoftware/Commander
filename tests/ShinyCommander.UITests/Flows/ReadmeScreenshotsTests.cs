@@ -175,6 +175,8 @@ public class ReadmeScreenshotsTests(AppFixture fixture) : UiTest(fixture)
 
         await this.App.Navigate(views, "right");
         await this.App.Cursor("README.md", "left");
+        // the same window in light and dark, for the website's light / dark slider
+        await this.Shot("light");
         await this.Fixture.Client.SetThemeAsync(Microsoft.Maui.DevFlow.Driver.DevFlowTheme.Dark);
         try
         {

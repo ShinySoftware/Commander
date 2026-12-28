@@ -1,0 +1,49 @@
+<p>Walk into a git repository and the panel tells you where you stand: the branch, whether you're ahead or behind, and which files changed. The <strong>Git</strong> ribbon tab does the rest. You need <code>git</code> installed, and it's desktop only.</p>
+
+<figure>
+    <img src="../screenshots/git.png" alt="The Git ribbon tab over a repository" width="1440" height="900">
+</figure>
+
+<h2>The branch chip</h2>
+<p>Inside a work tree, a chip on the path row shows:</p>
+<ul>
+    <li>the <strong>branch</strong> (or <em>detached</em>);</li>
+    <li>commits <strong>ahead / behind</strong> its upstream;</li>
+    <li>the number of <strong>changed files</strong>.</li>
+</ul>
+<p>Click it to switch branch.</p>
+
+<h2>Badges</h2>
+<p>Every changed row wears a badge:</p>
+<table>
+    <thead><tr><th>Badge</th><th>Means</th></tr></thead>
+    <tbody>
+        <tr><td><strong>M</strong></td><td>Modified</td></tr>
+        <tr><td><strong>A</strong></td><td>Added</td></tr>
+        <tr><td><strong>U</strong></td><td>Untracked - new, not tracked yet</td></tr>
+        <tr><td><strong>R</strong></td><td>Renamed</td></tr>
+        <tr><td><strong>D</strong></td><td>Deleted</td></tr>
+        <tr><td><strong>!</strong></td><td>Merge conflict</td></tr>
+    </tbody>
+</table>
+<p>A folder gets a dot when something inside it changed.</p>
+
+<h2>The Git tab</h2>
+<table>
+    <thead><tr><th>Command</th><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td>Commit…</td><td><span class="combo" data-keys="Primary+Alt+C"></span></td><td>Commits the marked files, or every change when nothing is marked. Type what changed and why</td></tr>
+        <tr><td>Show Changes</td><td><span class="combo" data-keys="Primary+Alt+D"></span></td><td>The diff of the file under the cursor</td></tr>
+        <tr><td>Pull, Push, Fetch</td><td></td><td>Against the branch's upstream, as background jobs</td></tr>
+        <tr><td>Switch Branch…</td><td><span class="combo" data-keys="Primary+Alt+B"></span></td><td>Pick a branch, or <strong>New branch…</strong> to start one at the current commit</td></tr>
+        <tr><td>Pull Requests</td><td><span class="combo" data-keys="Primary+Alt+G"></span></td><td>The <a href="hosting.html#pull-requests">Code Hosting</a> page for this repository</td></tr>
+        <tr><td>Open on Web</td><td></td><td>The file, folder or repository under the cursor, on its website</td></tr>
+        <tr><td>Clone…</td><td></td><td>See below</td></tr>
+    </tbody>
+</table>
+
+<h2>Cloning</h2>
+<p><strong>Clone…</strong> opens a page listing every repository of every <a href="hosting.html">code hosting account</a> you've added. Type to filter, pick one, and it's cloned into the other panel's folder. You can add an account right there. <strong>Clone from URL…</strong> takes any URL: if it's on a saved account's server, that account's token is used.</p>
+<figure>
+    <img src="../screenshots/clone.png" alt="The Clone page" width="1440" height="900">
+</figure>

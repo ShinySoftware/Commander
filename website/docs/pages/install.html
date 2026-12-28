@@ -1,0 +1,42 @@
+<p>Every release is on the <a href="https://github.com/ShinySoftware/Commander/releases">GitHub releases page</a>, with a <code>SHA256SUMS.txt</code> to check your download against. The <a href="../#download">Download button</a> on the home page picks the right file for your computer.</p>
+
+<h2>macOS</h2>
+<p>The Mac build is for <strong>Apple silicon</strong> (M1 and later). It's signed with a Developer ID and notarized by Apple, so it opens without warnings.</p>
+<ol class="steps">
+    <li>Download <code>ShinyCommander-&lt;version&gt;-macos-arm64.zip</code>.</li>
+    <li>Open the zip and drag <strong>ShinyCommander.app</strong> into your <strong>Applications</strong> folder.</li>
+    <li>Open it from Applications or Spotlight.</li>
+</ol>
+<p>The first time the app goes into a protected folder (Desktop, Documents, Downloads or an external drive), macOS asks whether to allow it. Say yes, or grant <strong>Full Disk Access</strong> in System Settings → Privacy &amp; Security to skip the questions.</p>
+
+<h3>Updates</h3>
+<p>The Mac app checks for a new release at launch and every ten minutes after that, or straight away from <strong>Tools → Check for Updates</strong> or Settings → About. When one is out, a window shows the notes of every release since yours. <strong>Install</strong> downloads it and restarts the app as the new version. <strong>Don't show again</strong> skips that release.</p>
+
+<h2>Windows</h2>
+<p>There are installers for <strong>x64</strong> and <strong>Arm64</strong>: <code>ShinyCommander-&lt;version&gt;-windows-x64-setup.exe</code> or <code>…-arm64-setup.exe</code>. The installer is per-user. It goes into <code>%LOCALAPPDATA%\Programs\ShinyCommander</code> and doesn't need an administrator. .NET is bundled, so there's nothing else to install.</p>
+<div class="warn"><p>The installer isn't code-signed yet, so Microsoft Defender SmartScreen may say it "protected your PC". Click <strong>More info → Run anyway</strong>. You can check the file against <code>SHA256SUMS.txt</code> first.</p></div>
+<p>To update, run the newer installer over the old one: your settings stay. Windows doesn't update itself yet, so watch the releases page.</p>
+
+<h2>Linux</h2>
+<p>There are <code>.deb</code> and <code>.rpm</code> packages for <strong>x64</strong> and <strong>Arm64</strong>. The app is self-contained in <code>/opt/shinycommander</code>, with a <code>shinycommander</code> command and a menu entry. It needs GTK 4, GdkPixbuf and ICU, which the package pulls in.</p>
+<pre><code><span class="c"># Debian, Ubuntu and friends</span>
+sudo apt install ./ShinyCommander-&lt;version&gt;-linux-x64.deb
+
+<span class="c"># Fedora, openSUSE and friends</span>
+sudo dnf install ./ShinyCommander-&lt;version&gt;-linux-x64.rpm
+
+<span class="c"># then</span>
+shinycommander</code></pre>
+<p>To update, install the newer package the same way.</p>
+
+<h2>Building from source</h2>
+<p>You'll need the .NET 11 SDK and its MAUI workloads. Clone <a href="https://github.com/ShinySoftware/Commander">the repository</a>, then:</p>
+<pre><code><span class="c"># macOS (native AppKit)</span>
+dotnet build src/ShinyCommander.MacOS
+
+<span class="c"># Linux (GTK 4)</span>
+dotnet run --project src/ShinyCommander.Linux
+
+<span class="c"># Windows</span>
+dotnet build src/ShinyCommander.Windows</code></pre>
+<p>The README covers the details: the tests, the UI test suite and the layout of the code.</p>

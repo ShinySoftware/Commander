@@ -1,0 +1,27 @@
+<p>There are two places to type. The <strong>command line</strong> at the bottom runs shell commands in the panel's folder. The <strong>command palette</strong> finds any ShinyCommander command by name.</p>
+
+<h2>The command palette</h2>
+<p><span class="combo" data-keys="Primary+P"></span>, or a click in the search box at the top right, opens the palette. Type part of a command's name, such as "thumb", "sync" or "clone", and press <span class="combo" data-keys="Enter"></span> to run it. Every ribbon command is there, with its shortcut beside it, so it's also a good way to learn the keys.</p>
+<p>The last entry is always <strong>Find files named "…"</strong>: it starts a <a href="tools.html#find-files">file search</a> for whatever you typed.</p>
+
+<h2>The command line</h2>
+<p>Start typing anywhere in the main window and the text goes to the command line. Then:</p>
+<ul>
+    <li><code>cd folder</code> moves the active panel, the same as in a shell: <code>cd ..</code>, <code>cd ~/Projects</code>, <code>cd /var/log</code>.</li>
+    <li>Anything else runs in your system shell, in the active panel's folder. Its output streams into a console pane.</li>
+    <li><span class="combo" data-keys="Escape"></span> clears the line.</li>
+</ul>
+<p>The prompt on the left shows the folder it will run in.</p>
+
+<h3>Putting names on the line</h3>
+<table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tbody>
+        <tr><td><span class="combo" data-keys="Primary+Enter"></span></td><td>Puts the name under the cursor on the command line</td></tr>
+        <tr><td><span class="combo" data-keys="Primary+Shift+Enter"></span></td><td>Puts its full path on the command line</td></tr>
+    </tbody>
+</table>
+<p>So <code>git log -- </code> then <span class="combo" data-keys="Primary+Enter"></span> then <span class="combo" data-keys="Enter"></span> shows the history of the file under the cursor.</p>
+
+<h2>A real terminal</h2>
+<p>For anything interactive, <span class="combo" data-keys="Primary+O"></span> opens your terminal app in the active panel's folder.</p>
