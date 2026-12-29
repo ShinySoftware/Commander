@@ -25,6 +25,10 @@ public sealed class ForgeAccounts(RemoteConnections connections)
         return (fs as IForgeSession)?.Forge ?? throw new NotSupportedException($"{connection.Name} isn't a code hosting account");
     }
 
+    /// <summary>The panel path of a repository, branch or file on the account: <c>gh://me/owner/repo/branch/src/a.cs</c>.</summary>
+    public string? PathFor(RemoteConnection connection, ForgeLocation at)
+        => this.Provider(connection) is { } provider ? RemotePath.Normalize(connection.Root + provider.PathOf(at)) : null;
+
     /// <summary>The Authorization header git clones with for this account, or null without a saved token.</summary>
     public string? GitAuthorization(RemoteConnection connection)
         => connections.Sessions.Secrets.Get(connection.Id) is { Length: > 0 } token ? this.Provider(connection)?.GitAuthorization(connection, token) : null;

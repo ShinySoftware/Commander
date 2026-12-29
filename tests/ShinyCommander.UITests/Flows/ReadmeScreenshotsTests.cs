@@ -63,6 +63,13 @@ public class ReadmeScreenshotsTests(AppFixture fixture) : UiTest(fixture)
         await this.App.WaitFor(x => x.Page == "MainPage", "back on the main page", TimeSpan.FromSeconds(10));
     }
 
+    // out of a mode (code hosting, clone, connections) - back to the panel's files
+    async Task LeaveMode()
+    {
+        await this.Ui.Tap("ModeClose");
+        await this.App.WaitFor(x => x.Page == "MainPage" && x.Active.Mode == null, "back on the files", TimeSpan.FromSeconds(10));
+    }
+
     [Fact]
     public async Task Capture_readme_screenshots()
     {
@@ -329,18 +336,18 @@ public class ReadmeScreenshotsTests(AppFixture fixture) : UiTest(fixture)
         await this.Ui.Tap("ribbon-tab-files");
 
         await this.App.Command("Hosting");
-        await this.App.WaitFor(x => x.Page == "ForgePage", "the code hosting page", TimeSpan.FromSeconds(10));
+        await this.App.WaitFor(x => x.ModeShown("Forge"), "the code hosting page", TimeSpan.FromSeconds(10));
         await this.App.GitHubSample(1);
         await this.Ui.ById("ForgePatch");
-        await this.Shot("hosting", "ForgePage");
-        await this.Back();
+        await this.Shot("hosting");
+        await this.LeaveMode();
 
         await this.App.Command("GitClone");
-        await this.App.WaitFor(x => x.Page == "ClonePage", "the clone page", TimeSpan.FromSeconds(10));
+        await this.App.WaitFor(x => x.ModeShown("Clone"), "the clone page", TimeSpan.FromSeconds(10));
         await this.App.CloneSample();
         await this.Ui.ById("CloneRepo-shinyorg/commander");
-        await this.Shot("clone", "ClonePage");
-        await this.Back();
+        await this.Shot("clone");
+        await this.LeaveMode();
     }
 
     /// <summary>
@@ -380,7 +387,7 @@ public class ReadmeScreenshotsTests(AppFixture fixture) : UiTest(fixture)
 
             await this.App.Command("Connections");
             await Task.Delay(4500); // the Bonjour scan
-            await this.Shot("connections", "ConnectionsPage");
+            await this.Shot("connections");
 
             await this.Ui.Tap("NewConnection");
             await this.App.WaitFor(x => x.Page == "ConnectionEditPage", "the connection editor", TimeSpan.FromSeconds(10));
@@ -391,8 +398,8 @@ public class ReadmeScreenshotsTests(AppFixture fixture) : UiTest(fixture)
             await this.Ui.Fill(await this.Ui.ById("ConnStartPath"), "/var/www/site");
             await this.Shot("connection-edit", "ConnectionEditPage");
             await this.Ui.Tap("PageBack");
-            await this.App.WaitFor(x => x.Page == "ConnectionsPage", "back on Connections", TimeSpan.FromSeconds(10));
-            await this.Back();
+            await this.App.WaitFor(x => x.ModeShown("Connections"), "back on Connections", TimeSpan.FromSeconds(10));
+            await this.LeaveMode();
         }
         finally
         {

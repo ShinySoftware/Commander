@@ -435,9 +435,6 @@
   <data name="Main_CopiedFilesFormat" xml:space="preserve">
     <value>{0} copié(s) - collez-les dans le Finder, l'Explorateur ou sur le bureau</value>
   </data>
-  <data name="Main_CopyFilesOnlyLocal" xml:space="preserve">
-    <value>Seuls les fichiers de cet ordinateur peuvent aller dans le presse-papiers - copiez-les d'abord hors de l'archive ou du serveur</value>
-  </data>
   <data name="Key_CutFiles" xml:space="preserve">
     <value>Couper les fichiers pour les déplacer là où ils sont collés</value>
   </data>
@@ -3415,5 +3412,23 @@ Réessayez.</value>
   </data>
   <data name="Git_InitLocalOnly" xml:space="preserve">
     <value>Un dépôt ne peut être créé que dans un dossier local</value>
+  </data>
+  <data name="Main_PasteNothing" xml:space="preserve">
+    <value>Ce qui a été copié n'est plus là</value>
+  </data>
+  <data name="Forge_ShowInOtherPanel" xml:space="preserve">
+    <value>Afficher dans l'autre panneau</value>
+  </data>
+  <data name="Forge_CopyToOtherPanel" xml:space="preserve">
+    <value>Copier dans l'autre panneau</value>
+  </data>
+  <data name="Mode_Leave" xml:space="preserve">
+    <value>Retour aux fichiers</value>
+  </data>
+  <data name="Main_CopiedForPanelsFormat" xml:space="preserve">
+    <value>{0} copié(s) - collez-les dans un panneau ici : les autres apps reçoivent leurs chemins</value>
+  </data>
+  <data name="Main_CutForPanelsFormat" xml:space="preserve">
+    <value>{0} coupé(s) - collez-les dans un panneau ici pour les déplacer</value>
   </data>
 </root>

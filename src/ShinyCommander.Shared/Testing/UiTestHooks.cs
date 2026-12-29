@@ -86,15 +86,15 @@ public static class UiTestHooks
         });
         Map(ext, "github_sample", "Fill the open code hosting page with made-up pull requests and select one (no network): { tab = 0 }", (_, a) =>
         {
-            if (Shell.Current?.CurrentPage?.BindingContext is not ForgeViewModel vm)
-                throw new InvalidOperationException("the GitHub page isn't open");
+            if (OpenMode<ForgeViewModel>() is not { } vm)
+                throw new InvalidOperationException("code hosting isn't open in a panel or as a page");
             vm.ShowSample(a.TryGetProperty("detail", out var d) ? d.GetInt32() : 0);
             return Task.FromResult<object>(true);
         });
         Map(ext, "clone_sample", "Fill the open Clone page with made-up accounts and repositories (no network)", (_, _) =>
         {
-            if (Shell.Current?.CurrentPage?.BindingContext is not CloneViewModel vm)
-                throw new InvalidOperationException("the Clone page isn't open");
+            if (OpenMode<CloneViewModel>() is not { } vm)
+                throw new InvalidOperationException("Clone isn't open in a panel or as a page");
             vm.ShowSample();
             return Task.FromResult<object>(true);
         });
@@ -462,10 +462,20 @@ public static class UiTestHooks
 #endif
     }
 
+    // a mode shown in a panel (the active one first) - or, on a phone, the page it is
+    static T? OpenMode<T>() where T : class, IPanelMode
+    {
+        if (Shell.Current?.CurrentPage?.BindingContext is T page)
+            return page;
+        if (MainViewModel.Current is not { } main)
+            return null;
+        return new[] { main.ActivePanel, main.InactivePanel }.Select(x => x.ActiveTab?.Mode).OfType<T>().FirstOrDefault();
+    }
+
     static Task<object> DragFrom(MainViewModel main, JsonElement args)
     {
         var drag = PanelDragDrop.Current ?? throw new InvalidOperationException("drag and drop isn't attached");
-        return Task.FromResult<object>(drag.GetDragSource(WindowPoint(args)));
+        return Task.FromResult<object>(drag.GetDragSource(WindowPoint(args)).Select(x => x.Path).ToList());
     }
 
     static Task<object> DropAt(MainViewModel main, JsonElement args)
@@ -682,6 +692,8 @@ public static class UiTestHooks
         main.StackPanels = false;
         main.IsPathEditing = false;
         main.IsFilterEditing = false;
+        main.IsModeEditing = false;
+        Service<PanelClipboard>().Clear();
 
         main.Preview.IsOpen = false;
         main.Preview.Position = PreviewPosition.Right;
@@ -700,6 +712,7 @@ public static class UiTestHooks
             panel.ViewMode = PanelViewMode.Details;
             foreach (var t in panel.Tabs)
             {
+                t.LeaveMode();
                 t.IsLocked = false;
                 t.Alias = null;
                 t.ColorKey = null;
@@ -885,6 +898,7 @@ public static class UiTestHooks
         {
             isActive = p.IsActive,
             path = p.Path,
+            mode = p.Mode?.GetType().Name.Replace("ViewModel", String.Empty),
             viewMode = p.ViewMode.ToString(),
             showTree = p.ShowTree,
             treePath = p.TreePath,

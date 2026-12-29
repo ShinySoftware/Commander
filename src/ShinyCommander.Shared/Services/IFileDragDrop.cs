@@ -35,16 +35,29 @@ public interface IFileDragDrop
     bool Contains(VisualElement element, Point windowPoint);
 }
 
-/// <summary>The app's side of <see cref="IFileDragDrop"/>. Every call comes on the UI thread.</summary>
+/// <summary>
+/// Something dragged out of a panel. <see cref="Path"/> is any panel path; one not <see cref="OnDisk"/> (on a server,
+/// inside an archive) goes to other apps as a file promise - written where it's dropped, by <see
+/// cref="IFileDragDropHandler.ExportAsync"/> - and to the panels here as its path.
+/// </summary>
+public sealed record DragSourceItem(string Path, bool IsDirectory, bool OnDisk);
+
+/// <summary>The app's side of <see cref="IFileDragDrop"/>. Every call but <see cref="ExportAsync"/> comes on the UI thread.</summary>
 public interface IFileDragDropHandler
 {
     /// <summary>The mouse went down at the point and was dragged: the files to drag from there, or none for no drag.</summary>
-    IReadOnlyList<string> GetDragSource(Point windowPoint);
+    IReadOnlyList<DragSourceItem> GetDragSource(Point windowPoint);
+
+    /// <summary>
+    /// A dragged item that isn't on disk was dropped in another app: write it (a file, or a folder and everything in
+    /// it) to <paramref name="targetPath"/>, finishing when it's there. Called off the UI thread.
+    /// </summary>
+    Task ExportAsync(string path, string targetPath);
 
     /// <summary>A drag of ours ended somewhere outside the app - Finder may have moved the files away.</summary>
     void DragSourceEnded(IReadOnlyList<string> paths, DragOperations performed);
 
-    /// <summary>Files are over the point: what a drop there would do (None refuses it).</summary>
+    /// <summary>Files (any panel paths) are over the point: what a drop there would do (None refuses it).</summary>
     DragOperations DragOver(Point windowPoint, IReadOnlyList<string> paths, DragOperations allowed);
 
     /// <summary>The drag left the window, or was dropped and is done.</summary>

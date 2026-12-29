@@ -59,4 +59,28 @@ public class DropRulesTests
         DropRules.VolumeOf("/Volumes/USB2", mounts).ShouldBe("/Volumes/USB2");
         DropRules.VolumeOf("/Volumes/USB22/x", mounts).ShouldBe("/");
     }
+
+    [Fact]
+    public void On_one_server_it_moves()
+        => DropRules.Choose(["sftp://me@host/var/a.txt"], "sftp://me@host/srv", Both, targetOnDisk: false, sourcesOnDisk: false).ShouldBe(DragOperations.Move);
+
+    [Fact]
+    public void Between_servers_it_copies()
+        => DropRules.Choose(["sftp://me@host/var/a.txt"], "s3://work/bucket", Both, targetOnDisk: false, sourcesOnDisk: false).ShouldBe(DragOperations.Copy);
+
+    [Fact]
+    public void A_server_file_onto_the_disk_copies()
+        => DropRules.Choose(["sftp://me@host/var/a.txt"], P("tmp", "b"), Both, sourcesOnDisk: false).ShouldBe(DragOperations.Copy);
+
+    [Fact]
+    public void Out_of_an_archive_copies_even_on_one_volume()
+        => DropRules.Choose([P("tmp", "a.zip", "docs", "x.txt")], P("tmp", "b"), Both, sourcesOnDisk: false).ShouldBe(DragOperations.Copy);
+
+    [Fact]
+    public void A_server_folder_into_itself_is_refused()
+        => DropRules.CanDropInto(["sftp://me@host/var"], "sftp://me@host/var/www").ShouldBeFalse();
+
+    [Fact]
+    public void Back_into_the_same_server_folder_is_refused()
+        => DropRules.CanDropInto(["sftp://me@host/var/a.txt"], "sftp://me@host/var").ShouldBeFalse();
 }

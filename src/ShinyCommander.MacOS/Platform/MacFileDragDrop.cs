@@ -55,8 +55,9 @@ sealed class MacKeyModifiers : IKeyModifiers
 }
 
 /// <summary>
-/// File drag and drop on AppKit: a drag session of file URLs out of the panels (Finder, the Desktop, the Dock's
-/// Trash, the other panel), and a drop destination over the whole window for files coming in.
+/// File drag and drop on AppKit: a drag session out of the panels - file URLs for files on disk (Finder, the Desktop,
+/// the Dock's Trash, the other panel), file promises for ones on a server or in an archive (written where they're
+/// dropped) - and a drop destination over the whole window for files coming in.
 /// </summary>
 [Singleton]
 sealed class MacFileDragDrop : IFileDragDrop
@@ -80,6 +81,14 @@ sealed class MacFileDragDrop : IFileDragDrop
 sealed class MacDragDropWindow : IDisposable
 {
     internal const string FileUrlType = "public.file-url";
+
+    /// <summary>A panel path that isn't a file on disk (sftp://..., a path through a zip) - only our own panels read it.</summary>
+    internal const string PanelPathType = "org.shiny.commander.panel-path";
+
+    // file promises are written on this queue, not the main one: a download can take a while
+    internal static readonly NSOperationQueue PromiseQueue = new() { Name = "ShinyCommander file promises", MaxConcurrentOperationCount = 2 };
+
+    internal IFileDragDropHandler Handler => this.handler;
 
     // a press has to travel this far before it becomes a drag - a click wobbles a point or two
     const double DragThreshold = 4;
@@ -142,7 +151,7 @@ sealed class MacDragDropWindow : IDisposable
         content.Frame = drop.Bounds;
         content.AutoresizingMask = NSViewResizingMask.WidthSizable | NSViewResizingMask.HeightSizable;
         drop.AddSubview(content);
-        drop.RegisterForDraggedTypes([FileUrlType]);
+        drop.RegisterForDraggedTypes([FileUrlType, PanelPathType]);
         this.view = drop;
     }
 
@@ -174,31 +183,52 @@ sealed class MacDragDropWindow : IDisposable
 
     bool BeginDrag(CGPoint at, NSEvent e)
     {
-        var paths = this.handler.GetDragSource(new Point(at.X, at.Y));
-        if (paths.Count == 0 || this.view is not { } drop)
+        var sources = this.handler.GetDragSource(new Point(at.X, at.Y));
+        if (sources.Count == 0 || this.view is not { } drop)
             return false;
 
         var origin = drop.ConvertPointFromView(at, null);
-        var items = paths
-            .Select((path, i) =>
+        var items = sources
+            .Select((source, i) =>
             {
-                var item = new NSPasteboardItem();
-                item.SetStringForType(NSUrl.FromFilename(path).AbsoluteString!, FileUrlType);
-
-                var icon = NSWorkspace.SharedWorkspace.IconForFile(path);
+                var dragging = new NSDraggingItem(this.Writer(source));
+                var icon = Icon(source);
                 icon.Size = new CGSize(32, 32);
-                var dragging = new NSDraggingItem(item);
                 // fanned out a little under the pointer; AppKit groups them into a pile once it's moving
                 dragging.SetDraggingFrame(new CGRect(origin.X - 16 + i * 3, origin.Y - 16 - i * 3, 32, 32), icon);
                 return dragging;
             })
             .ToArray();
 
-        this.source = new MacDragSource(this, paths);
+        // only files on disk can have been moved away by Finder - the rest are written where they land
+        this.source = new MacDragSource(this, sources.Where(x => x.OnDisk).Select(x => x.Path).ToList());
         var session = drop.BeginDraggingSession(items, e, this.source);
         session.AnimatesToStartingPositionsOnCancelOrFail = true;
         session.DraggingFormation = NSDraggingFormation.Pile;
         return true;
+    }
+
+    // a file on disk is its URL; anything else, a promise for other apps and its path for our panels
+    INSPasteboardWriting Writer(DragSourceItem source)
+    {
+        if (!source.OnDisk)
+            return new PanelFilePromise(this, source);
+
+        var item = new NSPasteboardItem();
+        item.SetStringForType(NSUrl.FromFilename(source.Path).AbsoluteString!, FileUrlType);
+        return item;
+    }
+
+    static NSImage Icon(DragSourceItem source)
+    {
+        if (source.OnDisk)
+            return NSWorkspace.SharedWorkspace.IconForFile(source.Path);
+
+        var extension = Path.GetExtension(source.Path).TrimStart('.');
+        var type = source.IsDirectory
+            ? UniformTypeIdentifiers.UTTypes.Folder
+            : (extension.Length > 0 ? UniformTypeIdentifiers.UTType.CreateFromExtension(extension) : null) ?? UniformTypeIdentifiers.UTTypes.Data;
+        return NSWorkspace.SharedWorkspace.GetIcon(type);
     }
 
     internal void DragSourceEnded(MacDragSource ended, NSDragOperation operation)
@@ -206,8 +236,8 @@ sealed class MacDragDropWindow : IDisposable
         if (ReferenceEquals(this.source, ended))
             this.source = null;
 
-        // a drop on one of our panels has been handled already, as a job of ours
-        if (ended.DroppedInside)
+        // a drop on one of our panels has been handled already, as a job of ours; promises took care of themselves
+        if (ended.DroppedInside || ended.Paths.Count == 0)
             return;
 
         // Finder moves (or copies) the files itself; Trash is a move too
@@ -264,16 +294,24 @@ sealed class MacDragDropWindow : IDisposable
         _ => NSDragOperation.None
     };
 
+    // file URLs from anywhere, and the panel paths our own drags carry for what isn't on disk
     static IReadOnlyList<string> ReadFiles(INSDraggingInfo info)
     {
         var items = info.DraggingPasteboard?.PasteboardItems ?? [];
         return items
-            .Select(x => x.GetStringForType(FileUrlType))
-            .Where(x => !String.IsNullOrEmpty(x))
-            .Select(x => NSUrl.FromString(x!)?.FilePathUrl?.Path)
+            .Select(ReadPath)
             .Where(x => !String.IsNullOrEmpty(x))
             .Select(x => x!)
             .ToList();
+    }
+
+    static string? ReadPath(NSPasteboardItem item)
+    {
+        if (item.GetStringForType(PanelPathType) is { Length: > 0 } path)
+            return path;
+
+        var url = item.GetStringForType(FileUrlType);
+        return String.IsNullOrEmpty(url) ? null : NSUrl.FromString(url)?.FilePathUrl?.Path;
     }
 
     static double Distance(CGPoint a, CGPoint b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
@@ -340,4 +378,58 @@ sealed class DragDropView(MacDragDropWindow owner) : NSView
 
     static T With<T>(NativeHandle sender, Func<INSDraggingInfo, T> work, T fallback)
         => Runtime.GetINativeObject<INSDraggingInfo>(sender, false) is { } info ? work(info) : fallback;
+}
+
+/// <summary>
+/// Something dragged out of a panel that isn't a file on disk: to Finder (or any app taking file promises) it's
+/// written where it's dropped, as a job of ours; to our own panels it's its panel path, copied the usual way.
+/// </summary>
+sealed class PanelFilePromise : NSFilePromiseProvider
+{
+    readonly DragSourceItem source;
+
+    // AppKit holds its delegate weakly - the promise keeps it alive for as long as it is
+    readonly PanelFilePromiseWriter writer;
+
+    public PanelFilePromise(MacDragDropWindow owner, DragSourceItem source) : this(source, new PanelFilePromiseWriter(owner, source))
+    {
+    }
+
+    PanelFilePromise(DragSourceItem source, PanelFilePromiseWriter writer)
+        : base(source.IsDirectory ? UniformTypeIdentifiers.UTTypes.Folder.Identifier : UniformTypeIdentifiers.UTTypes.Data.Identifier, writer)
+    {
+        this.source = source;
+        this.writer = writer;
+    }
+
+    public override string[] GetWritableTypesForPasteboard(NSPasteboard pasteboard)
+        => [.. base.GetWritableTypesForPasteboard(pasteboard), MacDragDropWindow.PanelPathType];
+
+    public override NSObject GetPasteboardPropertyListForType(string type)
+        => type == MacDragDropWindow.PanelPathType ? new NSString(this.source.Path) : base.GetPasteboardPropertyListForType(type);
+}
+
+/// <summary>Writes a promised file (or folder) where it was dropped - on the promise queue, never the main thread.</summary>
+sealed class PanelFilePromiseWriter(MacDragDropWindow owner, DragSourceItem source) : NSObject, INSFilePromiseProviderDelegate
+{
+    public string GetFileNameForDestination(NSFilePromiseProvider filePromiseProvider, string fileType)
+        => ShinyCommander.Core.FileSystem.VirtualFileSystem.GetName(source.Path);
+
+    [Export("operationQueueForFilePromiseProvider:")]
+    public NSOperationQueue GetOperationQueue(NSFilePromiseProvider filePromiseProvider) => MacDragDropWindow.PromiseQueue;
+
+    public void WritePromiseToUrl(NSFilePromiseProvider filePromiseProvider, NSUrl url, Action<NSError?>? completionHandler)
+    {
+        NSError? error = null;
+        try
+        {
+            // the queue's thread waits: the promise is kept only once the file is there
+            owner.Handler.ExportAsync(source.Path, url.Path!).GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            error = new NSError(NSError.CocoaErrorDomain, (nint)NSCocoaError.FileWriteUnknown, NSDictionary.FromObjectAndKey(new NSString(ex.Message), NSError.LocalizedDescriptionKey));
+        }
+        completionHandler?.Invoke(error);
+    }
 }

@@ -31,6 +31,8 @@ public sealed class GitHubProvider(HttpMessageHandler? handler = null) : IForgeP
         return new ForgeLocation($"{at.Owner}/{at.Repo}", branch, branch == null ? null : at.File);
     }
 
+    public string PathOf(ForgeLocation at) => ForgePaths.OwnerRepo(at);
+
     public string? RepoFromRemote(RemoteConnection connection, string remoteUrl)
         => GitRemoteUrl.Parse(remoteUrl) is { Segments.Count: 2 } url && url.Host == GitHubClient.NormalizeHost(connection.Host)
             ? $"{url.Segments[0]}/{url.Segments[1]}"

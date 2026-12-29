@@ -29,6 +29,8 @@ public sealed class GiteaProvider(HttpMessageHandler? handler = null) : IForgePr
         return new ForgeLocation($"{at.Owner}/{at.Repo}", branch, branch == null ? null : at.File);
     }
 
+    public string PathOf(ForgeLocation at) => ForgePaths.OwnerRepo(at);
+
     /// <summary>
     /// Matched on the host name alone: ssh remotes usually go to another port than the web server. A server under a
     /// sub-path ("host/git") has that path in front of owner/repo in its https remotes.

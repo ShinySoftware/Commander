@@ -435,9 +435,6 @@
   <data name="Main_CopiedFilesFormat" xml:space="preserve">
     <value>{0} copiado(s): pégalos en el Finder, el Explorador o en el escritorio</value>
   </data>
-  <data name="Main_CopyFilesOnlyLocal" xml:space="preserve">
-    <value>Solo los archivos de este equipo pueden ir al portapapeles: cópialos antes fuera del archivo comprimido o del servidor</value>
-  </data>
   <data name="Key_CutFiles" xml:space="preserve">
     <value>Cortar archivos para moverlos donde se peguen</value>
   </data>
@@ -3415,5 +3412,23 @@ Inténtalo de nuevo.</value>
   </data>
   <data name="Git_InitLocalOnly" xml:space="preserve">
     <value>Solo se puede crear un repositorio en una carpeta local</value>
+  </data>
+  <data name="Main_PasteNothing" xml:space="preserve">
+    <value>Lo que se copió ya no está</value>
+  </data>
+  <data name="Forge_ShowInOtherPanel" xml:space="preserve">
+    <value>Mostrar en el otro panel</value>
+  </data>
+  <data name="Forge_CopyToOtherPanel" xml:space="preserve">
+    <value>Copiar al otro panel</value>
+  </data>
+  <data name="Mode_Leave" xml:space="preserve">
+    <value>Volver a los archivos</value>
+  </data>
+  <data name="Main_CopiedForPanelsFormat" xml:space="preserve">
+    <value>{0} copiado(s): pégalos en un panel de aquí; otras apps reciben sus rutas</value>
+  </data>
+  <data name="Main_CutForPanelsFormat" xml:space="preserve">
+    <value>{0} cortado(s): pégalos en un panel de aquí para moverlos</value>
   </data>
 </root>

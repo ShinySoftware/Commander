@@ -229,6 +229,113 @@ public sealed class VirtualFileSystem(RemoteSessions remote)
         return list;
     }
 
+    /// <summary>
+    /// The file or folder at any panel path - on disk, inside an archive or on a server - as a panel row would show
+    /// it; null when there's nothing there. How a path handed over by the clipboard or a drag becomes something to
+    /// copy, whatever kind of place it's in.
+    /// </summary>
+    public async Task<FileEntry?> GetEntryAsync(string path, CancellationToken ct = default)
+    {
+        if (RemotePath.IsRemote(path))
+            return await this.GetRemoteEntryAsync(RemotePath.Normalize(path), ct).ConfigureAwait(false);
+
+        // a file or folder on disk is a stat away - answered at once, so a paste starts its job before the key returns;
+        // only reading an archive's directory goes to the thread pool
+        var full = Normalize(path);
+        if (Directory.Exists(full))
+            return FileEntry.FromInfo(new DirectoryInfo(full));
+        if (File.Exists(full))
+            return FileEntry.FromInfo(new FileInfo(full));
+        return await Task.Run(() => this.GetLocalOrArchiveEntry(full), ct).ConfigureAwait(false);
+    }
+
+    /// <summary>The entries for <paramref name="paths"/>, in their order; the ones that aren't there are left out.</summary>
+    public async Task<IReadOnlyList<FileEntry>> GetEntriesAsync(IEnumerable<string> paths, CancellationToken ct = default)
+    {
+        var list = new List<FileEntry>();
+        foreach (var path in paths)
+        {
+            var entry = await this.GetEntryAsync(path, ct).ConfigureAwait(false);
+            if (entry != null)
+                list.Add(entry);
+        }
+        return list;
+    }
+
+    async Task<FileEntry?> GetRemoteEntryAsync(string path, CancellationToken ct)
+    {
+        var (fs, inner) = await remote.GetAsync(path, ct).ConfigureAwait(false);
+        var parent = RemotePath.GetParent(path);
+        if (parent == null)
+        {
+            // a connection's root is a folder, whatever the server says about "/"
+            return new FileEntry
+            {
+                Name = RemotePath.GetName(path),
+                FullPath = path,
+                IsDirectory = true,
+                Attributes = FileAttributes.Directory,
+                IsRemote = true
+            };
+        }
+
+        var item = await fs.GetItemAsync(inner, ct).ConfigureAwait(false);
+        return item == null ? null : FromRemote(parent, item);
+    }
+
+    FileEntry? GetLocalOrArchiveEntry(string path)
+    {
+        var full = Normalize(path);
+        if (Directory.Exists(full))
+            return FileEntry.FromInfo(new DirectoryInfo(full));
+        if (File.Exists(full))
+            return FileEntry.FromInfo(new FileInfo(full));
+
+        VfsLocation location;
+        try
+        {
+            location = this.Resolve(full);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return null;
+        }
+        if (!location.IsArchive || location.IsArchiveRoot)
+            return null;
+
+        using var reader = ArchiveReader.Open(location.ArchiveFile!);
+        var name = Path.GetFileName(full);
+        if (FindItem(reader, location.InnerPath) is { } file)
+        {
+            return new FileEntry
+            {
+                Name = name,
+                FullPath = full,
+                Size = file.Size,
+                Modified = file.Modified,
+                Attributes = FileAttributes.Normal,
+                UnixMode = file.Mode,
+                IsInArchive = true
+            };
+        }
+
+        // a folder: its own entry, or one implied by what's under it
+        var prefix = location.InnerPath + "/";
+        var below = reader.Items.Where(e => e.Key == location.InnerPath && e.IsDirectory || e.Key.StartsWith(prefix, StringComparison.Ordinal)).ToList();
+        if (below.Count == 0)
+            return null;
+
+        return new FileEntry
+        {
+            Name = name,
+            FullPath = full,
+            IsDirectory = true,
+            Modified = below.Max(x => x.Modified),
+            Attributes = FileAttributes.Directory,
+            IsInArchive = true
+        };
+    }
+
     /// <summary>Opens a file for reading regardless of whether it lives on disk or inside an archive.</summary>
     public Stream OpenRead(string path)
     {

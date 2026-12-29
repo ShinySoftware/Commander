@@ -1,4 +1,5 @@
 using ShinyCommander.Core.Remote;
+using ShinyCommander.Core.GitHub;
 
 namespace ShinyCommander.Core.Forges.GitLab;
 
@@ -25,6 +26,15 @@ public sealed class GitLabProvider(HttpMessageHandler? handler = null) : IForgeP
             return null;
         var branch = at.Level == GitLabLevel.Project ? null : at.Branch;
         return new ForgeLocation(at.FullPath, branch, branch == null ? null : at.File);
+    }
+
+    // "group/sub/project": the groups are one segment, with "∕" for their slashes
+    public string PathOf(ForgeLocation at)
+    {
+        var slash = at.Repo.LastIndexOf('/');
+        var ns = slash < 0 ? at.Repo : at.Repo[..slash];
+        var project = slash < 0 ? String.Empty : at.Repo[(slash + 1)..];
+        return ForgePaths.Join(GitHubPath.EncodeBranch(ns), project, at);
     }
 
     public string? RepoFromRemote(RemoteConnection connection, string remoteUrl)

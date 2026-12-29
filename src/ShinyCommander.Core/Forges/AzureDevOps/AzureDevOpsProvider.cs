@@ -40,6 +40,9 @@ public sealed class AzureDevOpsProvider(HttpMessageHandler? handler = null) : IF
         return new ForgeLocation(at.RepoName, branch, branch == null ? null : at.File);
     }
 
+    // "project/repo" - the same two levels as GitHub's owner and repository
+    public string PathOf(ForgeLocation at) => ForgePaths.OwnerRepo(at);
+
     /// <summary>
     /// https://dev.azure.com/{org}/{project}/_git/{repo} (with or without "{org}@"), git@ssh.dev.azure.com:v3/{org}/{project}/{repo},
     /// https://{org}.visualstudio.com/[DefaultCollection/]{project}/_git/{repo}, or a Server's https://host/{collection}/{project}/_git/{repo} -

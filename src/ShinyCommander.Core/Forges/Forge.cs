@@ -237,6 +237,12 @@ public interface IForgeProvider : Remote.IRemoteProvider
     ForgeLocation? Locate(string innerPath);
 
     /// <summary>
+    /// The inner panel path of a repository, branch or file - <see cref="Locate"/> the other way round. With no branch
+    /// it's the repository (its branches), and a file needs a branch.
+    /// </summary>
+    string PathOf(ForgeLocation at);
+
+    /// <summary>
     /// The repository a git remote names, when it's on this connection's server - "https://host/a/b.git",
     /// "git@host:a/b.git" and the forge's own forms. Null for another server or a URL it can't read.
     /// </summary>
@@ -288,4 +294,30 @@ public sealed record GitRemoteUrl(string Host, IReadOnlyList<string> Segments)
 
     public static string Basic(string user, string password)
         => "basic " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(user + ":" + password));
+}
+
+/// <summary>Builds the inner panel paths of forge connections (<see cref="IForgeProvider.PathOf"/>).</summary>
+public static class ForgePaths
+{
+    /// <summary>"/owner/repo[/branch[/file]]" for a repository named "owner/repo".</summary>
+    public static string OwnerRepo(ForgeLocation at)
+    {
+        var slash = at.Repo.IndexOf('/');
+        return slash < 0 ? Join(at.Repo, String.Empty, at) : Join(at.Repo[..slash], at.Repo[(slash + 1)..], at);
+    }
+
+    /// <summary>The two repository segments, then the branch (one segment, "∕" for its slashes) and the file.</summary>
+    public static string Join(string first, string second, ForgeLocation at)
+    {
+        var parts = new List<string> { first };
+        if (second.Length > 0)
+            parts.Add(second);
+        if (!String.IsNullOrEmpty(at.Branch))
+        {
+            parts.Add(GitHub.GitHubPath.EncodeBranch(at.Branch));
+            if (!String.IsNullOrEmpty(at.File))
+                parts.Add(at.File.Trim('/'));
+        }
+        return "/" + String.Join('/', parts);
+    }
 }

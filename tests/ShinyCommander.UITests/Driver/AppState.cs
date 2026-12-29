@@ -44,6 +44,9 @@ public sealed record AppState
     [JsonIgnore]
     public PanelState Active => this.ActiveSide == "left" ? this.Left : this.Right;
 
+    /// <summary>The main page shows <paramref name="mode"/> ("Forge", "Clone", "Connections") in the active panel.</summary>
+    public bool ModeShown(string mode) => this.Page == "MainPage" && this.Active.Mode == mode;
+
     [JsonIgnore]
     public PanelState Inactive => this.ActiveSide == "left" ? this.Right : this.Left;
 
@@ -56,6 +59,9 @@ public sealed record PanelState
 {
     public bool IsActive { get; init; }
     public string Path { get; init; } = "";
+
+    /// <summary>What the active tab shows in place of its files - "Forge", "Clone", "Connections" - or null for files.</summary>
+    public string? Mode { get; init; }
     public string ViewMode { get; init; } = "";
     public bool ShowTree { get; init; }
     public string? TreePath { get; init; }

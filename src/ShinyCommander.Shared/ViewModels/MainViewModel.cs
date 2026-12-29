@@ -30,7 +30,8 @@ public partial class MainViewModel : ObservableObject,
     readonly ArchiveWriteBack writeBack = new();
     readonly FileColumns fileColumns;
     readonly FolderSetups folderSetups;
-    readonly IFileClipboard? fileClipboard;
+    readonly PanelClipboard clipboard;
+    readonly IServiceProvider services;
     readonly ISystemFileOperations? systemOps;
     readonly IKeyModifiers? keyModifiers;
     readonly UpdateService updates;
@@ -58,7 +59,8 @@ public partial class MainViewModel : ObservableObject,
         SharingService sharing,
         UpdateService updates,
         ForgeAccounts forges,
-        IFileClipboard? fileClipboard = null,
+        PanelClipboard clipboard,
+        IServiceProvider services,
         IKeyModifiers? keyModifiers = null,
         ISystemFileOperations? systemOps = null
     )
@@ -68,7 +70,8 @@ public partial class MainViewModel : ObservableObject,
         this.Sharing = sharing;
         this.updates = updates;
         this.forges = forges;
-        this.fileClipboard = fileClipboard;
+        this.clipboard = clipboard;
+        this.services = services;
         this.fileColumns = fileColumns;
         this.folderSetups = folderSetups;
         this.connections = connections;
@@ -169,7 +172,14 @@ public partial class MainViewModel : ObservableObject,
     public partial PanelViewModel ActivePanel { get; set; } = null!;
 
     public PanelViewModel InactivePanel => this.ActivePanel == this.Left ? this.Right : this.Left;
-    PanelTabViewModel? Tab => this.ActivePanel?.ActiveTab;
+    // the active tab while it shows files: the file commands (cursor, F-keys, marks) do nothing to a tab in a mode
+    PanelTabViewModel? Tab => this.ActivePanel?.ActiveTab is { IsFilesMode: true } tab ? tab : null;
+
+    // the active tab whatever it shows - its folder is still underneath a mode (tab commands, git)
+    PanelTabViewModel? FolderTab => this.ActivePanel?.ActiveTab;
+
+    /// <summary>The panel beside <paramref name="panel"/>.</summary>
+    public PanelViewModel OtherPanel(PanelViewModel panel) => panel == this.Left ? this.Right : this.Left;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(BackspaceCommand), nameof(SpaceCommand), nameof(HomeCommand), nameof(EndCommand), nameof(CursorLeftCommand), nameof(CursorRightCommand), nameof(DeleteKeyCommand), nameof(DeletePermanentlyKeyCommand))]
@@ -184,6 +194,12 @@ public partial class MainViewModel : ObservableObject,
 
     [ObservableProperty]
     public partial bool IsFilterEditing { get; set; }
+
+    /// <summary>A text box in a panel mode (a comment, a search) has the keyboard - the panel keys leave it alone.</summary>
+    [ObservableProperty]
+    public partial bool IsModeEditing { get; set; }
+
+    partial void OnIsModeEditingChanged(bool value) => this.RefreshKeyStates();
 
     /// <summary>A name being edited in place (F2, "Rename tab…") - Enter, Escape and the arrows belong to its editor.</summary>
     [ObservableProperty]
@@ -374,6 +390,10 @@ public partial class MainViewModel : ObservableObject,
     {
         if (this.initialized)
         {
+            // back from the connection editor (say) - the modes in the panels see it as their page coming back
+            foreach (var mode in this.OpenModes)
+                mode.OnAppearing();
+
             // coming back from viewer/editor/search etc. Folders on disk are kept current by their watchers (and by
             // FileSystemChangedEvent from our own operations), so only archive listings - which nothing watches - are
             // reread. Rereading everything rebuilt both lists on every return and made "back" take seconds.
@@ -409,7 +429,14 @@ public partial class MainViewModel : ObservableObject,
     // settings that change what a listing shows (Settings page) - compared when coming back
     (bool, bool, bool) listingSettings;
 
-    public void OnDisappearing() => this.listingSettings = (this.settings.ShowHidden, this.settings.FriendlySizes, this.settings.MotionFileIcons);
+    public void OnDisappearing()
+    {
+        this.listingSettings = (this.settings.ShowHidden, this.settings.FriendlySizes, this.settings.MotionFileIcons);
+        foreach (var mode in this.OpenModes)
+            mode.OnDisappearing();
+    }
+
+    IEnumerable<IPanelMode> OpenModes => this.Left.Tabs.Concat(this.Right.Tabs).Select(x => x.Mode).OfType<IPanelMode>().ToList();
 
     static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
 
@@ -483,7 +510,7 @@ public partial class MainViewModel : ObservableObject,
             this.OnGitStateChanged();
     }
 
-    void UpdatePrompt() => this.CommandPrompt = (this.Tab?.Path ?? String.Empty) + (OperatingSystem.IsWindows() ? ">" : " $");
+    void UpdatePrompt() => this.CommandPrompt = (this.ActivePanel?.Path ?? String.Empty) + (OperatingSystem.IsWindows() ? ">" : " $");
 
     public void SaveState()
     {
@@ -555,8 +582,8 @@ public partial class MainViewModel : ObservableObject,
     // keyboard navigation (CanExecute == false hands the key back to the focused text box)
     // ===========================================================================================
 
-    bool CanNavigate() => !this.IsPathEditing && !this.IsInlineEditing && !this.ShowPalette;
-    bool CommandLineEmpty() => !this.IsPathEditing && !this.IsFilterEditing && !this.IsInlineEditing && !this.ShowPalette && String.IsNullOrEmpty(this.CommandText);
+    bool CanNavigate() => !this.IsPathEditing && !this.IsInlineEditing && !this.IsModeEditing && !this.ShowPalette;
+    bool CommandLineEmpty() => !this.IsPathEditing && !this.IsFilterEditing && !this.IsInlineEditing && !this.IsModeEditing && !this.ShowPalette && String.IsNullOrEmpty(this.CommandText);
     // Up / Down / Enter: the palette's while it's open
     bool CanNavigateOrPalette() => this.ShowPalette || this.CanNavigate();
 
@@ -657,7 +684,7 @@ public partial class MainViewModel : ObservableObject,
             : FileOperationService.CalculateSizeAsync(entry.FullPath);
 
     [RelayCommand(CanExecute = nameof(CommandLineEmpty))]
-    Task Backspace() => this.Tab?.GoUpAsync() ?? Task.CompletedTask;
+    Task Backspace() => this.FolderTab?.GoUpAsync() ?? Task.CompletedTask;
 
     [RelayCommand(CanExecute = nameof(CanNavigate))]
     void SwitchPanel()
@@ -684,6 +711,11 @@ public partial class MainViewModel : ObservableObject,
         else if (!String.IsNullOrEmpty(this.CommandText))
         {
             this.CommandText = String.Empty;
+        }
+        else if (this.FolderTab?.LeaveMode() == true)
+        {
+            // Esc leaves a mode for the folder under it
+            this.RequestCommandLineFocus();
         }
         else if (this.ShowOutput)
         {
@@ -830,9 +862,9 @@ public partial class MainViewModel : ObservableObject,
         if (this.settings.HideTabs)
             return;
 
-        if (this.Tab is { IsFirst: true })
+        if (this.FolderTab is { IsFirst: true })
             await this.dialogs.Toast(L.Tab_FirstCantClose);
-        else if (this.Tab is { IsLocked: true })
+        else if (this.FolderTab is { IsLocked: true })
             await this.dialogs.Toast(L.Tab_UnlockToClose);
         else
             this.ActivePanel.CloseTab(null);
@@ -891,6 +923,8 @@ public partial class MainViewModel : ObservableObject,
     {
         this.Left.RefreshDrives();
         this.Right.RefreshDrives();
+        if (this.FolderTab?.Mode is { } mode)
+            return mode.ReloadAsync();
         return this.Tab?.RefreshAsync() ?? Task.CompletedTask;
     }
 
@@ -1085,7 +1119,7 @@ public partial class MainViewModel : ObservableObject,
     }
 
     [RelayCommand]
-    Task GoBack() => this.Tab?.GoBackAsync() ?? Task.CompletedTask;
+    Task GoBack() => this.FolderTab?.GoBackAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
     Task GoForward() => this.Tab?.GoForwardAsync() ?? Task.CompletedTask;
@@ -1094,7 +1128,7 @@ public partial class MainViewModel : ObservableObject,
     Task GoRoot() => this.Tab?.GoRootAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
-    Task GoParent() => this.Tab?.GoUpAsync() ?? Task.CompletedTask;
+    Task GoParent() => this.FolderTab?.GoUpAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
     Task GoHome() => this.ActivePanel.NavigateAsync(DriveService.HomeFolder);
@@ -1424,8 +1458,8 @@ public partial class MainViewModel : ObservableObject,
 
     async Task Transfer(bool move)
     {
-        var tab = this.Tab;
-        var sources = tab?.SelectedEntries ?? [];
+        var tab = this.FolderTab;
+        var sources = await this.SelectedSourcesAsync();
         if (tab == null || sources.Count == 0)
             return;
 
@@ -1453,9 +1487,35 @@ public partial class MainViewModel : ObservableObject,
             return;
         }
 
-        this.StartTransfer(title, move, sources, target, [tab.Path, target.Directory]);
+        this.StartTransfer(title, move, sources, target, [tab.Path, .. Folders(sources), target.Directory]);
         tab.MarkAll(false);
     }
+
+    /// <summary>
+    /// What F5, F6 and Primary+C act on: the active tab's marked files (or the one under the cursor) - or, in a mode,
+    /// what's picked there (a pull request's changed file), looked up as the files they are.
+    /// </summary>
+    async Task<IReadOnlyList<FileEntry>> SelectedSourcesAsync()
+    {
+        if (this.FolderTab?.Mode is not { } mode)
+            return this.Tab?.SelectedEntries ?? [];
+
+        var paths = mode.SelectedPaths;
+        if (paths.Count == 0)
+            return [];
+        try
+        {
+            return await this.vfs.GetEntriesAsync(paths);
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or RemoteAuthenticationException)
+        {
+            await this.dialogs.Alert(L.Cmd_Copy, ex.Message);
+            return [];
+        }
+    }
+
+    // the folders a set of files is in - to refresh once they've moved
+    static IEnumerable<string?> Folders(IReadOnlyList<FileEntry> entries) => entries.Select(x => VirtualFileSystem.GetDirectory(x.FullPath)).Distinct();
 
     /// <summary>
     /// Copy / move as a job here, or handed to Finder / Explorer when Settings says so and the system can do it: files on
@@ -1538,59 +1598,82 @@ public partial class MainViewModel : ObservableObject,
         await (this.Right.ActiveTab?.RefreshAsync() ?? Task.CompletedTask);
     }
 
-    // Primary+C puts the marked files (or the one under the cursor) on the system clipboard for Finder, Explorer or the
-    // desktop to paste. Only files on this machine - one in an archive or on a server has no path another app can open.
-    // With text in the command line the key stays with it (copying selected text).
-    bool CanCopyFilesToClipboard() => this.CommandLineEmpty() && this.fileClipboard != null;
+    // Primary+C puts the marked files (or the one under the cursor) on the clipboard - wherever they are: on disk they
+    // go on the system clipboard for Finder, Explorer or the desktop too, anywhere else (an archive, a server, a
+    // repository) the paths are kept here and pasted into any panel. With text in the command line the key stays
+    // with it (copying selected text).
+    bool CanCopyFilesToClipboard() => this.CommandLineEmpty();
 
     [RelayCommand(CanExecute = nameof(CanCopyFilesToClipboard))]
     Task CopyFilesToClipboard() => this.PutFilesOnClipboard(false);
 
-    // Primary+X: the same, cut - Explorer, a Linux file manager or a panel here moves them when they're pasted. Not on
-    // macOS: Finder has no cut for files, so the key stays with the command line there.
-    bool CanCutFilesToClipboard() => this.CommandLineEmpty() && this.fileClipboard?.CanCut == true;
+    // Primary+X: the same, cut - pasting into a panel here moves them (Explorer and Linux file managers move them too;
+    // Finder has no cut, so it pastes a copy)
+    bool CanCutFilesToClipboard() => this.CommandLineEmpty();
 
     [RelayCommand(CanExecute = nameof(CanCutFilesToClipboard))]
     Task CutFilesToClipboard() => this.PutFilesOnClipboard(true);
 
     async Task PutFilesOnClipboard(bool cut)
     {
-        var entries = this.Tab?.SelectedEntries ?? [];
-        if (entries.Count == 0 || this.fileClipboard == null)
+        var entries = await this.SelectedSourcesAsync();
+        if (entries.Count == 0)
             return;
-
-        if (entries.Any(x => x.IsInArchive || x.IsRemote))
-        {
-            await this.dialogs.Toast(L.Main_CopyFilesOnlyLocal, ToastKind.Warning);
-            return;
-        }
 
         await this.Try(cut ? L.Cmd_Move : L.Cmd_Copy, async () =>
         {
-            await this.fileClipboard.SetFilesAsync(entries.Select(x => x.FullPath).ToList(), cut);
-            await this.dialogs.Toast(cut ? L.Main_CutFilesFormat(What(entries)) : L.Main_CopiedFilesFormat(What(entries)), ToastKind.Success);
+            await this.clipboard.SetAsync(entries.Select(x => x.FullPath).ToList(), cut);
+            // only files on disk reach Finder and Explorer; the rest paste into the panels
+            var onDisk = entries.All(x => !x.IsRemote && !x.IsInArchive);
+            var message = (cut, onDisk) switch
+            {
+                (true, true) => L.Main_CutFilesFormat(What(entries)),
+                (false, true) => L.Main_CopiedFilesFormat(What(entries)),
+                (true, false) => L.Main_CutForPanelsFormat(What(entries)),
+                _ => L.Main_CopiedForPanelsFormat(What(entries))
+            };
+            await this.dialogs.Toast(message, ToastKind.Success);
         });
     }
 
-    // Primary+V with files on the clipboard (copied in Finder or Explorer) copies them into the active panel - with
-    // text there instead, or the command line in use, the key stays with the command line
-    bool CanPasteFiles() => this.CommandLineEmpty() && this.fileClipboard?.HasFiles == true;
+    // Primary+V with files on the clipboard - copied here (from any panel) or in Finder or Explorer - copies them into
+    // the active panel; with text there instead, or the command line in use, the key stays with the command line
+    bool CanPasteFiles() => this.CommandLineEmpty() && this.clipboard.HasFiles;
 
     [RelayCommand(CanExecute = nameof(CanPasteFiles))]
     async Task PasteFiles()
     {
         var tab = this.Tab;
-        if (tab == null || this.fileClipboard == null)
+        if (tab == null)
             return;
 
-        var clip = await this.fileClipboard.GetFilesAsync();
-        var sources = clip.Paths
-            .Select(x => Directory.Exists(x) ? (FileSystemInfo)new DirectoryInfo(x) : new FileInfo(x))
-            .Where(x => x.Exists)
-            .Select(FileEntry.FromInfo)
-            .ToList();
-        if (sources.Count == 0)
+        var clip = await this.clipboard.GetAsync();
+        if (clip.Paths.Count == 0)
+        {
+            // what was copied here has since been replaced by text from another app: that's what's pasted
+            if (await this.clipboard.GetTextAsync() is { Length: > 0 } text)
+            {
+                this.AppendToCommandLine(text);
+                this.RequestCommandLineFocus();
+            }
             return;
+        }
+
+        IReadOnlyList<FileEntry> sources;
+        try
+        {
+            sources = await this.vfs.GetEntriesAsync(clip.Paths);
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or RemoteAuthenticationException or OperationCanceledException)
+        {
+            await this.dialogs.Alert(L.Key_PasteFiles, ex.Message);
+            return;
+        }
+        if (sources.Count == 0)
+        {
+            await this.dialogs.Toast(L.Main_PasteNothing, ToastKind.Warning);
+            return;
+        }
 
         if (!clip.Cut)
         {
@@ -1599,30 +1682,75 @@ public partial class MainViewModel : ObservableObject,
         }
 
         // cut files move, and leave the clipboard - pasting them again would find nothing where they were
-        var sourceDirs = sources.Select(x => Path.GetDirectoryName(x.FullPath)).Distinct();
-        this.StartTransfer(L.Op_MoveTitleFormat(What(sources)), true, sources, new OperationTarget(tab.Path), [.. sourceDirs, tab.Path]);
-        this.fileClipboard.Clear();
+        this.StartTransfer(L.Op_MoveTitleFormat(What(sources)), true, sources, new OperationTarget(tab.Path), [.. Folders(sources), tab.Path]);
+        this.clipboard.Clear();
     }
 
     /// <summary>
-    /// Files dropped on a folder - dragged from a panel or from another app - copied or moved there as a job, the same
-    /// as F5 / F6 without the prompt.
+    /// Files dropped on a folder - dragged from a panel (from anywhere it can be: a server, an archive) or from another
+    /// app - copied or moved there as a job, the same as F5 / F6 without the prompt.
     /// </summary>
     public bool DropFiles(IReadOnlyList<string> paths, string targetDir, bool move)
     {
-        var sources = paths
-            .Select(x => Directory.Exists(x) ? (FileSystemInfo)new DirectoryInfo(x) : new FileInfo(x))
-            .Where(x => x.Exists)
-            .Select(FileEntry.FromInfo)
-            .ToList();
-        if (sources.Count == 0)
+        if (paths.Count == 0)
             return false;
+
+        _ = this.DropFilesAsync(paths, targetDir, move);
+        return true;
+    }
+
+    async Task DropFilesAsync(IReadOnlyList<string> paths, string targetDir, bool move)
+    {
+        IReadOnlyList<FileEntry> sources;
+        try
+        {
+            sources = await this.vfs.GetEntriesAsync(paths);
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or RemoteAuthenticationException or OperationCanceledException)
+        {
+            await this.dialogs.Alert(move ? L.Cmd_Move : L.Cmd_Copy, ex.Message);
+            return;
+        }
+        if (sources.Count == 0)
+            return;
 
         var what = What(sources);
         var title = move ? L.Op_MoveTitleFormat(what) : L.Op_CopyTitleFormat(what);
-        var sourceDirs = sources.Select(x => Path.GetDirectoryName(x.FullPath)).Distinct();
-        this.StartTransfer(title, move, sources, new OperationTarget(targetDir), [.. sourceDirs, targetDir]);
-        return true;
+        this.StartTransfer(title, move, sources, new OperationTarget(targetDir), [.. Folders(sources), targetDir]);
+    }
+
+    /// <summary>
+    /// A file or folder dragged out of a panel that isn't on disk (on a server, in an archive) was dropped in Finder:
+    /// it's written to <paramref name="targetPath"/> - a job, so it shows in the jobs pane - and this finishes when
+    /// it's there. Called off the UI thread.
+    /// </summary>
+    public async Task ExportAsync(string path, string targetPath)
+    {
+        var entry = await this.vfs.GetEntryAsync(path) ?? throw new FileNotFoundException(path);
+        var dir = Path.GetDirectoryName(targetPath) ?? throw new IOException($"'{targetPath}' has no folder");
+        var name = Path.GetFileName(targetPath);
+        var done = new TaskCompletionSource<OperationResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var title = L.Op_CopyTitleFormat(What([entry]));
+        await MainThread.InvokeOnMainThreadAsync(() =>
+            this.RunOperation(title, FileOperationKind.Copy, new JobDestination(dir, name), async (progress, ct) =>
+            {
+                try
+                {
+                    // Finder chose the name (and made it unique) - whatever's there is ours to replace
+                    var result = await this.ops.CopyAsync([entry], new OperationTarget(dir, name), static (_, _) => Task.FromResult(ConflictAction.OverwriteAll), progress, ct);
+                    done.TrySetResult(result);
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    done.TrySetException(ex);
+                    throw;
+                }
+            }, () => done.TrySetCanceled()));
+
+        var outcome = await done.Task;
+        if (outcome.Errors.Count > 0)
+            throw new IOException(outcome.Errors[0]);
     }
 
     /// <summary>Files we dragged out were dropped elsewhere (Finder moves them itself) - the folders they came from changed.</summary>
@@ -2046,7 +2174,17 @@ public partial class MainViewModel : ObservableObject,
 
     /// <summary>⌘K / Ctrl+K - saved servers and storage accounts, and the file servers on the network.</summary>
     [RelayCommand]
-    Task Connections() => this.navigator.NavigateTo<ConnectionsViewModel>();
+    Task Connections()
+    {
+        if (this.LeftMode<ConnectionsViewModel>())
+            return Task.CompletedTask;
+#if MOBILE
+        return this.navigator.NavigateTo<ConnectionsViewModel>();
+#else
+        this.ShowMode<ConnectionsViewModel>(static _ => { });
+        return Task.CompletedTask;
+#endif
+    }
 
     [RelayCommand]
     Task CustomizeToolbar() => this.navigator.NavigateTo<CustomizeToolbarViewModel>();
@@ -2154,7 +2292,7 @@ public partial class MainViewModel : ObservableObject,
             return null;
         }
 
-        var root = this.Tab?.Git?.Root ?? (this.Tab is { IsRemote: false, IsArchive: false } tab ? GitRepository.FindRoot(tab.Path) : null);
+        var root = this.FolderTab?.Git?.Root ?? (this.FolderTab is { IsRemote: false, IsArchive: false } tab ? GitRepository.FindRoot(tab.Path) : null);
         if (root == null)
             await this.dialogs.Toast(L.Git_NotARepo, ToastKind.Warning);
         return root;
@@ -2169,7 +2307,7 @@ public partial class MainViewModel : ObservableObject,
             await this.dialogs.Toast(L.Git_NotInstalled, ToastKind.Warning);
             return;
         }
-        if (this.Tab is not { IsRemote: false, IsArchive: false } tab || !Directory.Exists(tab.Path))
+        if (this.FolderTab is not { IsRemote: false, IsArchive: false } tab || !Directory.Exists(tab.Path))
         {
             await this.dialogs.Toast(L.Git_InitLocalOnly, ToastKind.Warning);
             return;
@@ -2385,8 +2523,15 @@ public partial class MainViewModel : ObservableObject,
     [RelayCommand]
     async Task Hosting()
     {
+        if (this.LeftMode<ForgeViewModel>())
+            return;
+
         var target = await this.forges.ResolveAsync(this.ActivePanel.Path);
+#if MOBILE
         await this.navigator.NavigateTo<ForgeViewModel>(vm => vm.Start(target));
+#else
+        this.ShowMode<ForgeViewModel>(vm => vm.Start(target));
+#endif
     }
 
     /// <summary>The website for whatever is under the cursor: its file or folder on the branch, or the repository.</summary>
@@ -2444,8 +2589,41 @@ public partial class MainViewModel : ObservableObject,
             return;
         }
 
+        if (this.LeftMode<CloneViewModel>())
+            return;
+
         var destination = this.CloneDestination();
+#if MOBILE
         await this.navigator.NavigateTo<CloneViewModel>(vm => vm.Start(destination));
+#else
+        this.ShowMode<CloneViewModel>(vm => vm.Start(destination));
+#endif
+    }
+
+    /// <summary>
+    /// The active tab shows <typeparamref name="T"/> in place of its files: the other panel stays a file panel, so
+    /// what the mode points at (a pull request's files, a server) and where things go (a clone) are right beside it.
+    /// </summary>
+    void ShowMode<T>(Action<T> setup) where T : class, IPanelMode
+    {
+        var panel = this.ActivePanel;
+        if (panel.ActiveTab is not { } tab)
+            return;
+
+        var mode = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.GetServiceOrCreateInstance<T>(this.services);
+        setup(mode);
+        tab.EnterMode(mode, new PanelModeHost(this, panel, tab));
+    }
+
+    // the command again, while the tab shows it, goes back to the files
+    bool LeftMode<T>() where T : class, IPanelMode
+    {
+        if (this.FolderTab is not { Mode: T } tab)
+            return false;
+
+        tab.LeaveMode();
+        this.RequestCommandLineFocus();
+        return true;
     }
 
     public Task Handle(CloneRepoEvent @event, IMediatorContext context, CancellationToken ct)

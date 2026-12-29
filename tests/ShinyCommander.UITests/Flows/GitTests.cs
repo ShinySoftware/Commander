@@ -133,10 +133,10 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
     {
         await this.Start(l => { }, r => { });
         await this.App.Command("Hosting");
-        await this.App.WaitFor(x => x.Page == "ForgePage", "the code hosting page");
+        await this.App.WaitFor(x => x.ModeShown("Forge"), "the code hosting page");
         await this.Ui.ShouldBeVisible(await this.Ui.ById("ForgeAddAccount"), "the sign-in button");
         await this.Shot("github-page");
-        await this.Ui.Tap("PageBack");
+        await this.Ui.Tap("ModeClose");
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
     {
         await this.Start(l => { }, r => { });
         await this.App.Command("Hosting");
-        await this.App.WaitFor(x => x.Page == "ForgePage", "the code hosting page");
+        await this.App.WaitFor(x => x.ModeShown("Forge"), "the code hosting page");
         await this.App.GitHubSample();
         (await this.Ui.ById("ForgeDetailTitle")).Text.ShouldContain("#142");
         await this.Ui.ShouldBeVisible(await this.Ui.ById("ForgeMerge"), "the merge button");
@@ -154,7 +154,7 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
         await this.Shot("github-files");
         await this.App.GitHubSample(2);
         await this.Shot("github-checks");
-        await this.Ui.Tap("PageBack");
+        await this.Ui.Tap("ModeClose");
     }
 
     [Fact]
@@ -162,10 +162,10 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
     {
         await this.Start(l => { }, r => { });
         await this.App.Command("GitClone");
-        await this.App.WaitFor(x => x.Page == "ClonePage", "the clone page");
+        await this.App.WaitFor(x => x.ModeShown("Clone"), "the clone page");
         await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneAddFirstAccount"), "the add account button");
         await this.Shot("clone-no-account");
-        await this.Ui.Tap("PageBack");
+        await this.Ui.Tap("ModeClose");
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
     {
         await this.Start(l => { }, r => { });
         await this.App.Command("GitClone");
-        await this.App.WaitFor(x => x.Page == "ClonePage", "the clone page");
+        await this.App.WaitFor(x => x.ModeShown("Clone"), "the clone page");
         await this.App.CloneSample();
         await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneRepo-shinyorg/commander"), "the first repository");
         await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneAccount-Work GitLab"), "the second account");
@@ -183,6 +183,6 @@ public class GitTests(AppFixture fixture) : UiTest(fixture)
         await this.Ui.ShouldBeVisible(await this.Ui.ById("CloneRepo-octo/dotfiles"), "the matching repository");
         (await this.Ui.All()).ShouldNotContain(x => x.AutomationId == "CloneRepo-shinyorg/commander");
         await this.Shot("clone-filtered");
-        await this.Ui.Tap("PageBack");
+        await this.Ui.Tap("ModeClose");
     }
 }

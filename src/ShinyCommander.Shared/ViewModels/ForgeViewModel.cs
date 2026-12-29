@@ -43,7 +43,7 @@ public sealed class ForgeCheckRow(ForgeCheck check)
 /// changed files with their diffs and its checks, and can be commented on, reviewed and merged.
 /// </summary>
 [ShellMap<ForgePage>("Forge")]
-public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator, IAppDialogs dialogs, IMediator mediator) : ObservableObject, IPageLifecycleAware
+public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator, IAppDialogs dialogs, IMediator mediator) : ObservableObject, IPanelMode
 {
     public const int PullsTab = 0, IssuesTab = 1, NotificationsTab = 2, RunsTab = 3;
     static readonly string[] PullFilters = [ForgeFilters.Review, ForgeFilters.Mine, ForgeFilters.Involved, ForgeFilters.All];
@@ -60,7 +60,36 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
     IForgeService? forge;
     CancellationTokenSource? loadCts;
     CancellationTokenSource? detailCts;
+    ForgeTarget? startTarget;
     bool started;
+
+    // ---- as a panel mode (the desktop) or a page of its own (a phone) -------------------------------
+
+    public IPanelModeHost? Host
+    {
+        get => this.host;
+        set
+        {
+            this.host = value;
+            this.OnPropertyChanged(nameof(this.IsInPanel));
+        }
+    }
+    IPanelModeHost? host;
+
+    /// <summary>Shown in a panel (its own header, the other panel to copy to), rather than as a page.</summary>
+    public bool IsInPanel => this.host != null;
+
+    public string ModeTitle => this.Title;
+    public string ModeIcon => "book";
+    public Task ReloadAsync() => this.Reload();
+
+    /// <summary>The changed file picked on a pull request's Files - on its branch, as a panel path - for F5 to copy.</summary>
+    public IReadOnlyList<string> SelectedPaths => this.SelectedFilePath is { } path ? [path] : [];
+
+    string? SelectedFilePath
+        => this.ShowFiles && this.SelectedFile is { } file && this.Detail is { SourceBranch: { Length: > 0 } branch } detail && this.Account is { } account
+            ? accounts.PathFor(account, new ForgeLocation(detail.Repo, branch, file.Name))
+            : null;
 
     public ObservableCollection<ForgeRow> Rows { get; } = [];
     public ObservableCollection<ForgeFileRow> Files { get; } = [];
@@ -70,6 +99,7 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
     /// <summary>Opens on a repository (from a panel) with its account, or across everything on the first account.</summary>
     public void Start(ForgeTarget? target)
     {
+        this.startTarget = target;
         this.accountList = accounts.All;
         this.Accounts.Clear();
         foreach (var a in this.accountList)
@@ -89,7 +119,10 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
 
     public void OnAppearing()
     {
-        if (this.started)
+        // back from adding (or removing) an account in the editor
+        if (this.started && accounts.All.Count != this.accountList.Count)
+            this.Start(this.startTarget);
+        else if (this.started)
             return;
         this.started = true;
         _ = this.Reload();
@@ -379,7 +412,7 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
 
     /// <summary>The pull or issue on show (a notification's target once opened).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIssueOrPull), nameof(IsPull), nameof(CanMerge), nameof(CanApprove), nameof(CanRequestChanges), nameof(CloseText), nameof(ShowConversation), nameof(ShowFiles), nameof(ShowChecks))]
+    [NotifyPropertyChangedFor(nameof(IsIssueOrPull), nameof(IsPull), nameof(CanMerge), nameof(CanApprove), nameof(CanRequestChanges), nameof(CloseText), nameof(ShowConversation), nameof(ShowFiles), nameof(ShowChecks), nameof(ShowReply))]
     public partial ForgeDetail? Detail { get; set; }
 
     ForgeItem? Shown => this.Detail == null ? null : this.Selected?.Item.Target;
@@ -406,12 +439,15 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
 
     /// <summary>The pull request view: 0 conversation, 1 files, 2 checks.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowConversation), nameof(ShowFiles), nameof(ShowChecks))]
+    [NotifyPropertyChangedFor(nameof(ShowConversation), nameof(ShowFiles), nameof(ShowChecks), nameof(ShowReply))]
     public partial int DetailIndex { get; set; }
 
     public bool ShowConversation => this.DetailIndex == 0 || !this.IsPull;
     public bool ShowFiles => this.DetailIndex == 1 && this.IsPull;
     public bool ShowChecks => this.DetailIndex == 2 && this.IsPull;
+
+    // the reply box goes with the conversation - the files and checks get its room
+    public bool ShowReply => this.IsIssueOrPull && this.ShowConversation;
 
     [ObservableProperty]
     public partial ForgeFileRow? SelectedFile { get; set; }
@@ -676,10 +712,7 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
                 await source.CopyToAsync(target);
 
             if (service.LogsExtension == ".zip")
-            {
-                await navigator.GoBack();
-                await mediator.Publish(new GoToPathEvent(file));
-            }
+                await this.OpenPath(file, null);
             else
             {
                 await navigator.NavigateTo<ViewerViewModel>(vm => vm.FilePath = file);
@@ -706,7 +739,40 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
     Task AddAccount() => navigator.NavigateTo<ConnectionEditViewModel>(vm => vm.Load(new RemoteConnection { Name = "GitHub", Protocol = RemoteProtocol.GitHub }, isNew: true));
 
     [RelayCommand]
-    Task Close() => navigator.GoBack();
+    Task Close() => this.Host?.LeaveAsync() ?? navigator.GoBack();
+
+    /// <summary>The picked changed file, from the pull request's branch to the other panel (F5's prompt).</summary>
+    [RelayCommand]
+    Task CopyToOtherPanel() => this.Host?.CopySelectedAsync() ?? Task.CompletedTask;
+
+    /// <summary>The picked changed file in the other panel, in its folder on the pull request's branch.</summary>
+    [RelayCommand]
+    async Task ShowInOtherPanel()
+    {
+        if (this.SelectedFilePath is not { } path)
+            return;
+
+        var folder = RemotePath.GetParent(path) ?? path;
+        var name = RemotePath.GetName(path);
+        if (this.Host is { } host)
+        {
+            await host.OpenInOtherPanelAsync(folder, name);
+            return;
+        }
+        await this.OpenPath(folder, name);
+    }
+
+    // in a panel it goes there; on a page of its own, back to the files and there
+    async Task OpenPath(string path, string? focusName)
+    {
+        if (this.Host is { } host)
+        {
+            await host.OpenAsync(path, focusName);
+            return;
+        }
+        await navigator.GoBack();
+        await mediator.Publish(new GoToPathEvent(path, focusName));
+    }
 
 #if DEBUG
     /// <summary>UI tests: made-up rows and a selected pull request, so the page's layout can be looked at offline.</summary>

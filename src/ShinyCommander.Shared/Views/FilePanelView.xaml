@@ -335,8 +335,12 @@
             </Grid>
 
 
+            <!-- a tab in a mode (code hosting, a clone, the connections) shows it here in place of the tree and files;
+                 the view joins the tree only while there's one (FilePanelView.UpdateModeHost) -->
+            <ContentView x:Name="ModeHost" Grid.Row="4" Grid.RowSpan="2" IsVisible="False" />
+
             <!-- folder tree | files (details or thumbnails) or quick view -->
-            <Grid Grid.Row="4" Grid.RowSpan="2" ColumnDefinitions="Auto,*">
+            <Grid Grid.Row="4" Grid.RowSpan="2" ColumnDefinitions="Auto,*" IsVisible="{Binding IsFilesMode}">
 
                 <!-- this panel's own folder tree (Primary+F8 / the folder button) -->
                 <Grid x:Name="TreeColumn" Grid.Column="0" IsVisible="{Binding ShowTree}" WidthRequest="{Binding TreeWidth}" ColumnDefinitions="*,7">
@@ -508,7 +512,7 @@
                   HeightRequest="30"
                   Padding="14,0">
                 <BoxView Grid.ColumnSpan="4" Style="{StaticResource Hairline}" VerticalOptions="Start" Margin="-14,0" />
-                <Label Text="{Binding ActiveTab.StatusText}" Style="{StaticResource Subtle}" FontSize="11.5" LineBreakMode="TailTruncation" VerticalTextAlignment="Center" />
+                <Label Text="{Binding ActiveTab.StatusText}" IsVisible="{Binding IsFilesMode}" Style="{StaticResource Subtle}" FontSize="11.5" LineBreakMode="TailTruncation" VerticalTextAlignment="Center" />
                 <Label Grid.Column="1" Text="{Binding ActiveTab.Error}" TextColor="{StaticResource MarkedLight}" FontSize="11.5" LineBreakMode="TailTruncation" MaximumWidthRequest="320" VerticalTextAlignment="Center" />
                 <shiny:ProgressBar Grid.Column="2" Value="{Binding DriveUsage}" Maximum="1" WidthRequest="56" HeightRequest="10" TrackHeight="4" VerticalOptions="Center" />
                 <Label Grid.Column="3" Text="{Binding FreeSpaceText}" Style="{StaticResource Subtle}" FontSize="11.5" VerticalTextAlignment="Center" />

@@ -20,9 +20,11 @@ public static class DropRules
 {
     /// <summary>
     /// The operation for dropping <paramref name="sources"/> into <paramref name="targetDir"/>, or None when it can't go
-    /// there. <paramref name="targetOnDisk"/> is false for a folder inside an archive or on a server - another volume.
+    /// there. <paramref name="targetOnDisk"/> is false for a folder inside an archive or on a server - another volume;
+    /// <paramref name="sourcesOnDisk"/> is false when some of what's dragged is inside an archive (taking it out of
+    /// there is a copy unless asked for a move). On one server it's a move, as it is on one volume.
     /// </summary>
-    public static DragOperations Choose(IReadOnlyList<string> sources, string targetDir, DragOperations allowed, bool targetOnDisk = true)
+    public static DragOperations Choose(IReadOnlyList<string> sources, string targetDir, DragOperations allowed, bool targetOnDisk = true, bool sourcesOnDisk = true)
     {
         if (sources.Count == 0 || allowed == DragOperations.None || !CanDropInto(sources, targetDir))
             return DragOperations.None;
@@ -30,8 +32,15 @@ public static class DropRules
         if (allowed != (DragOperations.Copy | DragOperations.Move))
             return allowed;
 
-        return targetOnDisk && sources.All(x => SameVolume(x, targetDir)) ? DragOperations.Move : DragOperations.Copy;
+        if (sources.All(x => SameServer(x, targetDir)))
+            return DragOperations.Move;
+
+        return targetOnDisk && sourcesOnDisk && sources.All(x => SameVolume(x, targetDir)) ? DragOperations.Move : DragOperations.Copy;
     }
+
+    /// <summary>Both on one connection - the same scheme and authority ("sftp://me@host").</summary>
+    public static bool SameServer(string a, string b)
+        => RemotePath.IsRemote(a) && RemotePath.IsRemote(b) && String.Equals(RemotePath.Split(a).Root, RemotePath.Split(b).Root, StringComparison.Ordinal);
 
     /// <summary>
     /// False when the drop would do nothing or can't be done: every item is already in that folder, or a folder would
@@ -82,7 +91,12 @@ public static class DropRules
     }
 
     static bool IsSameOrBelow(string parent, string child)
-        => PathEquals(parent, child) || child.StartsWith(parent.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, Comparison);
+    {
+        if (RemotePath.IsRemote(parent) || RemotePath.IsRemote(child))
+            return RemotePath.IsRemote(parent) && RemotePath.IsRemote(child) && RemotePath.IsSameOrBelow(parent, child);
+
+        return PathEquals(parent, child) || child.StartsWith(parent.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, Comparison);
+    }
 
     static bool PathEquals(string a, string b) => String.Equals(a, b, Comparison);
 

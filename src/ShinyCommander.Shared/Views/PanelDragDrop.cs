@@ -24,25 +24,29 @@ public sealed class PanelDragDrop(IFileDragDrop platform, MainViewModel main, Fi
     }
 #endif
 
-    public IReadOnlyList<string> GetDragSource(Point windowPoint)
+    public IReadOnlyList<DragSourceItem> GetDragSource(Point windowPoint)
     {
         var view = this.PanelAt(windowPoint);
         var panel = view?.BindingContext as PanelViewModel;
         var tab = panel?.ActiveTab;
-        // only real files can leave the app - not entries inside an archive or on a server
-        if (view == null || panel == null || tab == null || tab.IsArchive || tab.IsRemote)
+        if (view == null || panel == null || tab is not { IsFilesMode: true })
             return [];
 
         var row = view.RowAt(x => platform.Contains(x, windowPoint));
         if (row == null || row.Entry.IsParentLink)
             return [];
 
-        // Finder: dragging a selected row takes the selection, an unselected one is selected first and goes alone
+        // Finder: dragging a selected row takes the selection, an unselected one is selected first and goes alone.
+        // Files on a server or in an archive drag too - the other panel takes their paths, other apps a promise of them
         main.Activate(panel);
         if (!row.IsMarked)
             tab.SelectOnly(row);
-        return tab.SelectedEntries.Select(x => x.FullPath).ToList();
+        return tab.SelectedEntries
+            .Select(x => new DragSourceItem(x.FullPath, x.IsDirectory, !x.IsRemote && !x.IsInArchive))
+            .ToList();
     }
+
+    public Task ExportAsync(string path, string targetPath) => main.ExportAsync(path, targetPath);
 
     public void DragSourceEnded(IReadOnlyList<string> paths, DragOperations performed)
     {
@@ -53,7 +57,7 @@ public sealed class PanelDragDrop(IFileDragDrop platform, MainViewModel main, Fi
     public DragOperations DragOver(Point windowPoint, IReadOnlyList<string> paths, DragOperations allowed)
     {
         var target = this.TargetAt(windowPoint);
-        var op = target == null ? DragOperations.None : DropRules.Choose(paths, target.Directory, allowed, target.OnDisk);
+        var op = target == null ? DragOperations.None : DropRules.Choose(paths, target.Directory, allowed, target.OnDisk, OnDisk(paths));
         this.Light(op == DragOperations.None ? null : target);
         return op;
     }
@@ -64,9 +68,12 @@ public sealed class PanelDragDrop(IFileDragDrop platform, MainViewModel main, Fi
     {
         var target = this.TargetAt(windowPoint);
         this.Light(null);
-        var op = target == null ? DragOperations.None : DropRules.Choose(paths, target.Directory, allowed, target.OnDisk);
+        var op = target == null ? DragOperations.None : DropRules.Choose(paths, target.Directory, allowed, target.OnDisk, OnDisk(paths));
         return op != DragOperations.None && main.DropFiles(paths, target!.Directory, op == DragOperations.Move);
     }
+
+    // files on this machine, not on a server or inside an archive (a path that walks through one isn't there on disk)
+    static bool OnDisk(IReadOnlyList<string> paths) => paths.All(x => !RemotePath.IsRemote(x) && Path.Exists(x));
 
     FilePanelView? PanelAt(Point windowPoint)
         => new[] { left, right }.FirstOrDefault(x => x.BindingContext is PanelViewModel && platform.Contains(x, windowPoint));
@@ -75,7 +82,8 @@ public sealed class PanelDragDrop(IFileDragDrop platform, MainViewModel main, Fi
     DropTarget? TargetAt(Point windowPoint)
     {
         var view = this.PanelAt(windowPoint);
-        if (view?.BindingContext is not PanelViewModel { ActiveTab: { } tab } panel)
+        // a tab showing a mode (code hosting, a clone) has no folder on screen to drop into
+        if (view?.BindingContext is not PanelViewModel { ActiveTab: { IsFilesMode: true } tab } panel)
             return null;
 
         var onDisk = !tab.IsArchive && !tab.IsRemote;

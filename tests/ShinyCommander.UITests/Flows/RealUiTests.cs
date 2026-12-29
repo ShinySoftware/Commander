@@ -687,7 +687,7 @@ public class RealUiTests(AppFixture fixture) : UiTest(fixture)
     {
         await this.Start(l => l.File("a.txt"));
         await this.App.Command("Connections");
-        await this.App.WaitFor(x => x.Page == "ConnectionsPage", "the Connections page");
+        await this.App.WaitFor(x => x.ModeShown("Connections"), "the Connections page");
         await this.Ui.Tap("NewConnection");
         await this.App.WaitFor(x => x.Page == "ConnectionEditPage", "the connection editor");
 
@@ -698,7 +698,8 @@ public class RealUiTests(AppFixture fixture) : UiTest(fixture)
             this.App.LastResult.GetProperty("element").GetString().ShouldStartWith(element);
         }
         await this.Ui.Tap("PageBack");
-        await this.Ui.Tap("PageBack");
+        await this.App.WaitFor(x => x.ModeShown("Connections"), "back on Connections");
+        await this.Ui.Tap("ModeClose");
     }
 
     async Task<ElementInfo> DialogEntry()

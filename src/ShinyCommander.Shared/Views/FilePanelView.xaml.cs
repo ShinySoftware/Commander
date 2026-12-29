@@ -27,6 +27,9 @@ public partial class FilePanelView : ContentView
         this.crumbMenuHost.Children.Remove(this.CrumbMenuLayer);
         this.PanelRoot.Children.Remove(this.TabMenuLayer);
         this.PanelRoot.Children.Remove(this.DropOutline);
+        // even empty and hidden, a view over the file list takes its real clicks - it joins only while a mode is shown
+        this.modeHostParent = (Grid)this.ModeHost.Parent;
+        this.modeHostParent.Children.Remove(this.ModeHost);
 
         this.Loaded += (_, _) =>
         {
@@ -80,6 +83,7 @@ public partial class FilePanelView : ContentView
         this.panel = this.Panel;
         this.WatchTab(this.panel?.ActiveTab);
         this.UpdateListSources();
+        this.UpdateModeHost();
         if (this.panel != null)
         {
             // stable ids for DevFlow / UI automation
@@ -165,6 +169,11 @@ public partial class FilePanelView : ContentView
             case nameof(PanelViewModel.ActiveTab):
                 this.WatchTab(this.panel?.ActiveTab);
                 this.UpdateListSources();
+                this.UpdateModeHost();
+                break;
+
+            case nameof(PanelViewModel.Mode):
+                this.UpdateModeHost();
                 break;
 
         }
@@ -197,6 +206,44 @@ public partial class FilePanelView : ContentView
             }
         });
     }
+
+    // --- panel modes ---------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The active tab's mode, shown in place of the tree and files - its view made when it's shown and dropped when
+    /// it isn't, so nothing of it (its text boxes, its tap recognizers) is left in the tree over the file list.
+    /// </summary>
+    void UpdateModeHost()
+    {
+        var mode = this.panel?.Mode;
+        if (ReferenceEquals(this.ModeHost.Content?.BindingContext, mode) && (mode == null) == (this.ModeHost.Content == null))
+            return;
+
+        if (this.ModeHost.Content is PanelModeView old)
+        {
+            old.Detach();
+            // a text box that had the keyboard is gone without saying so
+            if (this.Main is { } main)
+                main.IsModeEditing = false;
+        }
+        this.ModeHost.Content = mode switch
+        {
+            ForgeViewModel forge => new ForgeView { BindingContext = forge },
+            CloneViewModel clone => new CloneView { BindingContext = clone },
+            ConnectionsViewModel connections => new ConnectionsView { BindingContext = connections },
+            _ => null
+        };
+        var shown = this.ModeHost.Content != null;
+        this.ModeHost.IsVisible = shown;
+        if (this.panel is { } p)
+            SetId(this.ModeHost, p.Side + "Mode");
+        if (shown && !this.modeHostParent.Children.Contains(this.ModeHost))
+            this.modeHostParent.Children.Add(this.ModeHost);
+        else if (!shown)
+            this.modeHostParent.Children.Remove(this.ModeHost);
+    }
+
+    readonly Grid modeHostParent;
 
     PanelTabViewModel? watchedTab;
 

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Code hosting: pull requests, issues, notifications and CI runs. Shown in a panel (Primary+Alt+G) with the other
+     panel beside it - a pull request's changed file copies (F5) or shows there - and as a page of its own on a phone. -->
+<views:PanelModeView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:shiny="http://shiny.net/maui/controls"
+                     xmlns:md="http://shiny.net/maui/markdown"
+                     xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+                     xmlns:views="clr-namespace:ShinyCommander.Views"
+                     xmlns:l="clr-namespace:ShinyCommander"
+                     x:Class="ShinyCommander.Views.ForgeView"
+                     x:DataType="vm:ForgeViewModel">
+
+    <views:PanelModeView.Resources>
+        <Style x:Key="RowTitle" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+            <Setter Property="MaxLines" Value="1" />
+        </Style>
+        <Style x:Key="ActionButton" TargetType="shiny:ShinyButton">
+            <Setter Property="Appearance" Value="Text" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="IconSize" Value="13" />
+            <Setter Property="ContentPadding" Value="6,2" />
+        </Style>
+        <!-- a card on a page; inside a panel (already a card) only its outline -->
+        <Style x:Key="ModeCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="6" />
+            <Setter Property="Padding" Value="0" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsInPanel, x:DataType=vm:ForgeViewModel}" Value="True">
+                    <Setter Property="BackgroundColor" Value="Transparent" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </views:PanelModeView.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <!-- in a panel: what it is, the account, refresh and back to the files -->
+        <Grid Grid.Row="0" IsVisible="{Binding IsInPanel}" HeightRequest="40" Padding="14,4,8,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+            <shiny:MotionIconView Icon="book" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
+            <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="14" VerticalOptions="Center" LineBreakMode="TailTruncation" Margin="4,0,0,0" />
+            <Picker Grid.Column="2" AutomationId="ForgeAccount" ItemsSource="{Binding Accounts}" SelectedIndex="{Binding AccountIndex, Mode=TwoWay}" IsVisible="{Binding ShowAccounts}" FontSize="12" WidthRequest="180" VerticalOptions="Center" />
+            <shiny:ShinyButton Grid.Column="3" AutomationId="ForgeReload" LeftMotionIcon="refresh" Command="{Binding ReloadCommand}" ToolTipProperties.Text="{l:Tr Cmd_Refresh, Suffix=' (Primary+R)'}" Style="{StaticResource ActionButton}" />
+            <shiny:ShinyButton Grid.Column="4" AutomationId="ModeClose" LeftMotionIcon="close" Command="{Binding CloseCommand}" ToolTipProperties.Text="{l:Tr Mode_Leave, Suffix=' (Esc)'}" Style="{StaticResource ActionButton}" />
+        </Grid>
+
+        <!-- no account yet -->
+        <Border Grid.Row="1" Grid.RowSpan="3" Style="{StaticResource ModeCard}" Padding="24" IsVisible="{Binding NoAccount}" VerticalOptions="Start">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{l:Tr Forge_NoAccountTitle}" FontAttributes="Bold" FontSize="15" />
+                <Label Text="{l:Tr Forge_NoAccountMessage}" Style="{StaticResource Subtle}" />
+                <shiny:ShinyButton AutomationId="ForgeAddAccount" Text="{l:Tr Forge_AddAccount}" LeftMotionIcon="user" Command="{Binding AddAccountCommand}" HorizontalOptions="Start" FontSize="13" ContentPadding="12,4" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- what to list: the kind, then its filter and the repository - two rows, so they fit half a window -->
+        <Grid Grid.Row="1" Padding="12,8,12,0" ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding HasAccount}">
+            <shiny:ButtonGroup AutomationId="ForgeTabs" SelectionMode="Single" SelectedIndex="{Binding TabIndex, Mode=TwoWay}" VerticalOptions="Center">
+                <shiny:ShinyButton Text="{Binding PullsLabel}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding IssuesLabel}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding NotificationsLabel}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding RunsLabel}" FontSize="12" ContentPadding="10,2" />
+            </shiny:ButtonGroup>
+            <Entry Grid.Column="1" AutomationId="ForgeRepo" Text="{Binding Repo}" Placeholder="{Binding RepoPlaceholder}" ReturnCommand="{Binding ApplyRepoCommand}" FontSize="12" VerticalOptions="Center"
+                   Focused="OnTextFocused" Unfocused="OnTextUnfocused" />
+        </Grid>
+        <Grid Grid.Row="2" Padding="12,6,12,0" IsVisible="{Binding HasAccount}">
+            <shiny:ButtonGroup AutomationId="ForgeFilters" SelectionMode="Single" SelectedIndex="{Binding FilterIndex, Mode=TwoWay}" IsVisible="{Binding ShowFilters}" HorizontalOptions="Start" VerticalOptions="Center">
+                <shiny:ShinyButton Text="{Binding Filter0}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding Filter1}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding Filter2}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{Binding Filter3}" FontSize="12" ContentPadding="10,2" />
+            </shiny:ButtonGroup>
+            <shiny:ButtonGroup AutomationId="ForgeUnread" SelectionMode="Single" SelectedIndex="{Binding UnreadIndex, Mode=TwoWay}" IsVisible="{Binding ShowUnreadToggle}" HorizontalOptions="Start" VerticalOptions="Center">
+                <shiny:ShinyButton Text="{l:Tr Forge_Unread}" FontSize="12" ContentPadding="10,2" />
+                <shiny:ShinyButton Text="{l:Tr Forge_All}" FontSize="12" ContentPadding="10,2" />
+            </shiny:ButtonGroup>
+        </Grid>
+
+        <!-- the list and the selected one: side by side with room, one above the other in half a window -->
+        <Grid x:Name="Body" Grid.Row="3" Padding="2" IsVisible="{Binding HasAccount}">
+            <Border x:Name="ListCard" Style="{StaticResource ModeCard}">
+                <Grid>
+                    <CollectionView AutomationId="ForgeRows" ItemsSource="{Binding Rows}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ForgeRow">
+                                <Grid Padding="10,6" ColumnDefinitions="22,*,Auto" ColumnSpacing="8" HeightRequest="48">
+                                    <shiny:MotionIconView Icon="{Binding Icon}" Color="{Binding IconColor}" StrokeWidth="2" WidthRequest="16" HeightRequest="16" VerticalOptions="Start" Margin="0,2,0,0" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" FontAttributes="{Binding TitleFont}" />
+                                        <Label Text="{Binding Subtitle}" Style="{StaticResource Subtle}" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" />
+                                    </VerticalStackLayout>
+                                    <shiny:PillView Grid.Column="2" Text="{Binding Pill}" PillColor="{Binding PillColor}" IsVisible="{Binding HasPill}" FontSize="10" VerticalOptions="Center" />
+                                    <!-- a clear label over the row takes the click (AppKit hands clicks on icons and borders to no one) -->
+                                    <Label Grid.ColumnSpan="3" Text=" ">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:ForgeViewModel}}, x:DataType=vm:ForgeViewModel}" CommandParameter="{Binding .}" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label Text="{Binding Message}" IsVisible="{Binding ShowEmpty}" Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="20" AutomationId="ForgeMessage" />
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <Border x:Name="DetailCard" Style="{StaticResource ModeCard}">
+                <Grid>
+                    <Label Text="{l:Tr Forge_PickOne}" IsVisible="{Binding NoSelection}" Style="{StaticResource Subtle}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding HasSelection}">
+                        <VerticalStackLayout Padding="14,10,14,4" Spacing="4">
+                            <Label AutomationId="ForgeDetailTitle" Text="{Binding DetailTitle}" FontAttributes="Bold" FontSize="15" LineBreakMode="WordWrap" />
+                            <Label Text="{Binding DetailMeta}" Style="{StaticResource Subtle}" FontSize="11" LineBreakMode="WordWrap" />
+                            <!-- scrolls sideways when they don't fit (a fixed height: sized by its content it would measure 0) -->
+                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="30" Margin="-6,4,0,0">
+                                <HorizontalStackLayout Spacing="2">
+                                    <shiny:ShinyButton Text="{l:Tr Forge_OpenInBrowser}" LeftMotionIcon="external-link" Command="{Binding OpenInBrowserCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ForgeMerge" Text="{l:Tr Forge_Merge}" LeftMotionIcon="check-circle" Command="{Binding MergeCommand}" IsVisible="{Binding CanMerge}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton Text="{Binding CloseText}" LeftMotionIcon="x-circle" Command="{Binding ToggleStateCommand}" IsVisible="{Binding IsIssueOrPull}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton Text="{l:Tr Forge_Rerun}" LeftMotionIcon="refresh" Command="{Binding RerunCommand}" IsVisible="{Binding CanRerun}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton Text="{l:Tr Forge_CancelRun}" LeftMotionIcon="stop" Command="{Binding CancelRunCommand}" IsVisible="{Binding CanCancelRun}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton Text="{l:Tr Forge_DownloadLogs}" LeftMotionIcon="download" Command="{Binding DownloadLogsCommand}" IsVisible="{Binding CanOpenLogs}" Style="{StaticResource ActionButton}" />
+                                </HorizontalStackLayout>
+                            </ScrollView>
+                        </VerticalStackLayout>
+
+                        <shiny:ButtonGroup Grid.Row="1" AutomationId="ForgeDetailTabs" SelectionMode="Single" SelectedIndex="{Binding DetailIndex, Mode=TwoWay}" IsVisible="{Binding IsPull}" Margin="14,0,14,6" HorizontalOptions="Start">
+                            <shiny:ShinyButton Text="{l:Tr Forge_Conversation}" FontSize="12" ContentPadding="10,2" />
+                            <shiny:ShinyButton Text="{l:Tr Forge_Files}" FontSize="12" ContentPadding="10,2" />
+                            <shiny:ShinyButton Text="{l:Tr Forge_Checks}" FontSize="12" ContentPadding="10,2" />
+                        </shiny:ButtonGroup>
+
+                        <!-- conversation: description and comments as Markdown -->
+                        <md:MarkdownView Grid.Row="2" AutomationId="ForgeConversation" IsVisible="{Binding ShowConversation}" Theme="{AppThemeBinding Light={StaticResource MarkdownLight}, Dark={StaticResource MarkdownDark}}" Markdown="{Binding Conversation}" Padding="14,4,14,8" />
+
+                        <!-- changed files and the selected one's diff; the picked file copies (F5) or shows in the other panel -->
+                        <Grid Grid.Row="2" RowDefinitions="Auto,*" ColumnDefinitions="2*,3*" IsVisible="{Binding ShowFiles}">
+                            <HorizontalStackLayout Grid.ColumnSpan="2" Spacing="2" Margin="8,0,8,4" IsVisible="{Binding IsInPanel}">
+                                <shiny:ShinyButton AutomationId="ForgeCopyFile" Text="{l:Tr Forge_CopyToOtherPanel}" LeftMotionIcon="copy" Command="{Binding CopyToOtherPanelCommand}" ToolTipProperties.Text="{l:Tr Forge_CopyToOtherPanel, Suffix=' (F5)'}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton AutomationId="ForgeShowFile" Text="{l:Tr Forge_ShowInOtherPanel}" LeftMotionIcon="folder-open" Command="{Binding ShowInOtherPanelCommand}" Style="{StaticResource ActionButton}" />
+                            </HorizontalStackLayout>
+                            <CollectionView Grid.Row="1" AutomationId="ForgeFiles" ItemsSource="{Binding Files}" SelectionMode="None" Margin="8,0,0,8">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ForgeFileRow">
+                                        <Grid Padding="8,3" ColumnDefinitions="*,Auto" ColumnSpacing="6" HeightRequest="24">
+                                            <Label Text="{Binding Name}" FontSize="12" LineBreakMode="HeadTruncation" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding Counts}" Style="{StaticResource Subtle}" FontSize="11" FontFamily="{DynamicResource MonoFont}" VerticalOptions="Center" />
+                                            <Label Grid.ColumnSpan="2" Text=" " AutomationId="{Binding Name, StringFormat='ForgeFile-{0}'}">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding SelectFileCommand, Source={RelativeSource AncestorType={x:Type vm:ForgeViewModel}}, x:DataType=vm:ForgeViewModel}" CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </Grid>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                            <Editor Grid.Row="1" Grid.Column="1" AutomationId="ForgePatch" Text="{Binding Patch}" IsReadOnly="True" FontFamily="{DynamicResource MonoFont}" FontSize="11" Margin="6,0,8,8" />
+                        </Grid>
+
+                        <!-- checks on the head commit -->
+                        <CollectionView Grid.Row="2" ItemsSource="{Binding Checks}" IsVisible="{Binding ShowChecks}" SelectionMode="None" Margin="8,0,8,8">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ForgeCheckRow">
+                                    <Grid Padding="8,4" ColumnDefinitions="22,*,Auto" ColumnSpacing="8" HeightRequest="28">
+                                        <shiny:MotionIconView Icon="{Binding Icon}" Color="{Binding IconColor}" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Name}" FontSize="12" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="2" Text="{Binding State}" Style="{StaticResource Subtle}" FontSize="11" VerticalOptions="Center" />
+                                        <Label Grid.ColumnSpan="3" Text=" ">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding OpenCheckCommand, Source={RelativeSource AncestorType={x:Type vm:ForgeViewModel}}, x:DataType=vm:ForgeViewModel}" CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <!-- reply: comment, or review a pull request -->
+                        <Grid Grid.Row="3" Padding="14,6,14,10" RowDefinitions="Auto,Auto" RowSpacing="6" IsVisible="{Binding ShowReply}">
+                            <Editor AutomationId="ForgeComment" Text="{Binding CommentText}" Placeholder="{l:Tr Forge_CommentPlaceholder}" HeightRequest="64" FontSize="12"
+                                    Focused="OnTextFocused" Unfocused="OnTextUnfocused" />
+                            <HorizontalStackLayout Grid.Row="1" Spacing="2" Margin="-6,0,0,0">
+                                <shiny:ShinyButton AutomationId="ForgeCommentButton" Text="{l:Tr Forge_Comment}" LeftMotionIcon="message" Command="{Binding CommentCommand}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_Approve}" LeftMotionIcon="thumbs-up" Command="{Binding ApproveCommand}" IsVisible="{Binding CanApprove}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton Text="{l:Tr Forge_RequestChanges}" LeftMotionIcon="edit" Command="{Binding RequestChangesCommand}" IsVisible="{Binding CanRequestChanges}" Style="{StaticResource ActionButton}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Grid>
+                    <ActivityIndicator IsRunning="{Binding IsDetailLoading}" IsVisible="{Binding IsDetailLoading}" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</views:PanelModeView>

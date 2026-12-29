@@ -109,8 +109,48 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(Icon))]
     public partial string? IconKey { get; set; }
 
-    /// <summary>The tab's icon: the one picked for it, otherwise <see cref="AutomaticIcon"/>.</summary>
-    public string Icon => this.IconKey ?? this.AutomaticIcon;
+    /// <summary>The tab's icon: a mode's while it shows one, then the one picked for it, otherwise <see cref="AutomaticIcon"/>.</summary>
+    public string Icon => this.Mode?.ModeIcon ?? this.IconKey ?? this.AutomaticIcon;
+
+    /// <summary>
+    /// What the tab shows in place of its files - code hosting, a clone, the connections - or null for its files. The
+    /// folder stays underneath (it's what's saved, and where leaving goes back to).
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(Icon), nameof(IsFilesMode))]
+    public partial IPanelMode? Mode { get; private set; }
+
+    /// <summary>The tab shows its folder's files (no <see cref="Mode"/>).</summary>
+    public bool IsFilesMode => this.Mode == null;
+
+    /// <summary>Shows <paramref name="mode"/> in place of the files, leaving whichever mode was there first.</summary>
+    public void EnterMode(IPanelMode mode, IPanelModeHost host)
+    {
+        this.LeaveMode();
+        mode.Host = host;
+        mode.PropertyChanged += this.OnModePropertyChanged;
+        this.Mode = mode;
+        mode.OnAppearing();
+    }
+
+    /// <summary>Back to the files. False when there was no mode to leave.</summary>
+    public bool LeaveMode()
+    {
+        if (this.Mode is not { } mode)
+            return false;
+
+        mode.PropertyChanged -= this.OnModePropertyChanged;
+        this.Mode = null;
+        mode.OnDisappearing();
+        mode.Host = null;
+        return true;
+    }
+
+    void OnModePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(IPanelMode.ModeTitle) or "Title")
+            this.OnPropertyChanged(nameof(this.Title));
+    }
 
     /// <summary>What the place is (home, cloud...), otherwise a folder.</summary>
     public string AutomaticIcon => this.Place is { } place ? DriveIconConverter.For(place) : "folder";
@@ -211,6 +251,9 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
     {
         get
         {
+            if (this.Mode is { } mode)
+                return mode.ModeTitle;
+
             if (!String.IsNullOrWhiteSpace(this.Alias))
                 return this.Alias;
 
@@ -307,6 +350,8 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
 
     public async Task NavigateAsync(string path, string? focusName = null, bool addHistory = true)
     {
+        // going anywhere leaves a mode - its folder's history goes on from where it was
+        this.LeaveMode();
         var normalized = VirtualFileSystem.Normalize(path);
         // with tabs turned off in Settings there's nowhere to open another one - a lock is kept, but doesn't apply
         if (this.IsLocked && !this.settings.HideTabs && !String.Equals(normalized, this.Path, StringComparison.Ordinal))
@@ -342,7 +387,8 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
 
     public async Task GoBackAsync()
     {
-        if (this.back.Count == 0)
+        // in a mode, back is the files it covers
+        if (this.LeaveMode() || this.back.Count == 0)
             return;
 
         // a locked tab keeps its history as it is - the step opens in a new tab
@@ -382,6 +428,9 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
 
     public async Task GoUpAsync()
     {
+        if (this.LeaveMode())
+            return;
+
         var parent = this.vfs.GetParent(this.Path);
         if (parent == null)
             return;
@@ -997,6 +1046,7 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        this.LeaveMode();
         this.gitCts?.Cancel();
         this.fileColumns.Changed -= this.OnFileColumnsChanged;
         this.folderSetups.Changed -= this.OnFolderSetupsChanged;

@@ -252,6 +252,12 @@ public partial class PanelViewModel : ObservableObject
     /// <summary>The active tab's folder is inside a git work tree.</summary>
     public bool HasGit => this.ActiveTab?.HasGit == true;
 
+    /// <summary>What the active tab shows in place of its files, or null for its files.</summary>
+    public IPanelMode? Mode => this.ActiveTab?.Mode;
+
+    /// <summary>The active tab shows files - the file list, tree and status are on screen.</summary>
+    public bool IsFilesMode => this.Mode == null;
+
     partial void OnActiveTabChanged(PanelTabViewModel? oldValue, PanelTabViewModel? newValue)
     {
         if (oldValue != null)
@@ -274,6 +280,8 @@ public partial class PanelViewModel : ObservableObject
         }
         this.OnPropertyChanged(nameof(this.Path));
         this.OnPropertyChanged(nameof(this.HasGit));
+        this.OnPropertyChanged(nameof(this.Mode));
+        this.OnPropertyChanged(nameof(this.IsFilesMode));
     }
 
     void OnTabCursorMoved(object? sender, EventArgs e)
@@ -298,6 +306,11 @@ public partial class PanelViewModel : ObservableObject
         else if (e.PropertyName == nameof(PanelTabViewModel.HasGit))
         {
             this.OnPropertyChanged(nameof(this.HasGit));
+        }
+        else if (e.PropertyName == nameof(PanelTabViewModel.Mode))
+        {
+            this.OnPropertyChanged(nameof(this.Mode));
+            this.OnPropertyChanged(nameof(this.IsFilesMode));
         }
         else if (e.PropertyName == nameof(PanelTabViewModel.CustomColumns))
         {

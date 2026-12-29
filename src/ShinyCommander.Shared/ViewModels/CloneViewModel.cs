@@ -38,8 +38,31 @@ public sealed partial class CloneRepoRow(ForgeRepo repo) : ObservableObject
 /// filter its repositories and clone one into a local folder with that account's token. A URL can be typed instead.
 /// </summary>
 [ShellMap<ClonePage>("Clone")]
-public partial class CloneViewModel(ForgeAccounts accounts, INavigator navigator, IAppDialogs dialogs, IMediator mediator) : ObservableObject, IPageLifecycleAware
+public partial class CloneViewModel(ForgeAccounts accounts, INavigator navigator, IAppDialogs dialogs, IMediator mediator) : ObservableObject, IPanelMode
 {
+    // ---- as a panel mode (the desktop) or a page of its own (a phone) -------------------------------
+
+    public IPanelModeHost? Host
+    {
+        get => this.host;
+        set
+        {
+            this.host = value;
+            this.OnPropertyChanged(nameof(this.IsInPanel));
+        }
+    }
+    IPanelModeHost? host;
+
+    /// <summary>Shown in a panel (with its own header), rather than as a page.</summary>
+    public bool IsInPanel => this.host != null;
+
+    public string ModeTitle => L.Clone_Title;
+    public string ModeIcon => "copy";
+    public Task ReloadAsync() => this.Reload();
+
+    // a repository isn't a file to copy - Clone is
+    public IReadOnlyList<string> SelectedPaths => [];
+
     // every account's list, fetched once per visit to the page
     readonly Dictionary<string, IReadOnlyList<ForgeRepo>> cache = [];
     IReadOnlyList<ForgeRepo> repos = [];
@@ -273,7 +296,7 @@ public partial class CloneViewModel(ForgeAccounts accounts, INavigator navigator
             await dialogs.Alert(L.Git_CloneTitle, L.Clone_NoFolderFormat(parent));
             return;
         }
-        await navigator.GoBack();
+        await this.Close();
         await mediator.Publish(new CloneRepoEvent(url, folder, parent, account));
     }
 
@@ -312,7 +335,7 @@ public partial class CloneViewModel(ForgeAccounts accounts, INavigator navigator
     }
 
     [RelayCommand]
-    Task Close() => navigator.GoBack();
+    Task Close() => this.Host?.LeaveAsync() ?? navigator.GoBack();
 
 #if DEBUG
     /// <summary>UI tests: made-up accounts and repositories, so the page's layout can be looked at offline.</summary>

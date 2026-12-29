@@ -56,7 +56,7 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
             await this.Ui.Tap("ribbon-tab-files");
 
             await this.App.Command("Connections");
-            await this.App.WaitFor(x => x.Page == "ConnectionsPage", "the Connections page");
+            await this.App.WaitFor(x => x.ModeShown("Connections"), "the Connections page");
             await Task.Delay(5000); // the Bonjour scan runs for 4s
             await this.Shot("connections");
 
@@ -64,7 +64,8 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
             await this.App.WaitFor(x => x.Page == "ConnectionEditPage", "the connection editor");
             await this.Shot("edit");
             await this.Ui.Tap("PageBack");
-            await this.Ui.Tap("PageBack");
+            await this.App.WaitFor(x => x.ModeShown("Connections"), "back on Connections");
+            await this.Ui.Tap("ModeClose");
         }
         finally
         {
@@ -80,7 +81,7 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
         try
         {
             await this.App.Command("Connections");
-            await this.App.WaitFor(x => x.Page == "ConnectionsPage", "the Connections page");
+            await this.App.WaitFor(x => x.ModeShown("Connections"), "the Connections page");
             await this.Shot("github-list");
 
             await this.Ui.Tap("ConnEdit:GitHub");
@@ -95,7 +96,8 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
             }
             await this.Shot("github-edit");
             await this.Ui.Tap("PageBack");
-            await this.Ui.Tap("PageBack");
+            await this.App.WaitFor(x => x.ModeShown("Connections"), "back on Connections");
+            await this.Ui.Tap("ModeClose");
         }
         finally
         {
@@ -114,7 +116,7 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
         try
         {
             await this.App.Command("Connections");
-            await this.App.WaitFor(x => x.Page == "ConnectionsPage", "the Connections page");
+            await this.App.WaitFor(x => x.ModeShown("Connections"), "the Connections page");
             await this.Ui.Tap("ConnEdit:" + name);
             await this.App.WaitFor(x => x.Page == "ConnectionEditPage", "the connection editor");
             (await this.Ui.ById("ConnGitHubAccount")).Text.ShouldBe(user);
@@ -123,7 +125,8 @@ public class RemoteTests(AppFixture fixture) : UiTest(fixture)
             (await this.Ui.WhyHidden(signIn)).ShouldNotBeNull();
             await this.Shot("forge-" + protocol.ToLowerInvariant());
             await this.Ui.Tap("PageBack");
-            await this.Ui.Tap("PageBack");
+            await this.App.WaitFor(x => x.ModeShown("Connections"), "back on Connections");
+            await this.Ui.Tap("ModeClose");
         }
         finally
         {

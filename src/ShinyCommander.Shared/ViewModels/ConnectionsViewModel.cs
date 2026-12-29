@@ -24,9 +24,49 @@ public partial class ConnectionsViewModel(
     INavigator navigator,
     IAppDialogs dialogs,
     IMediator mediator
-) : ObservableObject, IPageLifecycleAware
+) : ObservableObject, IPanelMode
 {
     CancellationTokenSource? scanCts;
+
+    // ---- as a panel mode (the desktop) or a page of its own (a phone) -------------------------------
+
+    public IPanelModeHost? Host
+    {
+        get => this.host;
+        set
+        {
+            this.host = value;
+            this.OnPropertyChanged(nameof(this.IsInPanel));
+        }
+    }
+    IPanelModeHost? host;
+
+    /// <summary>Shown in a panel (with its own header), rather than as a page.</summary>
+    public bool IsInPanel => this.host != null;
+
+    public string ModeTitle => L.Connections_Title;
+    public string ModeIcon => "wifi";
+
+    public Task ReloadAsync()
+    {
+        this.Load();
+        return this.Scan();
+    }
+
+    // a whole server isn't something to copy from here - open it, then copy
+    public IReadOnlyList<string> SelectedPaths => [];
+
+    // in a panel the tab goes there; on a page of its own, back to the files and the active panel goes there
+    async Task OpenPath(string path)
+    {
+        if (this.Host is { } host)
+        {
+            await host.OpenAsync(path);
+            return;
+        }
+        await navigator.GoBack();
+        await mediator.Publish(new GoToPathEvent(path));
+    }
 
     [ObservableProperty]
     public partial IReadOnlyList<ConnectionRow> Saved { get; set; } = [];
@@ -65,7 +105,7 @@ public partial class ConnectionsViewModel(
     void Load() => this.Saved = connections.All.Select(x => new ConnectionRow(x, connections.IsConnected(x))).ToList();
 
     [RelayCommand]
-    Task Close() => navigator.GoBack();
+    Task Close() => this.Host?.LeaveAsync() ?? navigator.GoBack();
 
     [RelayCommand]
     Task New() => navigator.NavigateTo<ConnectionEditViewModel>(vm => vm.Load(null));
@@ -75,11 +115,7 @@ public partial class ConnectionsViewModel(
 
     /// <summary>Opens the connection in the active panel (connecting, and asking for a password if none is saved).</summary>
     [RelayCommand]
-    async Task Open(ConnectionRow row)
-    {
-        await navigator.GoBack();
-        await mediator.Publish(new GoToPathEvent(row.Connection.StartUri));
-    }
+    Task Open(ConnectionRow row) => this.OpenPath(row.Connection.StartUri);
 
     [RelayCommand]
     async Task Disconnect(ConnectionRow row)
@@ -208,8 +244,7 @@ public partial class ConnectionsViewModel(
                 folder = await NetworkShares.MountAsync(host, share, user, password);
             }
 
-            await navigator.GoBack();
-            await mediator.Publish(new GoToPathEvent(folder));
+            await this.OpenPath(folder);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
