@@ -3,6 +3,9 @@ name: CI
 # Every push to main, and every pull request into it: the core tests, then each head built the way the release
 # builds it (Release, so the trimmer runs), without signing or packaging. Toolchain pins match release.yml - bump
 # them together.
+#
+# Everything runs on our self-hosted Mac (the org's only runner), except Windows: WinUI builds only on Windows and
+# there's no self-hosted Windows runner, so that job stays on GitHub's. The Mac takes one job at a time.
 on:
   push:
     branches: [ main ]
@@ -26,7 +29,7 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v7
 
@@ -39,8 +42,9 @@ jobs:
       - name: Core tests
         run: dotnet test --project tests/ShinyCommander.Core.Tests -c Release
 
+  # the Linux head is plain net11.0 (maui-labs GTK packages, no workload) - it builds and trims on the Mac
   linux:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v7
 
@@ -51,6 +55,7 @@ jobs:
       - name: Build
         run: dotnet build src/ShinyCommander.Linux/ShinyCommander.Linux.csproj -c Release
 
+  # no self-hosted Windows runner - GitHub's, until there is one
   windows:
     runs-on: windows-latest
     defaults:
