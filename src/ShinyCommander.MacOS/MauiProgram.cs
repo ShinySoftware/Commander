@@ -14,9 +14,7 @@ public static class MauiProgram
         builder
             .UseMauiAppMacOS<App>()
             .AddMacOSEssentials()
-            .UseShinyCommander()
-            .ConfigureMauiHandlers(h => h.AddHandler<Label, VerticallyAlignedLabelHandler>());
-        VerticallyAlignedLabelHandler.Register();
+            .UseShinyCommander();
 
 #if DEBUG
         // maui-labs preview.15 only wires Essentials up in Build(); DevFlow's file logging reads
