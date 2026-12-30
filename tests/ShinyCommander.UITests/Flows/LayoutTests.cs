@@ -19,6 +19,45 @@ public class LayoutTests(AppFixture fixture) : UiTest(fixture)
     static bool Overlaps(BoundsInfo a, BoundsInfo b)
         => a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
 
+    async Task Pan(string direction, double distance)
+        => (await this.Fixture.Client.GestureDetailedAsync("pan", (await this.Ui.ById("PanelSplitter")).Id, direction, distance)).Success.ShouldBeTrue();
+
+    [Fact]
+    public async Task The_splitter_resizes_the_panels_within_limits_and_a_double_click_evens_them()
+    {
+        await this.Start();
+        (await this.App.State()).PanelSplit.ShouldBe(0.5);
+        var leftBefore = (await this.Ui.ById("LeftPanel")).Bounds!.Width;
+
+        // dragged right, the left panel grows and the right one shrinks
+        await this.Pan("right", 200);
+        var s = await this.App.State();
+        s.PanelSplit.ShouldBeGreaterThan(0.6);
+        (await this.Ui.ById("LeftPanel")).Bounds!.Width.ShouldBeGreaterThan(leftBefore + 120);
+        await Task.Delay(500);
+        var dir = Path.Combine(TestConfig.ArtifactDir, "screens");
+        Directory.CreateDirectory(dir);
+        await File.WriteAllBytesAsync(Path.Combine(dir, "panel-split.png"), (await this.Fixture.Client.ScreenshotAsync())!);
+
+        // however far it goes, the other panel keeps its minimum
+        await this.Pan("right", 3000);
+        (await this.App.State()).PanelSplit.ShouldBeLessThanOrEqualTo(0.8 + 1e-9);
+        (await this.Ui.ById("RightPanel")).Bounds!.Width.ShouldBeGreaterThanOrEqualTo(270);
+        await this.Pan("left", 6000);
+        (await this.App.State()).PanelSplit.ShouldBeGreaterThanOrEqualTo(0.2 - 1e-9);
+        (await this.Ui.ById("LeftPanel")).Bounds!.Width.ShouldBeGreaterThanOrEqualTo(270);
+
+        // a double-click: half each again
+        (await this.Fixture.Client.GestureDetailedAsync("doubletap", (await this.Ui.ById("PanelSplitter")).Id)).Success.ShouldBeTrue();
+        await this.App.WaitFor(x => Math.Abs(x.PanelSplit - 0.5) < 1e-9, "even panels");
+
+        // stacked, it drags up and down
+        await this.App.Key("Primary+Shift+L");
+        await this.Pan("down", 120);
+        (await this.App.State()).PanelSplit.ShouldBeGreaterThan(0.55);
+        await this.App.Key("Primary+Shift+L");
+    }
+
     [Fact]
     public async Task Console_output_is_visible_in_the_console_pane()
     {

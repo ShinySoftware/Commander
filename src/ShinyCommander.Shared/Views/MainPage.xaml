@@ -1523,9 +1523,17 @@
         <!-- the panels and, when open, the preview docked right or under them; the page re-arranges both grids -->
         <Grid x:Name="WorkArea" Grid.Row="1" Padding="8,2,8,4">
             <!-- the two panels - side by side or stacked (Primary+Shift+L) -->
-            <Grid x:Name="PanelsGrid" ColumnDefinitions="*,*" ColumnSpacing="8" RowSpacing="8">
+            <Grid x:Name="PanelsGrid" ColumnDefinitions="*,8,*">
                 <views:FilePanelView x:Name="LeftPanel" Grid.Column="0" BindingContext="{Binding Left}" />
-                <views:FilePanelView x:Name="RightPanel" Grid.Column="1" BindingContext="{Binding Right}" />
+                <!-- drag to give one panel more room than the other; a double-click makes them even again -->
+                <Grid x:Name="PanelSplitter" Grid.Column="1" BackgroundColor="Transparent" AutomationId="PanelSplitter" ToolTipProperties.Text="{l:Tr Main_PanelSplitterTip}">
+                    <Grid.GestureRecognizers>
+                        <PanGestureRecognizer PanUpdated="OnPanelSplitterPan" />
+                        <TapGestureRecognizer NumberOfTapsRequired="2" Command="{Binding EqualPanelsCommand}" />
+                    </Grid.GestureRecognizers>
+                    <BoxView x:Name="PanelGrip" WidthRequest="3" HeightRequest="28" CornerRadius="1.5" HorizontalOptions="Center" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                </Grid>
+                <views:FilePanelView x:Name="RightPanel" Grid.Column="2" BindingContext="{Binding Right}" />
             </Grid>
             <!-- drag to resize the preview against the panels -->
             <Grid x:Name="PreviewSplitter" IsVisible="False" BackgroundColor="Transparent" AutomationId="PreviewSplitter">

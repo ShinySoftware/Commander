@@ -690,6 +690,7 @@ public static class UiTestHooks
         main.Jobs.ClearFinished();
         main.ShowJobs = false;
         main.StackPanels = false;
+        main.PanelSplit = 0.5;
         main.IsPathEditing = false;
         main.IsFilterEditing = false;
         main.IsModeEditing = false;
@@ -754,6 +755,7 @@ public static class UiTestHooks
             page = Shell.Current?.CurrentPage?.GetType().Name,
             activeSide = main.ActivePanel == main.Left ? "left" : "right",
             stackPanels = main.StackPanels,
+            panelSplit = main.PanelSplit,
             commandText = main.CommandText,
             commandOutput = main.CommandOutput.Length > 4000 ? main.CommandOutput[^4000..] : main.CommandOutput,
             showOutput = main.ShowOutput,

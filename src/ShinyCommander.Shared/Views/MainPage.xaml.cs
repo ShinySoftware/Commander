@@ -18,7 +18,7 @@ public partial class MainPage : ContentPage
 
     MainViewModel? ViewModel => this.BindingContext as MainViewModel;
 
-    /// <summary>Side by side (two columns) or stacked (two rows).</summary>
+    /// <summary>Side by side (two columns) or stacked (two rows), with the splitter between them.</summary>
     void ArrangePanels(bool stacked)
     {
         var grid = this.PanelsGrid;
@@ -27,19 +27,82 @@ public partial class MainPage : ContentPage
         if (stacked)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
+            grid.RowDefinitions.Add(new RowDefinition(new GridLength(SplitterSize)));
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         }
         else
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(SplitterSize)));
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
         }
-        Grid.SetRow(this.LeftPanel, 0);
-        Grid.SetColumn(this.LeftPanel, 0);
-        Grid.SetRow(this.RightPanel, stacked ? 1 : 0);
-        Grid.SetColumn(this.RightPanel, stacked ? 0 : 1);
+        foreach (var (view, index) in new View[] { this.LeftPanel, this.PanelSplitter, this.RightPanel }.Select((x, i) => (x, i)))
+        {
+            Grid.SetRow(view, stacked ? index : 0);
+            Grid.SetColumn(view, stacked ? 0 : index);
+        }
+        this.PanelGrip.WidthRequest = stacked ? 28 : 3;
+        this.PanelGrip.HeightRequest = stacked ? 3 : 28;
+        this.ApplyPanelSplit();
+    }
+
+    /// <summary>The split as the two panels' star sizes - the splitter's strip stays fixed between them.</summary>
+    void ApplyPanelSplit()
+    {
+        if (this.ViewModel is not { } vm)
+            return;
+        var first = new GridLength(vm.PanelSplit, GridUnitType.Star);
+        var second = new GridLength(1 - vm.PanelSplit, GridUnitType.Star);
+        if (vm.StackPanels && this.PanelsGrid.RowDefinitions.Count == 3)
+        {
+            this.PanelsGrid.RowDefinitions[0].Height = first;
+            this.PanelsGrid.RowDefinitions[2].Height = second;
+        }
+        else if (!vm.StackPanels && this.PanelsGrid.ColumnDefinitions.Count == 3)
+        {
+            this.PanelsGrid.ColumnDefinitions[0].Width = first;
+            this.PanelsGrid.ColumnDefinitions[2].Width = second;
+        }
+    }
+
+    double panelSplitStart;
+
+    void OnPanelSplitterPan(object? sender, PanUpdatedEventArgs e)
+    {
+        if (this.ViewModel is not { } vm)
+            return;
+
+        switch (e.StatusType)
+        {
+            case GestureStatus.Started:
+                this.panelSplitStart = vm.PanelSplit;
+                break;
+
+            case GestureStatus.Running:
+                var room = (vm.StackPanels ? this.PanelsGrid.Height : this.PanelsGrid.Width) - SplitterSize;
+                if (room <= 0)
+                    break;
+                var moved = vm.StackPanels ? e.TotalY : e.TotalX;
+                vm.PanelSplit = SplitWithin(this.panelSplitStart + moved / room, room);
+                break;
+
+            case GestureStatus.Completed:
+            case GestureStatus.Canceled:
+                vm.SavePanelSplit();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// A share both panels can live with: no less than a fifth each, and no fewer than MinPanelSize pixels each while
+    /// the window is wide enough for two of them (in a narrow one, half each is the most either can give).
+    /// </summary>
+    static double SplitWithin(double share, double room)
+    {
+        var minShare = Math.Max(MainViewModel.MinPanelShare, Math.Min(0.5, MainViewModel.MinPanelSize / room));
+        return Math.Clamp(share, minShare, 1 - minShare);
     }
 
     /// <summary>
@@ -227,6 +290,8 @@ public partial class MainPage : ContentPage
     {
         if (e.PropertyName == nameof(MainViewModel.StackPanels) && this.ViewModel is { } vm)
             this.ArrangePanels(vm.StackPanels);
+        else if (e.PropertyName == nameof(MainViewModel.PanelSplit))
+            this.ApplyPanelSplit();
         else if (e.PropertyName == nameof(MainViewModel.ShowPalette) && this.ViewModel is { } palette)
             this.ShowPaletteLayer(palette.ShowPalette);
         else if (e.PropertyName == nameof(MainViewModel.SelectedPaletteItem) && this.ViewModel?.SelectedPaletteItem is { } selected && this.PaletteLayer.Parent != null)

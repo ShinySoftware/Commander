@@ -12,6 +12,7 @@ public sealed record AppState
     public string? Page { get; init; }
     public string ActiveSide { get; init; } = "";
     public bool StackPanels { get; init; }
+    public double PanelSplit { get; init; }
     public string CommandText { get; init; } = "";
     public string CommandOutput { get; init; } = "";
     public bool ShowOutput { get; init; }

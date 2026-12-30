@@ -55,6 +55,8 @@ public partial class AppSettings
     [Bind] public partial bool PreviewOpen { get; set; }
     [Bind] public partial string? PreviewPosition { get; set; }
     [Bind] public partial int PreviewSize { get; set; }
+    /// <summary>The left (or top) panel's share of the two, in thousandths; 0 = half each.</summary>
+    [Bind] public partial int PanelSplit { get; set; }
 
     /// <summary>Preview plugins turned off in Settings (IFilePreviewer.Key), comma separated.</summary>
     [Bind] public partial string? DisabledPreviewers { get; set; }

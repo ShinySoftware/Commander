@@ -4196,4 +4196,7 @@ Réessayez.</value>
   <data name="Remote_Found" xml:space="preserve">
     <value>Résultats de recherche</value>
   </data>
+  <data name="Main_PanelSplitterTip" xml:space="preserve">
+    <value>Faites glisser pour redimensionner les panneaux - double-clic pour les égaliser</value>
+  </data>
 </root>

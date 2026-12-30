@@ -139,6 +139,7 @@ public partial class MainViewModel : ObservableObject,
                 this.UpdatePreview();
         };
         this.StackPanels = settings.StackPanels;
+        this.PanelSplit = settings.PanelSplit > 0 ? ClampSplit(settings.PanelSplit / 1000.0) : 0.5;
         this.RibbonTab = settings.RibbonTab is { Length: > 0 } ribbonTab ? ribbonTab : "files";
 
         // a connection added, removed, opened or closed - the drive bars show them
@@ -981,6 +982,31 @@ public partial class MainViewModel : ObservableObject,
 
     [RelayCommand]
     void TogglePanelLayout() => this.StackPanels = !this.StackPanels;
+
+    /// <summary>Neither panel gets less than this share of the two, however far the splitter is dragged.</summary>
+    public const double MinPanelShare = 0.2;
+    public const double MaxPanelShare = 1 - MinPanelShare;
+
+    /// <summary>...nor fewer pixels than this, while the window has room for it.</summary>
+    public const double MinPanelSize = 280;
+
+    public static double ClampSplit(double share) => Math.Clamp(share, MinPanelShare, MaxPanelShare);
+
+    /// <summary>
+    /// The left (or top, when stacked) panel's share of the two - dragged with the splitter between them, half each
+    /// again with a double-click on it. Saved when a drag ends (<see cref="SavePanelSplit"/>), not on every step.
+    /// </summary>
+    [ObservableProperty]
+    public partial double PanelSplit { get; set; }
+
+    public void SavePanelSplit() => this.settings.PanelSplit = (int)Math.Round(this.PanelSplit * 1000);
+
+    [RelayCommand]
+    void EqualPanels()
+    {
+        this.PanelSplit = 0.5;
+        this.SavePanelSplit();
+    }
 
     [RelayCommand]
     void ThumbnailView()
