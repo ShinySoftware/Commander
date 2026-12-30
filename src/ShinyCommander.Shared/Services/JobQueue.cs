@@ -5,7 +5,7 @@ namespace ShinyCommander.Services;
 /// Jobs run side by side; each can be stopped, and finished ones stay listed (with "Go to") until cleared.
 /// </summary>
 [Singleton]
-public partial class JobQueue : ObservableObject
+public partial class JobQueue(CommanderMetrics metrics) : ObservableObject
 {
     // jobs whose follow-up (refresh, toast) hasn't finished yet - IsBusy stays true until then
     int pending;
@@ -63,9 +63,16 @@ public partial class JobQueue : ObservableObject
     async Task Run(JobViewModel job, Func<IProgress<OperationProgress>, CancellationToken, Task<OperationResult>> work, Func<JobViewModel, Task>? finished)
     {
         var lastUpdate = 0L;
+        var bytes = 0L;
+        Exception? failure = null;
+        // the whole job as one span: the connects and the like it does are inside it
+        using var span = CommanderTelemetry.Span("job")?
+            .SetTag("kind", KindTag(job.Kind))
+            .SetTag("destination", DestinationTag(job.Destination));
         // created on the UI thread, so reports arrive there
         var progress = new Progress<OperationProgress>(p =>
         {
+            bytes = Math.Max(bytes, p.BytesDone);
             // throttle UI updates
             var now = Environment.TickCount64;
             if (now - lastUpdate < 50 && p.ItemsDone < p.ItemsTotal)
@@ -85,8 +92,10 @@ public partial class JobQueue : ObservableObject
         }
         catch (Exception ex)
         {
+            failure = ex;
             job.Fail(ex.Message);
         }
+        this.Measure(job, span, bytes, failure);
 
         try
         {
@@ -103,6 +112,50 @@ public partial class JobQueue : ObservableObject
             this.Notify();
         }
     }
+
+    /// <summary>
+    /// The finished job, counted and timed - and, as usage, the action it was (Copy, Move, Delete...). Kinds, outcomes
+    /// and counts only: never what was copied or where to.
+    /// </summary>
+    void Measure(JobViewModel job, System.Diagnostics.Activity? span, long bytes, Exception? failure)
+    {
+        var kind = KindTag(job.Kind);
+        var outcome = job.State switch
+        {
+            JobState.Completed => "ok",
+            JobState.CompletedWithErrors => "errors",
+            JobState.Cancelled => "cancelled",
+            _ => "failed"
+        };
+        var items = job.Result?.Processed ?? 0;
+        var errors = job.Result?.Errors.Count ?? 0;
+
+        span?.SetTag("items", items).SetTag("errors", errors).SetTag("bytes", bytes);
+        span.End(outcome, failure);
+
+        var tags = new System.Diagnostics.TagList { { "kind", kind }, { "outcome", outcome } };
+        metrics.Jobs.Add(1, tags);
+        metrics.JobDuration.Record(job.Duration.TotalSeconds, tags);
+        var byKind = new KeyValuePair<string, object?>("kind", kind);
+        if (items > 0)
+            metrics.JobItems.Add(items, byKind);
+        if (bytes > 0)
+            metrics.JobBytes.Add(bytes, byKind);
+        if (errors > 0)
+            metrics.JobErrors.Add(errors, byKind);
+
+        CommanderTelemetry.Action(job.Kind.ToString(), CommanderTelemetry.Tag("outcome", outcome), CommanderTelemetry.Tag("items", items), CommanderTelemetry.Tag("destination", DestinationTag(job.Destination)));
+    }
+
+    static string KindTag(FileOperationKind kind) => kind.ToString().ToLowerInvariant();
+
+    /// <summary>Where the job's result went, as a kind of place: on this computer, on a server, or nowhere (a delete).</summary>
+    static string DestinationTag(JobDestination? destination) => destination switch
+    {
+        null => "none",
+        { Directory: var directory } when ShinyCommander.Core.Remote.RemotePath.IsRemote(directory) => "remote",
+        _ => "local"
+    };
 
     void OnJobPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

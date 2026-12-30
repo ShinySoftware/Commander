@@ -29,8 +29,11 @@ public partial class PreviewPaneViewModel : ObservableObject
     // the temp copy (its folder) behind the plugin view on show - deleted once the panel moves on
     string? tempCopy;
 
-    public PreviewPaneViewModel(VirtualFileSystem vfs, FilePreviewers previewers, AppSettings settings)
+    readonly CommanderMetrics metrics;
+
+    public PreviewPaneViewModel(VirtualFileSystem vfs, FilePreviewers previewers, AppSettings settings, CommanderMetrics metrics)
     {
+        this.metrics = metrics;
         this.vfs = vfs;
         this.previewers = previewers;
         this.settings = settings;
@@ -193,6 +196,8 @@ public partial class PreviewPaneViewModel : ObservableObject
                     this.Info = $"{SizeFormatter.Friendly(entry.Size)}  •  {modified}";
                     this.Show(null, view, previewer.Key, copy);
                     copy = null;
+                    // counted by previewer only - the pane follows the cursor, so these are frequent: no span, no usage event
+                    this.metrics.Previews.Add(1, new KeyValuePair<string, object?>("previewer", previewer.Key));
                     return;
                 }
             }
@@ -207,11 +212,13 @@ public partial class PreviewPaneViewModel : ObservableObject
             {
                 this.Text = FilePreview.ToHex(content.Bytes, MaxHexBytes);
                 this.Show(PreviewKind.Hex, null, null);
+                this.metrics.Previews.Add(1, new KeyValuePair<string, object?>("previewer", "hex"));
             }
             else
             {
                 this.Text = FilePreview.DecodeText(content.Bytes);
                 this.Show(PreviewKind.Text, null, null);
+                this.metrics.Previews.Add(1, new KeyValuePair<string, object?>("previewer", "text"));
             }
         }
         catch (OperationCanceledException)

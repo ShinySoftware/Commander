@@ -1,6 +1,7 @@
 #if DEBUG && SHINYCOMMANDER_DEVFLOW
 using System.Reflection;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using ICommand = System.Windows.Input.ICommand;
 using Microsoft.Maui.DevFlow.Agent.Core;
 using Shiny.Controls.Keyboard;
@@ -101,6 +102,18 @@ public static class UiTestHooks
         Map(ext, "use_trash", "Deletes go to the (test) trash until reset: { on = true }", (_, a) =>
         {
             Service<AppSettings>().UseTrash = !(a.TryGetProperty("on", out var on) && on.ValueKind == JsonValueKind.False);
+            return Task.FromResult<object>(true);
+        });
+        Map(ext, "telemetry", "Telemetry: { usage = true } turns usage on (as Settings does), { error = true } logs an error whose message names a file in the home folder - for checking what reaches Glint", (_, a) =>
+        {
+            if (a.TryGetProperty("usage", out var usage))
+                Service<AppSettings>().ShareUsage = usage.ValueKind != JsonValueKind.False;
+            if (a.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.True)
+            {
+                var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Secret Folder", "taxes-2026.pdf");
+                Service<Microsoft.Extensions.Logging.ILoggerFactory>().CreateLogger("ShinyCommander.Telemetry")
+                    .LogError(new FileNotFoundException($"Could not find file '{file}'."), "Opening {Path} failed", file);
+            }
             return Task.FromResult<object>(true);
         });
         Map(ext, "show_tabs", "Folder tabs on or off, as the Settings switch does it, until reset: { on = true }", async (main, a) =>

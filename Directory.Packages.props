@@ -56,6 +56,10 @@
         <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
         <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />
+        <!-- telemetry: IMeterFactory metrics (AddMetrics), and what the Glint client (lib/Glint) needs beside MAUI -->
+        <PackageVersion Include="Microsoft.Extensions.Diagnostics" Version="11.0.1" />
+        <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
+        <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.1" />
         <PackageVersion Include="Microsoft.Maui.DevFlow.Agent" Version="$(MauiDevFlowVersion)" />
         <PackageVersion Include="Microsoft.Maui.DevFlow.Agent.Gtk" Version="$(MauiDevFlowVersion)" />
         <PackageVersion Include="Microsoft.Maui.DevFlow.Client" Version="$(MauiDevFlowVersion)" />

@@ -2983,6 +2983,8 @@ public partial class MainViewModel : ObservableObject,
         var mode = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.GetServiceOrCreateInstance<T>(this.services);
         setup(mode);
         tab.EnterMode(mode, new PanelModeHost(this, panel, tab));
+        // a mode is a screen of its own for usage: GitChanges, Forge, Connections...
+        CommanderTelemetry.Screen(typeof(T).Name.Replace("ViewModel", String.Empty));
     }
 
     // the command again, while the tab shows it, goes back to the files

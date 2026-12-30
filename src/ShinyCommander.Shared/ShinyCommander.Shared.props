@@ -69,6 +69,28 @@
         <PackageReference Include="Shiny.Extensions.Localization.Generator" PrivateAssets="all" />
         <!-- servers on the local network (Bonjour) for Connect to Server -->
         <PackageReference Include="Shiny.Net.Discovery" />
+        <!-- telemetry (Services/AppTelemetry.cs): metrics through IMeterFactory, and the Glint client's own needs -->
+        <PackageReference Include="Microsoft.Extensions.Diagnostics" />
+        <PackageReference Include="Microsoft.Extensions.Http" />
+        <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    </ItemGroup>
+
+    <!--
+        Glint - crash reports, usage and traces (Shiny Software's monitor, from the bizsites repository). Not on a feed:
+        the DLLs are built there (src/Glint, Release) and copied into lib/Glint. Rebuild and copy them to update.
+    -->
+    <ItemGroup>
+        <Reference Include="Shiny.Glint.Protocol" HintPath="$(CommanderSharedDir)..\..\lib\Glint\Shiny.Glint.Protocol.dll" />
+        <Reference Include="Shiny.Glint.Client" HintPath="$(CommanderSharedDir)..\..\lib\Glint\Shiny.Glint.Client.dll" />
+        <Reference Include="Shiny.Glint.Client.Maui" HintPath="$(CommanderSharedDir)..\..\lib\Glint\Shiny.Glint.Client.Maui.dll" />
+    </ItemGroup>
+
+    <!--
+        The Glint project's ingest key, from the release workflow (the GLINT_KEY secret): -p:GlintKey=... Builds without
+        it - every local one - send nothing. Read back from the assembly's metadata (AppTelemetry.IngestKey).
+    -->
+    <ItemGroup Condition="'$(GlintKey)' != ''">
+        <AssemblyMetadata Include="GlintKey" Value="$(GlintKey)" />
     </ItemGroup>
 
     <ItemGroup>

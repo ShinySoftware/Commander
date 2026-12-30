@@ -7,6 +7,7 @@ global using ShinyCommander.Core.Operations;
 global using ShinyCommander.Core.Util;
 global using ShinyCommander.Core.Metadata;
 global using ShinyCommander.Core.Remote;
+global using ShinyCommander.Core.Diagnostics;
 global using ShinyCommander.Services;
 global using ShinyCommander.ViewModels;
 global using ShinyCommander.Views;

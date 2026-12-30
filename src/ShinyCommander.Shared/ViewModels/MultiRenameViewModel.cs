@@ -14,7 +14,7 @@ public sealed class RenamePreviewRow(RenamePreview preview)
 
 /// <summary>Ctrl+M multi-rename tool with TC's placeholder syntax and live preview.</summary>
 [ShellMap<MultiRenamePage>("MultiRename")]
-public partial class MultiRenameViewModel(IAppDialogs dialogs, INavigator navigator, IMediator mediator, AppSettings settings) : ObservableObject, IPageLifecycleAware, IRefreshBindings
+public partial class MultiRenameViewModel(IAppDialogs dialogs, INavigator navigator, IMediator mediator, AppSettings settings, CommanderMetrics metrics) : ObservableObject, IPageLifecycleAware, IRefreshBindings
 {
     /// <summary>Every binding reads its value again (an empty property name is "all of them").</summary>
     public void RefreshBindings() => this.OnPropertyChanged(String.Empty);
@@ -97,10 +97,15 @@ public partial class MultiRenameViewModel(IAppDialogs dialogs, INavigator naviga
             return;
         }
 
+        // how many and which tools were used - never the names or the masks
+        using var span = CommanderTelemetry.Span("multi-rename")?.SetTag("items", preview.Count).SetTag("regex", this.UseRegex);
         try
         {
             this.lastUndo = await MultiRenameEngine.ExecuteAsync(preview);
             this.CanUndo = this.lastUndo.Count > 0;
+            span.End("ok");
+            metrics.Renames.Add(this.lastUndo.Count);
+            CommanderTelemetry.Action("Multi-Rename", CommanderTelemetry.Tag("items", this.lastUndo.Count), CommanderTelemetry.Tag("regex", this.UseRegex));
             await dialogs.Toast(L.Rename_DoneFormat(this.lastUndo.Count), ToastKind.Success);
 
             // continue editing against the new names
@@ -112,6 +117,7 @@ public partial class MultiRenameViewModel(IAppDialogs dialogs, INavigator naviga
         }
         catch (Exception ex)
         {
+            span.End("failed", ex);
             await dialogs.Alert(L.Rename_AlertTitle, ex.Message);
         }
     }

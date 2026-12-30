@@ -16,6 +16,13 @@ public partial class SettingsPage : ContentPage
         if (IPlatformApplication.Current?.Services.GetService<UpdateService>() is not { IsSupported: true })
             this.AboutSection.Cells.Remove(this.UpdateCell);
 
+        // a build without the Glint key (any local one) sends nothing, so there's nothing to switch
+        if (!AppTelemetry.IsConfigured)
+        {
+            this.AboutSection.Cells.Remove(this.CrashReportsCell);
+            this.AboutSection.Cells.Remove(this.UsageCell);
+        }
+
         // copy and move by Finder / Explorer - only where the head can hand them over
         if (IPlatformApplication.Current?.Services.GetService<ISystemFileOperations>() == null)
             this.OperationsSection.Cells.Remove(this.SystemFileOpsCell);

@@ -1059,6 +1059,18 @@ Salir las detiene a medias y termina todas las carpetas compartidas. Lo que ya s
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Buscar actualizaciones</value>
   </data>
+  <data name="Settings_SendCrashReports" xml:space="preserve">
+    <value>Enviar informes de errores</value>
+  </data>
+  <data name="Settings_SendCrashReportsDesc" xml:space="preserve">
+    <value>Cuando algo falla, lo que falló se envía a Shiny Software para corregirlo, sin rutas, nombres de archivo ni servidores</value>
+  </data>
+  <data name="Settings_ShareUsage" xml:space="preserve">
+    <value>Compartir estadísticas de uso</value>
+  </data>
+  <data name="Settings_ShareUsageDesc" xml:space="preserve">
+    <value>Qué funciones se usan y cuánto tarda el trabajo; nunca cómo se llaman tus archivos o carpetas ni dónde están</value>
+  </data>
   <data name="Settings_Checking" xml:space="preserve">
     <value>Comprobando…</value>
   </data>

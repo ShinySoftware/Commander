@@ -114,10 +114,14 @@ jobs:
 
       # Publish, not build: Release runs the IL trimmer, which is what ships. Without -o, which splits the bundle,
       # and with CreatePackage=false so the output is the .app rather than a .pkg installer. CodesignKey also turns
-      # on the hardened runtime (see the csproj), which notarization requires.
+      # on the hardened runtime (see the csproj), which notarization requires. GlintKey: crash reports and usage (Glint)
+      # - only a build with the key sends anything (Services/AppTelemetry.cs).
       - name: Build
+        env:
+          GLINT_KEY: ${{ secrets.GLINT_KEY }}
         run: >
           dotnet publish "$PROJECT" -c Release -f net11.0-macos
+          -p:GlintKey="$GLINT_KEY"
           -p:CreatePackage=false
           -p:CodesignKey="$SIGNING_IDENTITY"
           -p:Version="$VERSION"
@@ -202,10 +206,13 @@ jobs:
       # Self-contained - .NET and the Windows App SDK both - so nobody has to install a runtime first. Unsigned for
       # now: SmartScreen warns about an unknown publisher until there is a certificate to sign with.
       - name: Build
+        env:
+          GLINT_KEY: ${{ secrets.GLINT_KEY }}
         run: |
           foreach ($arch in 'x64', 'arm64') {
             dotnet publish "$env:WINDOWS_PROJECT" -c Release -f net11.0-windows10.0.19041.0 -r "win-$arch" `
               --self-contained `
+              -p:GlintKey="$env:GLINT_KEY" `
               -p:WindowsAppSDKSelfContained=true `
               -p:Version="$env:VERSION" `
               -p:ApplicationDisplayVersion="$env:APP_VERSION" `
@@ -251,9 +258,12 @@ jobs:
       # architectures from one runner - the app is managed code over GTK, which it loads from the system at run
       # time, so an arm64 publish only needs the arm64 runtime pack.
       - name: Build
+        env:
+          GLINT_KEY: ${{ secrets.GLINT_KEY }}
         run: |
           for arch in x64 arm64; do
             dotnet publish "$LINUX_PROJECT" -c Release -r "linux-$arch" --self-contained \
+              -p:GlintKey="$GLINT_KEY" \
               -p:Version="$VERSION" \
               -p:ApplicationDisplayVersion="$APP_VERSION" \
               -p:ApplicationVersion="${{ github.run_number }}" \

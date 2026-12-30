@@ -1059,6 +1059,18 @@ Quitter les arrête en cours de route et met fin à tous les partages. Ce qui a 
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Rechercher les mises à jour</value>
   </data>
+  <data name="Settings_SendCrashReports" xml:space="preserve">
+    <value>Envoyer les rapports de plantage</value>
+  </data>
+  <data name="Settings_SendCrashReportsDesc" xml:space="preserve">
+    <value>Quand quelque chose échoue, ce qui a échoué est envoyé à Shiny Software pour être corrigé, sans chemins, noms de fichiers ni serveurs</value>
+  </data>
+  <data name="Settings_ShareUsage" xml:space="preserve">
+    <value>Partager les statistiques d'utilisation</value>
+  </data>
+  <data name="Settings_ShareUsageDesc" xml:space="preserve">
+    <value>Les fonctions utilisées et la durée des opérations ; jamais le nom ni l'emplacement de vos fichiers et dossiers</value>
+  </data>
   <data name="Settings_Checking" xml:space="preserve">
     <value>Vérification…</value>
   </data>

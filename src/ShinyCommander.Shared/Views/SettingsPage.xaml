@@ -203,6 +203,8 @@
                     <shiny:TableSection x:Name="AboutSection" Title="{l:Tr Settings_About}">
                         <shiny:LabelCell Title="ShinyCommander" ValueText="{Binding AppVersion}" Description="{Binding UpdateStatus}" />
                         <shiny:ButtonCell x:Name="UpdateCell" Title="{Binding UpdateButtonText}" ButtonTextColor="{StaticResource Accent}" Command="{Binding UpdateCommand}" />
+                        <shiny:SwitchCell x:Name="CrashReportsCell" Title="{l:Tr Settings_SendCrashReports}" Description="{l:Tr Settings_SendCrashReportsDesc}" On="{Binding SendCrashReports, Mode=TwoWay}" AutomationId="SettingsSendCrashReports" />
+                        <shiny:SwitchCell x:Name="UsageCell" Title="{l:Tr Settings_ShareUsage}" Description="{l:Tr Settings_ShareUsageDesc}" On="{Binding ShareUsage, Mode=TwoWay}" AutomationId="SettingsShareUsage" />
                         <shiny:LabelCell Title="{l:Tr Settings_Runtime}" Description="{Binding RuntimeInfo}" />
                         <shiny:LabelCell Title="{l:Tr Settings_BuiltWith}" Description="{l:Tr Settings_BuiltWithDesc}" />
                     </shiny:TableSection>

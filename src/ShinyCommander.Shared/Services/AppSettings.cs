@@ -137,6 +137,15 @@ public partial class AppSettings
     /// <summary>Saved Multi-Rename settings, one JSON object per line.</summary>
     [Bind] public partial string? RenamePresets { get; set; }
 
+    /// <summary>
+    /// Crash and error reports are sent (Glint) unless this is set - stored as the opt-out, so installs from before the
+    /// setting existed start with reports on, as new ones do. Settings › About.
+    /// </summary>
+    [Bind] public partial bool NoCrashReports { get; set; }
+
+    /// <summary>Usage statistics - screens, actions and how long work takes - are sent (Glint) only once this is set. Settings › About.</summary>
+    [Bind] public partial bool ShareUsage { get; set; }
+
     [Bind] public partial bool HasInitialized { get; set; }
 
     public void EnsureDefaults()

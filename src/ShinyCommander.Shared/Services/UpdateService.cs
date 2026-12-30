@@ -23,6 +23,7 @@ public sealed class UpdateService
     readonly IAppUpdater? updater;
     readonly IDispatcher dispatcher;
     readonly TimeProvider time;
+    readonly CommanderMetrics metrics;
     readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(20) };
     ITimer? timer;
     /// <summary>The check in flight, so a click on Check for Updates during the timed one waits on it.</summary>
@@ -30,8 +31,9 @@ public sealed class UpdateService
     /// <summary>The release last announced through <see cref="Found"/>, so a timed check doesn't ask twice.</summary>
     string? announced;
 
-    public UpdateService(AppSettings settings, IEnumerable<IAppUpdater> updaters, IDispatcher dispatcher, TimeProvider time)
+    public UpdateService(AppSettings settings, IEnumerable<IAppUpdater> updaters, IDispatcher dispatcher, TimeProvider time, CommanderMetrics metrics)
     {
+        this.metrics = metrics;
         this.settings = settings;
         this.updater = updaters.FirstOrDefault();
         this.dispatcher = dispatcher;
@@ -109,11 +111,13 @@ public sealed class UpdateService
                 this.announced = available.Version;
                 this.Found?.Invoke(this, available);
             }
+            this.metrics.UpdateChecks.Add(1, new KeyValuePair<string, object?>("outcome", available != null ? "available" : "current"));
             return true;
         }
         catch
         {
             // Offline, rate limited or GitHub having a moment: the next timed check will do.
+            this.metrics.UpdateChecks.Add(1, new KeyValuePair<string, object?>("outcome", "unreachable"));
             return false;
         }
     }
@@ -142,6 +146,7 @@ public sealed class UpdateService
 
         this.IsInstalling = true;
         this.Changed?.Invoke(this, EventArgs.Empty);
+        CommanderTelemetry.Action(this.InstallsInPlace ? "Install Update" : "Download Update", CommanderTelemetry.Tag("prerelease", release.IsPrerelease));
         try
         {
             await this.updater.InstallAsync(release, progress, cancellationToken).ConfigureAwait(true);

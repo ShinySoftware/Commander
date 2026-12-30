@@ -35,6 +35,7 @@ public partial class App : Application
         this.Resources["MonoFont"] = OperatingSystem.IsWindows() ? "Consolas" : OperatingSystem.IsMacOS() ? "Menlo" : "Monospace";
         settings.EnsureDefaults();
         SettingsViewModel.ApplyTheme(settings.Theme);
+        AppTelemetry.TrackScreens(this);
 
         this.updates.Found += (_, release) => this.ShowUpdate(release);
         this.updates.ShowRelease = this.ShowUpdate;

@@ -36,6 +36,9 @@ public static class MauiProgramExtensions
         Shiny.Maui.Controls.Office.MauiAppBuilderExtensions.UseShinyOffice(builder);
 #endif
 
+        // crash reports, usage and traces (Glint, release builds only) and the app's metrics - Services/AppTelemetry.cs
+        builder.UseAppTelemetry();
+
         builder.Services.AddShinyStores();
         // UI text: Resources/Strings/Strings*.resx -> StringsLocalized (Shiny.Extensions.Localization.Generator)
         builder.Services.AddLocalization();
@@ -44,7 +47,10 @@ public static class MauiProgramExtensions
 
         // servers and storage accounts: the providers, their sessions and the saved connections (secrets in the keychain)
         builder.Services.TryAddSingleton<ISecretStore, OsSecretStore>();
-        builder.Services.AddSingleton(sp => new RemoteSessions(sp.GetRequiredService<ISecretStore>(), ShinyCommander.Remote.RemoteProviders.All()));
+        builder.Services.AddSingleton(sp => new RemoteSessions(sp.GetRequiredService<ISecretStore>(), ShinyCommander.Remote.RemoteProviders.All())
+        {
+            Metrics = sp.GetRequiredService<ShinyCommander.Core.Diagnostics.CommanderMetrics>()
+        });
         builder.Services.AddSingleton<RemoteConnections>();
         builder.Services.AddSingleton(sp => new VirtualFileSystem(sp.GetRequiredService<RemoteSessions>()));
         builder.Services.AddMdns();

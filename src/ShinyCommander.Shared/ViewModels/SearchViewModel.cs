@@ -40,7 +40,7 @@ public sealed record SavedSearch(string Name, string NameMask, string Containing
 /// files found, to copy, view, rename or delete like any others.
 /// </summary>
 [ShellMap<SearchPage>("Search")]
-public partial class SearchViewModel(IMediator mediator, INavigator navigator, IAppDialogs dialogs, AppSettings settings, VirtualFileSystem vfs) : ObservableObject, IPageLifecycleAware
+public partial class SearchViewModel(IMediator mediator, INavigator navigator, IAppDialogs dialogs, AppSettings settings, VirtualFileSystem vfs, CommanderMetrics metrics) : ObservableObject, IPageLifecycleAware
 {
     CancellationTokenSource? cts;
 
@@ -146,6 +146,10 @@ public partial class SearchViewModel(IMediator mediator, INavigator navigator, I
         });
 
         var started = DateTime.Now;
+        // names or contents, and how it ended - never the folder, the mask or the text looked for
+        var kind = options.ContainingText == null ? "names" : "contents";
+        using var span = CommanderTelemetry.Span("search")?.SetTag("kind", kind).SetTag("recursive", options.Recursive);
+        Exception? failure = null;
         try
         {
             var lastFlush = Environment.TickCount64;
@@ -166,19 +170,34 @@ public partial class SearchViewModel(IMediator mediator, INavigator navigator, I
                 ? L.Search_DoneTruncatedFormat(count, seconds, MaxShown.ToString("N0"))
                 : L.Search_DoneFormat(count, seconds);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
+            failure = ex;
             this.Results = this.found.Take(MaxShown).ToList();
             this.Status = L.Search_StoppedFormat(this.found.Count.ToString("N0"));
         }
         catch (Exception ex)
         {
+            failure = ex;
             this.Status = ex.Message;
         }
         finally
         {
             this.IsSearching = false;
+            this.Measure(span, kind, started, failure);
         }
+    }
+
+    void Measure(System.Diagnostics.Activity? span, string kind, DateTime started, Exception? failure)
+    {
+        var outcome = CommanderTelemetry.Outcome(failure);
+        span?.SetTag("results", this.found.Count);
+        span.End(outcome, failure is OperationCanceledException ? null : failure);
+        var tags = new System.Diagnostics.TagList { { "kind", kind }, { "outcome", outcome } };
+        metrics.Searches.Add(1, tags);
+        metrics.SearchDuration.Record((DateTime.Now - started).TotalSeconds, tags);
+        metrics.SearchResults.Record(this.found.Count, tags);
+        CommanderTelemetry.Action("Find Files", CommanderTelemetry.Tag("kind", kind), CommanderTelemetry.Tag("outcome", outcome), CommanderTelemetry.Tag("results", this.found.Count));
     }
 
     SearchResultItem? Current => this.SelectedResult as SearchResultItem ?? this.Results.FirstOrDefault();

@@ -1087,6 +1087,18 @@ Quitting stops them part-way and ends every shared folder. What's already been c
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Check for updates</value>
   </data>
+  <data name="Settings_SendCrashReports" xml:space="preserve">
+    <value>Send crash reports</value>
+  </data>
+  <data name="Settings_SendCrashReportsDesc" xml:space="preserve">
+    <value>When something goes wrong, what failed goes to Shiny Software so it can be fixed - with file paths, names and servers taken out</value>
+  </data>
+  <data name="Settings_ShareUsage" xml:space="preserve">
+    <value>Share usage statistics</value>
+  </data>
+  <data name="Settings_ShareUsageDesc" xml:space="preserve">
+    <value>Which features are used and how long work takes - never what your files or folders are called or where they are</value>
+  </data>
   <data name="Settings_Checking" xml:space="preserve">
     <value>Checking…</value>
   </data>

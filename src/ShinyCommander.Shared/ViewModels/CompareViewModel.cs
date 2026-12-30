@@ -56,7 +56,7 @@ public partial class CompareRowViewModel(CompareItem item, bool friendly) : Obse
 
 /// <summary>"Synchronize directories" - compare two trees and copy the differences either way.</summary>
 [ShellMap<ComparePage>("Compare")]
-public partial class CompareViewModel(FileOperationService ops, VirtualFileSystem vfs, AppSettings settings, IAppDialogs dialogs, INavigator navigator, IMediator mediator) : ObservableObject, IPageLifecycleAware
+public partial class CompareViewModel(FileOperationService ops, VirtualFileSystem vfs, AppSettings settings, IAppDialogs dialogs, INavigator navigator, IMediator mediator, CommanderMetrics metrics) : ObservableObject, IPageLifecycleAware
 {
     // a commit's files all carry the commit's date: there, only the contents say what changed
     bool optionsSet;
@@ -134,6 +134,8 @@ public partial class CompareViewModel(FileOperationService ops, VirtualFileSyste
         this.cts?.Cancel();
         var cts = this.cts = new CancellationTokenSource();
         this.IsBusy = true;
+        using var span = CommanderTelemetry.Span("compare")?.SetTag("recursive", this.Recursive).SetTag("content", this.CompareContent);
+        Exception? failure = null;
         try
         {
             var items = await DirectoryComparer.CompareAsync(this.LeftPath, this.RightPath, new CompareOptions
@@ -148,16 +150,23 @@ public partial class CompareViewModel(FileOperationService ops, VirtualFileSyste
             this.all = items.Select(x => new CompareRowViewModel(x, settings.FriendlySizes)).ToList();
             this.ApplyFilter();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
+            failure = ex;
         }
         catch (Exception ex)
         {
+            failure = ex;
             await dialogs.Alert(L.Compare_Compare, ex.Message);
         }
         finally
         {
             this.IsBusy = false;
+            var outcome = CommanderTelemetry.Outcome(failure);
+            span?.SetTag("items", this.all.Count);
+            span.End(outcome, failure is OperationCanceledException ? null : failure);
+            metrics.Compares.Add(1, new KeyValuePair<string, object?>("outcome", outcome));
+            CommanderTelemetry.Action("Compare Directories", CommanderTelemetry.Tag("outcome", outcome), CommanderTelemetry.Tag("content", this.CompareContent));
         }
     }
 
@@ -180,6 +189,7 @@ public partial class CompareViewModel(FileOperationService ops, VirtualFileSyste
 
         this.IsBusy = true;
         var errors = new List<string>();
+        using var span = CommanderTelemetry.Span("synchronize")?.SetTag("items", work.Count);
         try
         {
             foreach (var row in work)
@@ -201,6 +211,9 @@ public partial class CompareViewModel(FileOperationService ops, VirtualFileSyste
         finally
         {
             this.IsBusy = false;
+            span?.SetTag("errors", errors.Count);
+            span.End(errors.Count > 0 ? "errors" : "ok");
+            CommanderTelemetry.Action("Synchronize", CommanderTelemetry.Tag("items", work.Count), CommanderTelemetry.Tag("errors", errors.Count));
         }
 
         await mediator.Publish(new FileSystemChangedEvent([this.LeftPath, this.RightPath]));

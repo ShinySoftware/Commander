@@ -164,6 +164,12 @@ public partial class SettingsViewModel(AppSettings settings, KeepAwakeService ke
         }
     }
 
+    /// <summary>Crash and error reports go to Shiny Software (on unless turned off).</summary>
+    public bool SendCrashReports { get => !settings.NoCrashReports; set { settings.NoCrashReports = !value; this.OnPropertyChanged(); } }
+
+    /// <summary>Usage statistics go to Shiny Software (off until turned on).</summary>
+    public bool ShareUsage { get => settings.ShareUsage; set { settings.ShareUsage = value; this.OnPropertyChanged(); } }
+
     public string AppVersion => updates.CurrentVersion;
     public bool IsUpdateSupported => updates.IsSupported;
 

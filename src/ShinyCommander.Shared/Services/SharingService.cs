@@ -89,6 +89,13 @@ public partial class SharingService : ObservableObject, IAsyncDisposable
         this.settings.ShareLastAllowModify = options.AllowModify;
         this.settings.ShareLastUseKey = options.Key != null;
         this.settings.ShareLastAdvertise = options.Advertise;
+        // how it's shared - never the folder, the key or who it's for
+        CommanderTelemetry.Action("Serve Folder",
+            CommanderTelemetry.Tag("access", options.Access.ToString().ToLowerInvariant()),
+            CommanderTelemetry.Tag("modify", options.AllowModify),
+            CommanderTelemetry.Tag("key", options.Key != null),
+            CommanderTelemetry.Tag("expires", options.ExpiresAfter != null),
+            CommanderTelemetry.Tag("advertise", options.Advertise));
         return await this.Server.AddAsync(options);
     }
 

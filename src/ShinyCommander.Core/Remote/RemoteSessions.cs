@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using ShinyCommander.Core.Diagnostics;
+
 namespace ShinyCommander.Core.Remote;
 
 /// <summary>
@@ -15,6 +18,9 @@ public sealed class RemoteSessions(ISecretStore secrets, IEnumerable<IRemoteProv
     IReadOnlyList<RemoteConnection> connections = [];
 
     public RemoteSessions() : this(new MemorySecretStore(), []) { }
+
+    /// <summary>Where connects are counted and timed, by protocol and outcome: none in tests.</summary>
+    public CommanderMetrics? Metrics { get; init; }
 
     public ISecretStore Secrets => secrets;
 
@@ -161,7 +167,7 @@ public sealed class RemoteSessions(ISecretStore secrets, IEnumerable<IRemoteProv
                     return existing;
             }
 
-            var fs = await this.OpenAsync(connection, interactive, ct).ConfigureAwait(false);
+            var fs = await this.OpenMeasuredAsync(connection, interactive, ct).ConfigureAwait(false);
             lock (this.gate)
                 this.live[connection.Id] = fs;
             this.Changed?.Invoke(this, EventArgs.Empty);
@@ -170,6 +176,35 @@ public sealed class RemoteSessions(ISecretStore secrets, IEnumerable<IRemoteProv
         finally
         {
             slot.Release();
+        }
+    }
+
+    /// <summary>
+    /// <see cref="OpenAsync"/> in a span, counted and timed: by protocol and outcome only - never the server, its user
+    /// or its paths. The time includes asking for a password, which is part of what connecting cost.
+    /// </summary>
+    async Task<IRemoteFileSystem> OpenMeasuredAsync(RemoteConnection connection, bool interactive, CancellationToken ct)
+    {
+        var protocol = new KeyValuePair<string, object?>("protocol", connection.Protocol.ToString().ToLowerInvariant());
+        using var span = CommanderTelemetry.Span("remote.connect")?.SetTag(protocol.Key, protocol.Value);
+        var started = Stopwatch.GetTimestamp();
+        Exception? failure = null;
+        try
+        {
+            return await this.OpenAsync(connection, interactive, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+            throw;
+        }
+        finally
+        {
+            var outcome = failure is RemoteAuthenticationException ? "denied" : CommanderTelemetry.Outcome(failure);
+            span.End(outcome, failure is OperationCanceledException or RemoteAuthenticationException ? null : failure);
+            var tags = new TagList { protocol, { "outcome", outcome } };
+            this.Metrics?.RemoteConnects.Add(1, tags);
+            this.Metrics?.RemoteConnectDuration.Record(Stopwatch.GetElapsedTime(started).TotalSeconds, tags);
         }
     }
 
