@@ -388,7 +388,7 @@ public partial class SharingViewModel : ObservableObject, IRefreshBindings
     async Task Open(string? url)
     {
         if (!String.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri))
-            await Launcher.Default.OpenAsync(uri);
+            await Links.OpenAsync(uri);
     }
 
     // ------------------------------------------------------------------------------------------- share commands

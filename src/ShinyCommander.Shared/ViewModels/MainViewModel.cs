@@ -2923,7 +2923,7 @@ public partial class MainViewModel : ObservableObject,
         if (url == null)
             await this.dialogs.Toast(L.Forge_NotOnForge, ToastKind.Warning);
         else
-            await Launcher.Default.OpenAsync(url);
+            await Links.OpenAsync(url);
     }
 
     /// <summary>

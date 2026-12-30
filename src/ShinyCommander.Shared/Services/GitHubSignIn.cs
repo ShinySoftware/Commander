@@ -31,7 +31,7 @@ public sealed class GitHubSignIn(IAppDialogs dialogs)
             if (!go)
                 return null;
 
-            await Launcher.Default.OpenAsync(new Uri(code.VerificationUri));
+            await Links.OpenAsync(new Uri(code.VerificationUri));
             await dialogs.Toast(L.GitHub_Waiting);
             var token = await flow.WaitForTokenAsync(code, ct);
             var login = await GetLoginAsync(token, host, ct);

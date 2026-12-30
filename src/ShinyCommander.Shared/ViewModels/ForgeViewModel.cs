@@ -614,7 +614,7 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
     {
         var url = this.Detail?.HtmlUrl is { Length: > 0 } d ? d : this.Selected?.Item.HtmlUrl;
         if (!String.IsNullOrEmpty(url))
-            await Launcher.Default.OpenAsync(new Uri(url));
+            await Links.OpenAsync(new Uri(url));
     }
 
     [RelayCommand]
@@ -730,7 +730,7 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
 
     [RelayCommand]
     Task OpenCheck(ForgeCheckRow check)
-        => check.Url == null ? Task.CompletedTask : Launcher.Default.OpenAsync(new Uri(check.Url));
+        => check.Url == null ? Task.CompletedTask : Links.OpenAsync(new Uri(check.Url));
 
     [RelayCommand]
     void SelectFile(ForgeFileRow file) => this.SelectedFile = file;

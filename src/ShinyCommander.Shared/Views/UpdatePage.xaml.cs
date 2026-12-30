@@ -109,7 +109,7 @@ public partial class UpdatePage : ContentPage
             this.updates.Skip(this.release);
     }
 
-    void OnGitHubTapped(object? sender, TappedEventArgs e) => _ = Launcher.OpenAsync(this.release.Page);
+    void OnGitHubTapped(object? sender, TappedEventArgs e) => _ = Links.OpenAsync(this.release.Page);
 
     void OnDontShowTapped(object? sender, TappedEventArgs e) => this.DontShow.IsChecked = !this.DontShow.IsChecked;
 

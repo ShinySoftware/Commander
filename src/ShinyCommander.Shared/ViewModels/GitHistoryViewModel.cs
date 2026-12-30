@@ -1092,7 +1092,7 @@ public partial class GitHistoryViewModel(IAppDialogs dialogs, VirtualFileSystem 
         }
         else
         {
-            await Launcher.Default.OpenAsync(url);
+            await Links.OpenAsync(url);
         }
     }
 

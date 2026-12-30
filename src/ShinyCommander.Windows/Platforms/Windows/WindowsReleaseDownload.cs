@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Microsoft.Maui.ApplicationModel;
 using Shiny;
 using ShinyCommander.Services;
 
@@ -24,9 +23,6 @@ sealed class WindowsReleaseDownload : IAppUpdater
 
     public bool InstallsInPlace => false;
 
-    public async Task InstallAsync(AppRelease release, IProgress<double> progress, CancellationToken cancellationToken)
-    {
-        if (!await Launcher.Default.OpenAsync(release.Download).ConfigureAwait(true))
-            throw new InvalidOperationException(release.Download.ToString());
-    }
+    public Task InstallAsync(AppRelease release, IProgress<double> progress, CancellationToken cancellationToken)
+        => Links.OpenAsync(release.Download);
 }

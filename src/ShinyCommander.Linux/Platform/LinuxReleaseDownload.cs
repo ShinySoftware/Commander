@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Microsoft.Maui.ApplicationModel;
 using Shiny;
 using ShinyCommander.Services;
 
@@ -10,8 +9,13 @@ namespace ShinyCommander;
 /// browser, for the software centre (or apt / dnf) to install over this one.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Not installed from here: the packages put the app in /opt and /usr, which belong to root and to the package
 /// manager - replacing the files itself would leave dpkg / rpm describing a version that isn't there.
+/// </para>
+/// <para>
+/// Opened through <see cref="Links"/>, not MAUI's Launcher, which closes the browser it just started on Linux.
+/// </para>
 /// </remarks>
 [Singleton]
 sealed class LinuxReleaseDownload : IAppUpdater
@@ -24,11 +28,8 @@ sealed class LinuxReleaseDownload : IAppUpdater
 
     public bool InstallsInPlace => false;
 
-    public async Task InstallAsync(AppRelease release, IProgress<double> progress, CancellationToken cancellationToken)
-    {
-        if (!await Launcher.Default.OpenAsync(release.Download).ConfigureAwait(true))
-            throw new InvalidOperationException(release.Download.ToString());
-    }
+    public Task InstallAsync(AppRelease release, IProgress<double> progress, CancellationToken cancellationToken)
+        => Links.OpenAsync(release.Download);
 
     /// <summary>
     /// The package this copy came in: dpkg's record of it when there is one, then the system's own kind - Debian and
