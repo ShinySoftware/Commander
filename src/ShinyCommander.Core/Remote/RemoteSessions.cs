@@ -8,6 +8,7 @@ namespace ShinyCommander.Core.Remote;
 public sealed class RemoteSessions(ISecretStore secrets, IEnumerable<IRemoteProvider> providers) : IAsyncDisposable
 {
     readonly Dictionary<string, IRemoteFileSystem> live = new(StringComparer.Ordinal);
+    readonly Dictionary<string, RemoteConnection> transient = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, SemaphoreSlim> connecting = new(StringComparer.Ordinal);
     readonly object gate = new();
     readonly List<IRemoteProvider> providers = providers.ToList();
@@ -71,12 +72,43 @@ public sealed class RemoteSessions(ISecretStore secrets, IEnumerable<IRemoteProv
         return session;
     }
 
+    /// <summary>
+    /// A place that's opened by the app, not saved - a commit's files (gitrev://), a search's results (found://): it's
+    /// live from the start, and found by its root like a saved connection until the app quits.
+    /// </summary>
+    public void AddTransient(RemoteConnection connection, IRemoteFileSystem fs)
+    {
+        IRemoteFileSystem? old = null;
+        lock (this.gate)
+        {
+            if (this.transient.TryGetValue(connection.Root, out var existing) && this.live.Remove(existing.Id, out var session))
+                old = session;
+            this.transient[connection.Root] = connection;
+            this.live[connection.Id] = fs;
+        }
+        if (old != null && !ReferenceEquals(old, fs))
+            _ = old.DisposeAsync().AsTask();
+        this.Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>The transient place at <paramref name="root"/>, if one was added.</summary>
+    public RemoteConnection? FindTransient(string root)
+    {
+        lock (this.gate)
+            return this.transient.GetValueOrDefault(root);
+    }
+
     public RemoteConnection? Find(string path)
     {
         if (!RemotePath.IsRemote(path))
             return null;
 
         var (root, _) = RemotePath.Split(path);
+        lock (this.gate)
+        {
+            if (this.transient.TryGetValue(root, out var opened))
+                return opened;
+        }
         return this.Connections.FirstOrDefault(x => String.Equals(x.Root, root, StringComparison.OrdinalIgnoreCase));
     }
 

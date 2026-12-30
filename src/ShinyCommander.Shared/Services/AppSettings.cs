@@ -123,6 +123,18 @@ public partial class AppSettings
     /// <summary>Keeping the computer awake while work runs (KeepAwakePolicy) - null means "PluggedIn".</summary>
     [Bind] public partial string? KeepAwake { get; set; }
 
+    /// <summary>How Pull brings in the upstream (GitPullMode name) - null means "Merge".</summary>
+    [Bind] public partial string? GitPullMode { get; set; }
+
+    /// <summary>Minutes between quiet fetches of the repository a panel shows; 0 is never.</summary>
+    [Bind] public partial int GitAutoFetchMinutes { get; set; }
+
+    /// <summary>Saved Find Files searches, one JSON object per line.</summary>
+    [Bind] public partial string? SavedSearches { get; set; }
+
+    /// <summary>Saved Multi-Rename settings, one JSON object per line.</summary>
+    [Bind] public partial string? RenamePresets { get; set; }
+
     [Bind] public partial bool HasInitialized { get; set; }
 
     public void EnsureDefaults()

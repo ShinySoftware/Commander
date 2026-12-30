@@ -44,3 +44,12 @@ public interface IRemoteProvider
 
 /// <summary>The server turned the credentials down - the UI asks for the password again.</summary>
 public sealed class RemoteAuthenticationException(string message, Exception? inner = null) : Exception(message, inner);
+
+/// <summary>
+/// A place whose listing is entries that live somewhere else - a search's hits, each still a file on disk: the panel
+/// shows these as they are (their own full paths), so what's done to one is done to the real file.
+/// </summary>
+public interface IEntryListing
+{
+    Task<IReadOnlyList<Models.FileEntry>> ListEntriesAsync(string path, CancellationToken ct = default);
+}

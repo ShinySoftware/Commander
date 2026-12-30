@@ -156,6 +156,8 @@ public sealed class VirtualFileSystem(RemoteSessions remote)
     async Task<List<FileEntry>> ListRemoteAsync(VfsLocation location, CancellationToken ct)
     {
         var (fs, inner) = await remote.GetAsync(location.Path, ct).ConfigureAwait(false);
+        if (fs is IEntryListing listing)
+            return (await listing.ListEntriesAsync(inner, ct).ConfigureAwait(false)).ToList();
         var items = await fs.ListAsync(inner, ct).ConfigureAwait(false);
         return items.Select(x => FromRemote(location.Path, x)).ToList();
     }

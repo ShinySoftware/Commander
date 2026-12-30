@@ -24,7 +24,11 @@ public enum RemoteProtocol
     /// <summary>A Gitea (or Forgejo) server's repositories and branches as folders.</summary>
     Gitea,
     /// <summary>Azure DevOps (Services or Server) projects, repositories and branches as folders.</summary>
-    AzureDevOps
+    AzureDevOps,
+    /// <summary>A local repository's files as they were at one commit - read only, never saved (gitrev://).</summary>
+    GitRevision,
+    /// <summary>A search's results as a folder (found://) - never saved.</summary>
+    SearchResults
 }
 
 /// <summary>
@@ -81,6 +85,8 @@ public sealed record RemoteConnection
         RemoteProtocol.GitLab => "gl",
         RemoteProtocol.Gitea => "gitea",
         RemoteProtocol.AzureDevOps => "ado",
+        RemoteProtocol.GitRevision => "gitrev",
+        RemoteProtocol.SearchResults => "found",
         _ => "az"
     };
 

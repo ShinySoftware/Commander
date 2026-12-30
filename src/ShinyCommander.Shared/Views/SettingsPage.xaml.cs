@@ -31,6 +31,9 @@ public partial class SettingsPage : ContentPage
         this.Root.Sections.Remove(this.ColumnSetsSection);
         this.PanelsSection.Cells.Remove(this.CustomizeToolbarCell);
         this.OperationsSection.Cells.Remove(this.ExternalEditorCell);
+        // and no git
+        this.Root.Sections.Remove(this.GitPullSection);
+        this.Root.Sections.Remove(this.GitFetchSection);
 #endif
 
         this.categories = new()
@@ -39,6 +42,7 @@ public partial class SettingsPage : ContentPage
             ["columns"] = [this.ColumnsSection, this.ColumnSetsSection, this.FolderSetupsSection],
             ["previewers"] = [this.PreviewersSection],
             ["operations"] = [this.OperationsSection, this.KeepAwakeSection],
+            ["git"] = [this.GitPullSection, this.GitFetchSection],
             ["appearance"] = [this.ThemeSection, this.FontSection, this.LanguageSection],
             ["about"] = [this.AboutSection]
         };
@@ -101,7 +105,7 @@ public partial class SettingsPage : ContentPage
     // cells are built (and a section the sidebar brings back builds them again), so re-apply it once the table is up.
     void ReapplyRadioSelections()
     {
-        foreach (var section in new BindableObject[] { this.PreviewSection, this.KeepAwakeSection, this.LanguageSection, this.ThemeSection, this.FontSection })
+        foreach (var section in new BindableObject[] { this.PreviewSection, this.KeepAwakeSection, this.GitPullSection, this.GitFetchSection, this.LanguageSection, this.ThemeSection, this.FontSection })
         {
             var value = RadioCell.GetSelectedValue(section);
             RadioCell.SetSelectedValue(section, null);

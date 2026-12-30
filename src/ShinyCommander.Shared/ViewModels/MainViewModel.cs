@@ -424,6 +424,7 @@ public partial class MainViewModel : ObservableObject,
         }
         this.Activate(this.settings.RightPanelActive ? this.Right : this.Left);
         this.SaveState();
+        this.StartAutoFetch();
     }
 
     // settings that change what a listing shows (Settings page) - compared when coming back
@@ -493,8 +494,19 @@ public partial class MainViewModel : ObservableObject,
     }
 
     // a locked tab is saved at its own folder, even if it wandered while tabs were off
-    static string TabLine(PanelTabViewModel tab)
-        => new TabState(tab.LockedPath ?? tab.Path, tab.IsLocked, tab.Alias, tab.ColorKey, tab.IconKey, tab.OwnSort.Sort, tab.OwnSort.Descending, tab.OwnSort.Key).Format();
+    string TabLine(PanelTabViewModel tab)
+        => new TabState(this.SavedPath(tab.LockedPath ?? tab.Path), tab.IsLocked, tab.Alias, tab.ColorKey, tab.IconKey, tab.OwnSort.Sort, tab.OwnSort.Descending, tab.OwnSort.Key).Format();
+
+    // a commit opened as a folder, and a search's results, last only while the app runs: the tab comes back at the
+    // repository's folder, or home
+    string SavedPath(string path)
+    {
+        if (GitRevisions.IsRevisionPath(path))
+            return GitRevisions.Find(this.vfs.Remote, path)?.Root ?? DriveService.HomeFolder;
+        if (path.StartsWith("found://", StringComparison.OrdinalIgnoreCase))
+            return DriveService.HomeFolder;
+        return path;
+    }
 
     void OnPanelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -1450,8 +1462,14 @@ public partial class MainViewModel : ObservableObject,
         });
     }
 
+    // F5 in a mode whose picks become files when saved (a file as it was in a commit): saved into the other panel
     [RelayCommand]
-    Task Copy() => this.Transfer(false);
+    async Task Copy()
+    {
+        if (this.FolderTab?.Mode is IPanelModeExport export && await export.ExportAsync())
+            return;
+        await this.Transfer(false);
+    }
 
     [RelayCommand]
     Task Move() => this.Transfer(true);
@@ -1591,6 +1609,9 @@ public partial class MainViewModel : ObservableObject,
             await this.dialogs.Toast(message, kind);
         });
     }
+
+    /// <summary>Both panels' folders read again - under any mode a tab shows.</summary>
+    public Task RefreshFoldersAsync() => this.RefreshPanels();
 
     async Task RefreshPanels()
     {
@@ -2328,7 +2349,8 @@ public partial class MainViewModel : ObservableObject,
     }
 
     /// <summary>A long git command in the jobs pane: its progress lines feed the job, the panels reread afterwards.</summary>
-    void RunGit(string title, JobDestination? destination, Func<Action<string>, CancellationToken, Task> work, Func<Task>? done = null)
+    /// <remarks><paramref name="failed"/> looks at a job that failed first - true when it dealt with it (conflicts to resolve).</remarks>
+    void RunGit(string title, JobDestination? destination, Func<Action<string>, CancellationToken, Task> work, Func<Task>? done = null, Func<Task<bool>>? failed = null)
         => this.Jobs.Start(title, FileOperationKind.Git, destination, async (progress, ct) =>
         {
             void Report(string line)
@@ -2339,9 +2361,9 @@ public partial class MainViewModel : ObservableObject,
 
             await work(Report, ct);
             return new OperationResult(1, 0, []);
-        }, job => this.GitFinished(title, job, done));
+        }, job => this.GitFinished(title, job, done, failed));
 
-    async Task GitFinished(string title, JobViewModel job, Func<Task>? done)
+    async Task GitFinished(string title, JobViewModel job, Func<Task>? done, Func<Task<bool>>? failed)
     {
         await this.RefreshPanels();
         if (job.State == JobState.Completed)
@@ -2350,7 +2372,7 @@ public partial class MainViewModel : ObservableObject,
             if (done != null)
                 await done();
         }
-        else if (job.State == JobState.Failed)
+        else if (job.State == JobState.Failed && (failed == null || !await failed()))
         {
             this.ShowJobs = true;
             await this.dialogs.Toast(L.Job_FailedFormat(title, job.Errors.FirstOrDefault() ?? String.Empty), ToastKind.Error);
@@ -2399,8 +2421,10 @@ public partial class MainViewModel : ObservableObject,
     [RelayCommand]
     async Task GitPull()
     {
-        if (await this.RequireRepo() is { } root)
-            this.RunGit(L.Git_PullTitleFormat(System.IO.Path.GetFileName(root)), null, (report, ct) => GitRepository.PullAsync(root, report, ct));
+        if (await this.RequireRepo() is not { } root)
+            return;
+        var mode = Enum.TryParse<GitPullMode>(this.settings.GitPullMode, out var m) ? m : GitPullMode.Merge;
+        this.RunGit(L.Git_PullTitleFormat(System.IO.Path.GetFileName(root)), null, (report, ct) => GitManage.PullAsync(root, mode, report, ct), failed: () => this.OfferConflicts(root));
     }
 
     [RelayCommand]
@@ -2514,6 +2538,322 @@ public partial class MainViewModel : ObservableObject,
         }
     }
 
+    // ---- history: commits and their graph, branches, incoming / outgoing, compare ------------------
+
+    [RelayCommand]
+    Task GitHistory() => this.ShowHistory(0);
+
+    [RelayCommand]
+    Task GitBranches() => this.ShowHistory(1);
+
+    [RelayCommand]
+    Task GitIncoming() => this.ShowHistory(2);
+
+    [RelayCommand]
+    Task GitOutgoing() => this.ShowHistory(3);
+
+    [RelayCommand]
+    Task GitCompare() => this.ShowHistory(4);
+
+    /// <summary>
+    /// The repository's history in the active panel, on <paramref name="view"/> - the other panel stays beside it, where
+    /// F5 saves a file as it was. While it's shown another view switches to that view, and the same one goes back to the files.
+    /// </summary>
+    async Task ShowHistory(int view)
+    {
+        if (this.FolderTab is { Mode: GitHistoryViewModel open })
+        {
+            if (open.ViewIndex == view)
+                this.LeftMode<GitHistoryViewModel>();
+            else
+                open.Show(view);
+            return;
+        }
+
+        if (await this.RequireRepo() is not { } root)
+            return;
+        this.ShowMode<GitHistoryViewModel>(vm => vm.Start(root, view));
+    }
+
+    // ---- the work tree: changes, stash, undo, sync options, merging, folders, ignoring ---------------
+
+    /// <summary>What's staged and what isn't, stashes and conflicts - in the active panel; again, back to the files.</summary>
+    [RelayCommand]
+    async Task GitChanges()
+    {
+        if (this.LeftMode<GitChangesViewModel>())
+            return;
+        if (await this.RequireRepo() is { } root)
+            this.ShowMode<GitChangesViewModel>(vm => vm.Start(root));
+    }
+
+    /// <summary>A pull (or a merge) that stopped on conflicts: the changes open where they can be resolved.</summary>
+    async Task<bool> OfferConflicts(string root)
+    {
+        var operation = await Task.Run(() => GitWorkTree.GetOperationAsync(root));
+        if (operation == GitOperation.None)
+            return false;
+        await this.dialogs.Toast(L.Changes_StoppedOnConflicts, ToastKind.Warning);
+        this.ShowMode<GitChangesViewModel>(vm => vm.Start(root));
+        return true;
+    }
+
+    /// <summary>The work tree's changes put aside (new files too), with a name for them.</summary>
+    [RelayCommand]
+    async Task GitStash()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+        var status = await this.TryGit(() => GitRepository.GetStatusAsync(root));
+        if (status == null)
+            return;
+        if (status.IsClean)
+        {
+            await this.dialogs.Toast(L.Changes_NothingToStash);
+            return;
+        }
+        var message = await this.dialogs.Prompt(L.Changes_Stash, L.Changes_StashMessage, null, L.Changes_Stash, L.Changes_StashPlaceholder);
+        if (message == null)
+            return;
+        if (await this.TryGit(async () => { await GitWorkTree.StashAsync(root, message.Trim()); return true; }))
+        {
+            await this.RefreshPanels();
+            await this.dialogs.Toast(L.Changes_StashedFormat(status.Changes.Count), ToastKind.Success);
+        }
+    }
+
+    /// <summary>The last commit undone; its changes come back staged.</summary>
+    [RelayCommand]
+    async Task GitUndoCommit()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+        var last = await Task.Run(() => GitWorkTree.GetLastMessageAsync(root));
+        if (last == null)
+        {
+            await this.dialogs.Toast(L.Changes_NoCommitYet);
+            return;
+        }
+        if (!await this.dialogs.Confirm(L.Changes_UndoCommit, L.Changes_UndoCommitConfirmFormat(last.Split('\n')[0]), L.Changes_UndoCommit))
+            return;
+        if (await this.TryGit(async () => { await GitWorkTree.UndoLastCommitAsync(root); return true; }))
+        {
+            await this.RefreshPanels();
+            await this.dialogs.Toast(L.Changes_UndoneFormat(last.Split('\n')[0]), ToastKind.Success);
+        }
+    }
+
+    /// <summary>The other ways to sync: pull by rebasing or only fast-forward, force push (safely), tags, submodules, LFS.</summary>
+    [RelayCommand]
+    async Task GitSyncMore()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+        var name = System.IO.Path.GetFileName(root);
+        var actions = new List<(string Label, Action Run)>
+        {
+            (L.Git_PullRebase, () => this.RunGit(L.Git_PullTitleFormat(name), null, (r, ct) => GitManage.PullAsync(root, GitPullMode.Rebase, r, ct), failed: () => this.OfferConflicts(root))),
+            (L.Git_PullFastForward, () => this.RunGit(L.Git_PullTitleFormat(name), null, (r, ct) => GitManage.PullAsync(root, GitPullMode.FastForwardOnly, r, ct))),
+            (L.Git_ForcePush, () => _ = this.ForcePush(root)),
+            (L.Git_PushTags, () => this.RunGit(L.Git_PushTagsTitleFormat(name), null, (r, ct) => GitManage.PushTagsAsync(root, null, r, "origin", ct))),
+            (L.Git_UpdateSubmodules, () => this.RunGit(L.Git_SubmodulesTitleFormat(name), null, (r, ct) => GitManage.UpdateSubmodulesAsync(root, r, ct)))
+        };
+        if (await GitManage.HasLfsAsync())
+            actions.Add((L.Git_LfsPull, () => this.RunGit(L.Git_LfsTitleFormat(name), null, (r, ct) => GitManage.LfsPullAsync(root, r, ct))));
+        var picked = await this.dialogs.Choose(L.Cmd_GitSyncMore, actions.Select(x => x.Label).ToList());
+        actions.FirstOrDefault(x => x.Label == picked).Run?.Invoke();
+    }
+
+    async Task ForcePush(string root)
+    {
+        var status = await this.TryGit(() => GitRepository.GetStatusAsync(root));
+        if (status is not { Branch: { } branch })
+        {
+            await this.dialogs.Alert(L.Cmd_GitPush, L.Git_PushDetached);
+            return;
+        }
+        if (await this.dialogs.Confirm(L.Git_ForcePush, L.Git_ForcePushConfirmFormat(branch), L.Git_ForcePushOk))
+            this.RunGit(L.Git_PushTitleFormat(branch), null, (r, ct) => GitManage.ForcePushAsync(root, r, ct));
+    }
+
+    /// <summary>The file or folder under the cursor, relative to its repository - and whether it's a file.</summary>
+    async Task<(string Root, string Path, bool IsFile)?> CursorInRepo(bool fileOnly)
+    {
+        if (await this.RequireRepo() is not { } root)
+            return null;
+        if (this.Tab?.CursorItem is not { Entry.IsParentLink: false } item || GitRepository.Relative(root, item.Entry.FullPath) is not { Length: > 0 } relative)
+        {
+            await this.dialogs.Toast(fileOnly ? L.Git_PickAFile : L.Git_PickAFileOrFolder, ToastKind.Warning);
+            return null;
+        }
+        if (fileOnly && item.Entry.IsDirectory)
+        {
+            await this.dialogs.Toast(L.Git_PickAFile, ToastKind.Warning);
+            return null;
+        }
+        return (root, relative, !item.Entry.IsDirectory);
+    }
+
+    /// <summary>The history of the file or folder under the cursor - following a file through its renames.</summary>
+    [RelayCommand]
+    async Task GitFileHistory()
+    {
+        if (await this.CursorInRepo(fileOnly: false) is { } at)
+            this.ShowMode<GitHistoryViewModel>(vm => vm.Start(at.Root, 0, at.Path, at.IsFile));
+    }
+
+    /// <summary>Who last changed each line of the file under the cursor, and in which commit.</summary>
+    [RelayCommand]
+    async Task GitBlame()
+    {
+        if (await this.CursorInRepo(fileOnly: true) is { } at)
+            this.ShowMode<GitHistoryViewModel>(vm => vm.Start(at.Root, 0, at.Path, true, blame: true));
+    }
+
+    /// <summary>Another branch merged into this one - or this one rebased onto it.</summary>
+    [RelayCommand]
+    async Task GitMerge()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+        var branches = await this.TryGit(() => GitRepository.GetBranchesAsync(root));
+        if (branches == null)
+            return;
+        var current = branches.FirstOrDefault(x => x.IsCurrent)?.Name;
+        if (current == null)
+        {
+            await this.dialogs.Alert(L.Cmd_GitMerge, L.Git_MergeDetached);
+            return;
+        }
+        var names = branches.Where(x => !x.IsCurrent && !x.Name.EndsWith("/HEAD", StringComparison.Ordinal)).Select(x => x.Name).ToList();
+        if (names.Count == 0)
+        {
+            await this.dialogs.Toast(L.Git_NoOtherBranches);
+            return;
+        }
+        var picked = await this.dialogs.Choose(L.Git_MergeIntoFormat(current), names);
+        if (picked == null)
+            return;
+        var merge = L.History_MergeIntoFormat(picked, current);
+        var rebase = L.History_RebaseOntoFormat(current, picked);
+        var how = await this.dialogs.Choose(picked, [merge, rebase]);
+        if (how == null)
+            return;
+        // a conflict fails the job: the changes open to resolve it
+        this.RunGit(how, null, (r, ct) => how == merge ? GitWorkTree.MergeAsync(root, picked, ct: ct) : GitWorkTree.RebaseAsync(root, picked, ct), failed: () => this.OfferConflicts(root));
+    }
+
+    /// <summary>
+    /// Two branches (or tags, or commits) as folders - one in each panel - and Sync Dirs between them: what differs,
+    /// file by file.
+    /// </summary>
+    [RelayCommand]
+    async Task GitCompareFolders()
+    {
+        if (await this.RequireRepo() is not { } root)
+            return;
+        var refs = await this.TryGit(() => ShinyCommander.Core.Git.GitHistory.GetRefsAsync(root));
+        if (refs == null)
+            return;
+        var names = refs.Where(x => x.Kind is GitRefKind.Local or GitRefKind.Remote or GitRefKind.Tag).Select(x => x.Name).ToList();
+        var current = refs.FirstOrDefault(x => x.IsCurrent)?.Name ?? "HEAD";
+        var left = await this.dialogs.Choose(L.Git_CompareLeft, [L.Git_WorkTreeNow, .. names]);
+        if (left == null)
+            return;
+        var right = await this.dialogs.Choose(L.Git_CompareRightFormat(left), names.Where(x => x != left).Prepend(current).Distinct().ToList());
+        if (right == null)
+            return;
+
+        var leftPath = left == L.Git_WorkTreeNow ? root : await this.TryGit(() => GitRevisions.OpenAsync(this.vfs.Remote, root, left, left));
+        var rightPath = await this.TryGit(() => GitRevisions.OpenAsync(this.vfs.Remote, root, right, right));
+        if (leftPath == null || rightPath == null)
+            return;
+        await this.Left.NavigateAsync(leftPath);
+        await this.Right.NavigateAsync(rightPath);
+        await this.navigator.NavigateTo<CompareViewModel>(vm =>
+        {
+            vm.LeftPath = leftPath;
+            vm.RightPath = rightPath;
+            vm.StartOnAppearing = true;
+        });
+    }
+
+    /// <summary>The file or folder under the cursor into .gitignore - itself, its kind, or its name anywhere.</summary>
+    [RelayCommand]
+    async Task GitIgnore()
+    {
+        if (await this.CursorInRepo(fileOnly: false) is not { } at)
+            return;
+        var patterns = GitManage.IgnorePatterns(at.Path, !at.IsFile);
+        var picked = await this.dialogs.Choose(L.Changes_IgnoreTitle, patterns);
+        if (picked == null)
+            return;
+        var tracked = await Task.Run(() => GitManage.IsTrackedAsync(at.Root, at.Path));
+        // git keeps tracking what it already has: take it out of the repository (not off the disk) when asked
+        var untrack = tracked && await this.dialogs.Confirm(L.Changes_IgnoreTitle, L.Git_UntrackFormat(at.Path), L.Git_Untrack, L.Git_KeepTracking);
+        if (await this.TryGit(async () => { await GitManage.IgnoreAsync(at.Root, picked, untrack ? at.Path : null); return true; }))
+        {
+            await this.RefreshPanels();
+            await this.dialogs.Toast(L.Changes_IgnoredFormat(picked), ToastKind.Success);
+        }
+    }
+
+    // ---- quiet fetches -------------------------------------------------------------------------------
+
+    IDispatcherTimer? fetchTimer;
+    readonly Dictionary<string, DateTime> lastFetch = new(StringComparer.Ordinal);
+    bool fetching;
+
+    void StartAutoFetch()
+    {
+        if (!GitCli.IsAvailable || Application.Current?.Dispatcher is not { } dispatcher)
+            return;
+        this.fetchTimer = dispatcher.CreateTimer();
+        this.fetchTimer.Interval = TimeSpan.FromMinutes(1);
+        this.fetchTimer.Tick += this.OnFetchTick;
+        this.fetchTimer.Start();
+    }
+
+    /// <summary>
+    /// Every so often (Settings: Git) the repositories the panels show ask their remotes what's new - so the branch
+    /// pill's ↓ and Incoming are current without a Fetch. Quiet: nothing is said unless something came in.
+    /// </summary>
+    async void OnFetchTick(object? sender, EventArgs e)
+    {
+        var minutes = this.settings.GitAutoFetchMinutes;
+        if (minutes <= 0 || this.fetching)
+            return;
+        var due = new[] { this.Left.ActiveTab?.Git?.Root, this.Right.ActiveTab?.Git?.Root }
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .Where(x => DateTime.UtcNow - this.lastFetch.GetValueOrDefault(x) >= TimeSpan.FromMinutes(minutes))
+            .ToList();
+        if (due.Count == 0)
+            return;
+
+        this.fetching = true;
+        try
+        {
+            foreach (var root in due)
+            {
+                this.lastFetch[root] = DateTime.UtcNow;
+                try
+                {
+                    await Task.Run(() => GitRepository.FetchAsync(root, null));
+                }
+                catch (Exception ex) when (ex is GitException or IOException or System.ComponentModel.Win32Exception)
+                {
+                    // offline, or no access: try again next time
+                }
+            }
+            await this.RefreshPanels();
+        }
+        finally
+        {
+            this.fetching = false;
+        }
+    }
+
     // ---- code hosting -------------------------------------------------------------------------------
 
     /// <summary>The path the hosting commands act on: the item under the cursor, or the folder the panel shows.</summary>
@@ -2607,9 +2947,13 @@ public partial class MainViewModel : ObservableObject,
     void ShowMode<T>(Action<T> setup) where T : class, IPanelMode
     {
         var panel = this.ActivePanel;
-        if (panel.ActiveTab is not { } tab)
-            return;
+        if (panel.ActiveTab is { } tab)
+            this.ShowModeIn(panel, tab, setup);
+    }
 
+    /// <summary>A mode in a given tab - one mode handing its panel over to another (history to the changes).</summary>
+    internal void ShowModeIn<T>(PanelViewModel panel, PanelTabViewModel tab, Action<T> setup) where T : class, IPanelMode
+    {
         var mode = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.GetServiceOrCreateInstance<T>(this.services);
         setup(mode);
         tab.EnterMode(mode, new PanelModeHost(this, panel, tab));

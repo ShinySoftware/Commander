@@ -17,6 +17,9 @@
         <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="10,6" HeightRequest="44" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             <Label Grid.Column="1" Text="{l:Tr Rename_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" />
+            <HorizontalStackLayout Grid.Column="2" Spacing="4">
+                <shiny:ShinyButton AutomationId="RenamePresets" Text="{l:Tr Rename_Presets}" LeftMotionIcon="bookmark" Command="{Binding PresetsCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
+            </HorizontalStackLayout>
         </Grid>
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="8,8,8,0" Padding="12">

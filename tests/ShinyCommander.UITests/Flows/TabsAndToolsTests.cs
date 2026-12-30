@@ -85,6 +85,56 @@ public class TabsAndToolsTests(AppFixture fixture) : UiTest(fixture)
     }
 
     [Fact]
+    public async Task Find_results_open_in_the_panel_to_copy_and_a_search_is_kept_by_name()
+    {
+        await this.Start(l => l.File("a/one.txt", "1").File("b/two.txt", "2").File("c.md", "3"));
+        (await this.App.Key("Alt+F7")).Page.ShouldBe("SearchPage");
+        var mask = await this.Ui.ById("SearchMask");
+        await this.Ui.Fill(mask, "*.txt");
+
+        // kept by name, then brought back over another mask (it runs straight away)
+        await this.App.Answer("Text files");
+        await this.Ui.Tap("SearchSave");
+        await this.Ui.Fill(mask, "*.md");
+        await this.App.Answer("Text files");
+        await this.Ui.Tap("SearchSaved");
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!(await this.Ui.All()).Any(x => x.Text == "two.txt") && DateTime.UtcNow < deadline)
+            await Task.Delay(200);
+        (await this.Ui.ById("SearchMask")).Text.ShouldBe("*.txt");
+
+        // the files found, as a folder in the panel - F5 copies them all
+        await this.Ui.Tap("SearchShowInPanel");
+        var state = await this.App.WaitFor(x => x.Page == "MainPage" && x.Left.Path.StartsWith("found://") && x.Left.Names.Count == 2, "the results in the left panel");
+        state.Left.Names.ShouldBe(["one.txt", "two.txt"], ignoreOrder: true);
+        await this.App.Mark("one.txt", "two.txt");
+        await this.App.Answer("<default>");
+        await this.App.Key("F5");
+        await this.App.WaitFor(_ => this.RightTree.Exists("one.txt") && this.RightTree.Exists("two.txt"), "the copies");
+        this.RightTree.Read("two.txt").ShouldBe("2");
+    }
+
+    [Fact]
+    public async Task Multi_rename_settings_are_kept_as_a_preset()
+    {
+        await this.Start(l => l.File("a.txt").File("b.txt"));
+        await this.App.Mark("a.txt", "b.txt");
+        (await this.App.Key("Primary+M")).Page.ShouldBe("MultiRenamePage");
+        var mask = await this.Ui.ById("RenameMask");
+        await this.Ui.Fill(mask, "photo-[C]");
+
+        await this.App.Answer("Save these settings…", "Photos");
+        await this.Ui.Tap("RenamePresets");
+        await this.Ui.Fill(mask, "[N]");
+        await this.App.Answer("Photos");
+        await this.Ui.Tap("RenamePresets");
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while ((await this.Ui.ById("RenameMask")).Text != "photo-[C]" && DateTime.UtcNow < deadline)
+            await Task.Delay(200);
+        (await this.Ui.ById("RenameMask")).Text.ShouldBe("photo-[C]");
+    }
+
+    [Fact]
     public async Task Primary_Shift_S_opens_synchronize()
     {
         await this.Start();

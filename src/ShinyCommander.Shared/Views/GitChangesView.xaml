@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A work tree's changes in a panel (Git tab: Changes, Primary+Alt+S): conflicts, staged and unstaged files, stashes;
+     the picked one's diff with Stage / Unstage / Discard per hunk; the commit box (amend, sign); and, when a merge or
+     rebase stopped, its conflicts settled and the operation continued or abandoned. -->
+<views:PanelModeView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:shiny="http://shiny.net/maui/controls"
+                     xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+                     xmlns:views="clr-namespace:ShinyCommander.Views"
+                     xmlns:conv="clr-namespace:ShinyCommander.Converters"
+                     xmlns:l="clr-namespace:ShinyCommander"
+                     x:Class="ShinyCommander.Views.GitChangesView"
+                     x:DataType="vm:GitChangesViewModel">
+
+    <views:PanelModeView.Resources>
+        <conv:BoolToThemeColorConverter x:Key="BoolColor" />
+        <Style x:Key="ActionButton" TargetType="shiny:ShinyButton">
+            <Setter Property="Appearance" Value="Text" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="IconSize" Value="13" />
+            <Setter Property="ContentPadding" Value="6,2" />
+        </Style>
+        <Style x:Key="ModeCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="6" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+        </Style>
+    </views:PanelModeView.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" HeightRequest="40" Padding="14,4,8,0" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="6">
+            <shiny:MotionIconView Icon="edit" Color="{StaticResource Accent}" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
+            <Label Grid.Column="1" Text="{Binding RepoName}" FontAttributes="Bold" FontSize="14" VerticalOptions="Center" Margin="4,0,0,0" />
+            <Label Grid.Column="2" AutomationId="ChangesBranch" Text="{Binding BranchText}" Style="{StaticResource Subtle}" FontSize="12" VerticalOptions="Center" LineBreakMode="TailTruncation" Margin="6,0,0,0" />
+            <shiny:ShinyButton Grid.Column="3" AutomationId="ChangesReload" LeftMotionIcon="refresh" Command="{Binding ReloadCommand}" ToolTipProperties.Text="{l:Tr Cmd_Refresh, Suffix=' (Primary+R)'}" Style="{StaticResource ActionButton}" />
+            <shiny:ShinyButton Grid.Column="4" AutomationId="ModeClose" LeftMotionIcon="close" Command="{Binding CloseCommand}" ToolTipProperties.Text="{l:Tr Mode_Leave, Suffix=' (Esc)'}" Style="{StaticResource ActionButton}" />
+        </Grid>
+
+        <!-- a merge, rebase, cherry-pick or revert that stopped part way -->
+        <Border Grid.Row="1" AutomationId="ChangesOperation" IsVisible="{Binding ShowOperation}" Margin="8,4,8,0" Padding="12,6" StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="#22D29922">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <shiny:MotionIconView Icon="warning" Color="#D29922" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" />
+                <Label Grid.Column="1" AutomationId="ChangesOperationText" Text="{Binding OperationText}" FontSize="12" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                <HorizontalStackLayout Grid.Column="2" Spacing="2" HeightRequest="30">
+                    <shiny:ShinyButton AutomationId="ChangesContinue" Text="{l:Tr Changes_Continue}" LeftMotionIcon="play" Command="{Binding ContinueOperationCommand}" Style="{StaticResource ActionButton}" />
+                    <shiny:ShinyButton AutomationId="ChangesAbort" Text="{l:Tr Changes_Abort}" LeftMotionIcon="x-circle" Command="{Binding AbortOperationCommand}" Style="{StaticResource ActionButton}" />
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="Body" Grid.Row="2" Padding="2">
+            <Border x:Name="ListCard" Style="{StaticResource ModeCard}">
+                <Grid RowDefinitions="*,Auto">
+                    <CollectionView AutomationId="ChangesList" ItemsSource="{Binding Rows}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChangesRow">
+                                <Grid>
+                                    <!-- a section's heading, with its "all" button -->
+                                    <Grid IsVisible="{Binding IsHeader}" HeightRequest="30" Padding="12,6,8,0" ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding Title}" FontSize="11" FontAttributes="Bold" Style="{StaticResource Subtle}" VerticalOptions="Center" />
+                                        <shiny:ShinyButton Grid.Column="1" Text="{Binding ButtonText}" IsVisible="{Binding HasButton}" AutomationId="{Binding AutomationKey, StringFormat='{0}-All'}"
+                                                           Command="{Binding RowButtonCommand, Source={RelativeSource AncestorType={x:Type vm:GitChangesViewModel}}, x:DataType=vm:GitChangesViewModel}" CommandParameter="{Binding .}"
+                                                           Style="{StaticResource ActionButton}" FontSize="11" />
+                                    </Grid>
+                                    <!-- a file or a stash -->
+                                    <Grid IsVisible="{Binding IsItem}" HeightRequest="34" Padding="12,0,6,0" ColumnDefinitions="18,*,Auto" ColumnSpacing="6"
+                                          BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolColor}, ConverterParameter='CursorInactive|Transparent'}">
+                                        <Label Text="{Binding Letter}" TextColor="{Binding LetterColor}" FontAttributes="Bold" FontFamily="{DynamicResource MonoFont}" FontSize="11" VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}" FontSize="13" LineBreakMode="MiddleTruncation" MaxLines="1" />
+                                            <Label Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" Style="{StaticResource Subtle}" FontSize="10" LineBreakMode="HeadTruncation" MaxLines="1" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.ColumnSpan="2" Text=" " AutomationId="{Binding AutomationKey}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:GitChangesViewModel}}, x:DataType=vm:GitChangesViewModel}" CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                        <shiny:ShinyButton Grid.Column="2" Text="{Binding ButtonText}" IsVisible="{Binding HasButton}" ToolTipProperties.Text="{Binding ButtonTip}" AutomationId="{Binding AutomationKey, StringFormat='{0}-Button'}"
+                                                           Command="{Binding RowButtonCommand, Source={RelativeSource AncestorType={x:Type vm:GitChangesViewModel}}, x:DataType=vm:GitChangesViewModel}" CommandParameter="{Binding .}"
+                                                           Style="{StaticResource ActionButton}" FontSize="14" ContentPadding="8,0" />
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label AutomationId="ChangesMessage" Text="{Binding Message}" IsVisible="{Binding ShowMessage}" Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="20,6" />
+                    <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center" VerticalOptions="Center" />
+
+                    <!-- the commit -->
+                    <Grid Grid.Row="1" Padding="12,6,12,10" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" IsVisible="{Binding ShowCommitBox}">
+                        <BoxView Style="{StaticResource Hairline}" Margin="-12,-6,-12,0" VerticalOptions="Start" Color="{AppThemeBinding Light={StaticResource HairLight}, Dark={StaticResource HairDark}}" />
+                        <Editor AutomationId="ChangesMessageBox" Text="{Binding CommitMessage}" Placeholder="{l:Tr Git_CommitPlaceholder}" HeightRequest="60" FontSize="12" Margin="0,6,0,0"
+                                Focused="OnTextFocused" Unfocused="OnTextUnfocused" />
+                        <HorizontalStackLayout Grid.Row="1" Spacing="12" HeightRequest="28">
+                            <HorizontalStackLayout Spacing="2"><CheckBox AutomationId="ChangesAmend" IsChecked="{Binding Amend}" /><Label Text="{l:Tr Changes_Amend}" FontSize="12" VerticalOptions="Center" /></HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="2"><CheckBox AutomationId="ChangesSign" IsChecked="{Binding Sign}" /><Label Text="{l:Tr Changes_SignCommit}" FontSize="12" VerticalOptions="Center" /></HorizontalStackLayout>
+                        </HorizontalStackLayout>
+                        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="32">
+                            <HorizontalStackLayout Spacing="4">
+                                <shiny:ShinyButton AutomationId="ChangesCommit" Text="{Binding CommitText}" LeftMotionIcon="check" Command="{Binding CommitCommand}" Appearance="Filled" FontSize="12" IconSize="13" ContentPadding="10,3" />
+                                <shiny:ShinyButton AutomationId="ChangesStash" Text="{l:Tr Changes_Stash}" LeftMotionIcon="save" Command="{Binding StashChangesCommand}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton AutomationId="ChangesUndoCommit" Text="{l:Tr Changes_UndoCommit}" LeftMotionIcon="undo" Command="{Binding UndoLastCommitCommand}" Style="{StaticResource ActionButton}" />
+                                <shiny:ShinyButton AutomationId="ChangesDiscardAll" Text="{l:Tr Changes_DiscardAll}" LeftMotionIcon="trash" Command="{Binding DiscardAllCommand}" Style="{StaticResource ActionButton}" />
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border x:Name="DetailCard" Style="{StaticResource ModeCard}">
+                <Grid>
+                    <Label Text="{l:Tr Changes_PickOne}" IsVisible="{Binding NoSelection}" Style="{StaticResource Subtle}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Grid RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding HasSelection}">
+                        <VerticalStackLayout Padding="14,10,14,4" Spacing="2">
+                            <Label AutomationId="ChangesDetailTitle" Text="{Binding DetailTitle}" FontAttributes="Bold" FontSize="14" LineBreakMode="HeadTruncation" MaxLines="1" />
+                            <Label AutomationId="ChangesDetailMeta" Text="{Binding DetailMeta}" Style="{StaticResource Subtle}" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" />
+                        </VerticalStackLayout>
+
+                        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="30" Margin="8,0,8,2">
+                            <Grid>
+                                <!-- a staged or unstaged file -->
+                                <HorizontalStackLayout Spacing="2" IsVisible="{Binding IsFileDetail}">
+                                    <shiny:ShinyButton AutomationId="ChangesStageFile" Text="{l:Tr Changes_Stage}" LeftMotionIcon="plus" Command="{Binding StageCommand}" IsVisible="{Binding IsUnstagedDetail}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesUnstageFile" Text="{l:Tr Changes_Unstage}" LeftMotionIcon="undo" Command="{Binding UnstageCommand}" IsVisible="{Binding IsStagedDetail}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesDiscardFile" Text="{l:Tr Changes_Discard}" LeftMotionIcon="trash" Command="{Binding DiscardCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesShowFile" Text="{l:Tr History_ShowInFolder}" LeftMotionIcon="folder-open" Command="{Binding ShowInFolderCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesFileHistory" Text="{l:Tr Changes_FileHistory}" LeftMotionIcon="clock" Command="{Binding FileHistoryCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesIgnore" Text="{l:Tr Changes_Ignore}" LeftMotionIcon="eye" Command="{Binding IgnoreCommand}" Style="{StaticResource ActionButton}" />
+                                </HorizontalStackLayout>
+                                <!-- a conflicted file -->
+                                <HorizontalStackLayout Spacing="2" IsVisible="{Binding IsConflictDetail}">
+                                    <shiny:ShinyButton AutomationId="ChangesKeepMine" Text="{Binding KeepMineText}" LeftMotionIcon="arrow-left" Command="{Binding KeepMineCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesKeepTheirs" Text="{Binding KeepTheirsText}" LeftMotionIcon="arrow-right" Command="{Binding KeepTheirsCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesCompareSides" Text="{l:Tr Changes_CompareSides}" LeftMotionIcon="activity" Command="{Binding CompareSidesCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesMarkResolved" Text="{l:Tr Changes_MarkResolved}" LeftMotionIcon="check" Command="{Binding MarkResolvedCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton Text="{l:Tr History_ShowInFolder}" LeftMotionIcon="folder-open" Command="{Binding ShowInFolderCommand}" Style="{StaticResource ActionButton}" />
+                                </HorizontalStackLayout>
+                                <!-- a stash -->
+                                <HorizontalStackLayout Spacing="2" IsVisible="{Binding IsStashDetail}">
+                                    <shiny:ShinyButton AutomationId="ChangesPopStash" Text="{l:Tr Changes_PopStash}" LeftMotionIcon="upload" Command="{Binding PopStashCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesApplyStash" Text="{l:Tr Changes_ApplyStash}" LeftMotionIcon="copy" Command="{Binding ApplyStashCommand}" Style="{StaticResource ActionButton}" />
+                                    <shiny:ShinyButton AutomationId="ChangesDropStash" Text="{l:Tr Changes_DropStash}" LeftMotionIcon="trash" Command="{Binding DropStashCommand}" Style="{StaticResource ActionButton}" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </ScrollView>
+
+                        <CollectionView Grid.Row="2" AutomationId="ChangesStashFiles" ItemsSource="{Binding StashFiles}" SelectionMode="None" HeightRequest="{Binding StashFilesHeight}" IsVisible="{Binding IsStashDetail}" Margin="8,0,8,4">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:GitChangeRow">
+                                    <Grid Padding="6,0" ColumnDefinitions="18,*" ColumnSpacing="6" HeightRequest="22"
+                                          BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolColor}, ConverterParameter='CursorInactive|Transparent'}">
+                                        <Label Text="{Binding Letter}" TextColor="{Binding LetterColor}" FontAttributes="Bold" FontFamily="{DynamicResource MonoFont}" FontSize="11" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Name}" FontSize="12" LineBreakMode="HeadTruncation" MaxLines="1" VerticalOptions="Center" />
+                                        <Label Grid.ColumnSpan="2" Text=" " AutomationId="{Binding Change.Path, StringFormat='StashFile-{0}'}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SelectStashFileCommand, Source={RelativeSource AncestorType={x:Type vm:GitChangesViewModel}}, x:DataType=vm:GitChangesViewModel}" CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <views:DiffView Grid.Row="3" BindingContext="{Binding Diff}" IdPrefix="Changes" Margin="0,0,0,8" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</views:PanelModeView>

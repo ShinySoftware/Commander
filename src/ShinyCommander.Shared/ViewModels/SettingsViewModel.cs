@@ -128,6 +128,29 @@ public partial class SettingsViewModel(AppSettings settings, KeepAwakeService ke
         }
     }
 
+    /// <summary>A GitPullMode name - the radio group's value.</summary>
+    public string GitPullMode
+    {
+        get => settings.GitPullMode ?? nameof(ShinyCommander.Core.Git.GitPullMode.Merge);
+        set
+        {
+            settings.GitPullMode = value;
+            this.OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Minutes between background fetches, as the radio group's value ("0" is off).</summary>
+    public string GitAutoFetch
+    {
+        get => settings.GitAutoFetchMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        set
+        {
+            if (Int32.TryParse(value, out var minutes))
+                settings.GitAutoFetchMinutes = minutes;
+            this.OnPropertyChanged();
+        }
+    }
+
     /// <summary>A KeepAwakePolicy name - the radio group's value.</summary>
     public string KeepAwake
     {

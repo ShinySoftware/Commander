@@ -59,6 +59,15 @@
                             </Label>
                         </Grid>
                     </Border>
+                    <Border ClassId="git" AutomationId="SettingsNav_git" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
+                        <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <shiny:MotionIconView Icon="shuffle" Trigger="Hover,Press" StrokeWidth="2" WidthRequest="15" HeightRequest="15" VerticalOptions="Center" Color="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+                            <Label Grid.Column="1" Text="{l:Tr Settings_NavGit}" FontSize="13" VerticalTextAlignment="Center">
+                                <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
                     <Border ClassId="appearance" AutomationId="SettingsNav_appearance" StrokeShape="RoundRectangle 7" StrokeThickness="0" Padding="10,0" HeightRequest="30" BackgroundColor="Transparent">
                         <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnNavTapped" /></Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
@@ -156,6 +165,19 @@
                         <shiny:RadioCell Title="{l:Tr Settings_KeepAwakePlatform}" Value="PlatformDefault" AutomationId="SettingsKeepAwakePlatformDefault" />
                         <shiny:RadioCell Title="{l:Tr Settings_KeepAwakePluggedIn}" Value="PluggedIn" AutomationId="SettingsKeepAwakePluggedIn" />
                         <shiny:RadioCell Title="{l:Tr Settings_KeepAwakeAlways}" x:Name="KeepAwakeAlwaysCell" Value="Always" AutomationId="SettingsKeepAwakeAlways" />
+                    </shiny:TableSection>
+
+                    <shiny:TableSection x:Name="GitPullSection" Title="{l:Tr Settings_GitPull}" FooterText="{l:Tr Settings_GitPullDesc}" shiny:RadioCell.SelectedValue="{Binding GitPullMode, Mode=TwoWay}">
+                        <shiny:RadioCell Title="{l:Tr Settings_GitPullMerge}" Value="Merge" AutomationId="SettingsGitPullMerge" />
+                        <shiny:RadioCell Title="{l:Tr Settings_GitPullRebase}" Value="Rebase" AutomationId="SettingsGitPullRebase" />
+                        <shiny:RadioCell Title="{l:Tr Settings_GitPullFastForward}" Value="FastForwardOnly" AutomationId="SettingsGitPullFastForwardOnly" />
+                    </shiny:TableSection>
+
+                    <shiny:TableSection x:Name="GitFetchSection" Title="{l:Tr Settings_GitAutoFetch}" FooterText="{l:Tr Settings_GitAutoFetchDesc}" shiny:RadioCell.SelectedValue="{Binding GitAutoFetch, Mode=TwoWay}">
+                        <shiny:RadioCell Title="{l:Tr Settings_GitAutoFetchOff}" Value="0" AutomationId="SettingsGitAutoFetch0" />
+                        <shiny:RadioCell Title="{l:Tr Settings_GitAutoFetch5}" Value="5" AutomationId="SettingsGitAutoFetch5" />
+                        <shiny:RadioCell Title="{l:Tr Settings_GitAutoFetch15}" Value="15" AutomationId="SettingsGitAutoFetch15" />
+                        <shiny:RadioCell Title="{l:Tr Settings_GitAutoFetch60}" Value="60" AutomationId="SettingsGitAutoFetch60" />
                     </shiny:TableSection>
 
                     <shiny:TableSection x:Name="LanguageSection" Title="{l:Tr Settings_Language}" shiny:RadioCell.SelectedValue="{Binding Language, Mode=TwoWay}">

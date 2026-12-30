@@ -536,6 +536,8 @@ public partial class PanelTabViewModel : ObservableObject, IDisposable
         RemoteProtocol.GitLab => "GitLab",
         RemoteProtocol.Gitea => "Gitea",
         RemoteProtocol.AzureDevOps => "Azure DevOps",
+        RemoteProtocol.GitRevision => L.Remote_Commit,
+        RemoteProtocol.SearchResults => L.Remote_Found,
         _ => "Azure Blob"
     };
 

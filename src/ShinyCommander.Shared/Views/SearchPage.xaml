@@ -20,7 +20,8 @@
             <shiny:ShinyButton AutomationId="PageBack" Text="{l:Tr Page_Back}" Command="{Binding CloseCommand}" Appearance="Text" FontSize="12" ContentPadding="6,2" />
             <Label Grid.Column="1" Text="{l:Tr Search_Title}" FontAttributes="Bold" FontSize="15" VerticalOptions="Center" LineBreakMode="MiddleTruncation" />
             <HorizontalStackLayout Grid.Column="{OnPlatform Default=2, iOS=0, Android=0}" Grid.Row="{OnPlatform Default=0, iOS=1, Android=1}" Grid.ColumnSpan="{OnPlatform Default=1, iOS=3, Android=3}" Spacing="4">
-
+                <shiny:ShinyButton AutomationId="SearchSaved" Text="{l:Tr Search_Saved}" LeftMotionIcon="bookmark" Command="{Binding LoadSearchCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
+                <shiny:ShinyButton AutomationId="SearchSave" Text="{l:Tr Search_SaveSearch}" LeftMotionIcon="save" Command="{Binding SaveSearchCommand}" Appearance="Text" FontSize="12" IconSize="13" ContentPadding="6,2" />
             </HorizontalStackLayout>
         </Grid>
 
@@ -49,6 +50,7 @@
                     <shiny:ShinyButton AutomationId="SearchStart" Text="{Binding StartText}" Command="{Binding StartCommand}" Appearance="Filled" ContentPadding="18,4" />
                     <shiny:ShinyButton Text="{l:Tr Search_GoToFile}" Command="{Binding GoToFileCommand}" Appearance="Tonal" ContentPadding="12,4" />
                     <shiny:ShinyButton Text="{l:Tr Search_ViewF3}" Command="{Binding ViewFileCommand}" Appearance="Tonal" ContentPadding="12,4" />
+                    <shiny:ShinyButton AutomationId="SearchShowInPanel" Text="{l:Tr Search_ShowInPanel}" Command="{Binding ShowInPanelCommand}" Appearance="Tonal" ContentPadding="12,4" />
                     <ActivityIndicator IsRunning="{Binding IsSearching}" IsVisible="{Binding IsSearching}" Color="{StaticResource Accent}" HeightRequest="18" />
                 </HorizontalStackLayout>
             </Grid>

@@ -1,3 +1,4 @@
+using ShinyCommander.Core.Git;
 using ShinyCommander.Core.Compare;
 using Shiny.Mediator;
 
@@ -55,8 +56,30 @@ public partial class CompareRowViewModel(CompareItem item, bool friendly) : Obse
 
 /// <summary>"Synchronize directories" - compare two trees and copy the differences either way.</summary>
 [ShellMap<ComparePage>("Compare")]
-public partial class CompareViewModel(FileOperationService ops, AppSettings settings, IAppDialogs dialogs, INavigator navigator, IMediator mediator) : ObservableObject
+public partial class CompareViewModel(FileOperationService ops, VirtualFileSystem vfs, AppSettings settings, IAppDialogs dialogs, INavigator navigator, IMediator mediator) : ObservableObject, IPageLifecycleAware
 {
+    // a commit's files all carry the commit's date: there, only the contents say what changed
+    bool optionsSet;
+
+    public void OnAppearing()
+    {
+        if (this.optionsSet)
+            return;
+        this.optionsSet = true;
+        if (GitRevisions.IsRevisionPath(this.LeftPath) || GitRevisions.IsRevisionPath(this.RightPath))
+        {
+            this.CompareContent = true;
+            this.IgnoreDate = true;
+        }
+        if (this.StartOnAppearing)
+            this.CompareCommand.Execute(null);
+    }
+
+    public void OnDisappearing() { }
+
+    /// <summary>Compare as soon as the page shows - two branches opened as folders.</summary>
+    public bool StartOnAppearing { get; set; }
+
     List<CompareRowViewModel> all = [];
     CancellationTokenSource? cts;
 
@@ -120,7 +143,7 @@ public partial class CompareViewModel(FileOperationService ops, AppSettings sett
                 IgnoreDate = this.IgnoreDate,
                 Mask = this.Mask,
                 IncludeHidden = settings.ShowHidden
-            }, cts.Token);
+            }, vfs, cts.Token);
 
             this.all = items.Select(x => new CompareRowViewModel(x, settings.FriendlySizes)).ToList();
             this.ApplyFilter();
@@ -166,7 +189,7 @@ public partial class CompareViewModel(FileOperationService ops, AppSettings sett
                     : (row.Item.Right!, this.LeftPath);
 
                 this.Status = L.Compare_CopyingFormat(row.Item.RelativePath);
-                var targetDir = Path.Combine(targetRoot, Path.GetDirectoryName(row.Item.RelativePath) ?? String.Empty);
+                var targetDir = DirectoryComparer.Join(targetRoot, Path.GetDirectoryName(row.Item.RelativePath) ?? String.Empty);
                 var result = await ops.CopyAsync([source], new OperationTarget(targetDir), (_, _) => Task.FromResult(ConflictAction.Overwrite));
                 errors.AddRange(result.Errors);
             }

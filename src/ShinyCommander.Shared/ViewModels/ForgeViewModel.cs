@@ -388,7 +388,7 @@ public partial class ForgeViewModel(ForgeAccounts accounts, INavigator navigator
         _ => reason.Replace('_', ' ')
     };
 
-    static string Ago(DateTime when)
+    internal static string Ago(DateTime when)
     {
         if (when == default)
             return String.Empty;

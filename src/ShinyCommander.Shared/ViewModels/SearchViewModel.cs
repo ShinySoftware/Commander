@@ -19,9 +19,28 @@ public sealed class SearchResultItem(FileEntry entry, string startPath)
     public DateTime Modified => this.Entry.Modified;
 }
 
-/// <summary>Alt+F7 "Find files".</summary>
+/// <summary>A search kept by name: what it looks for and how (not where - it runs in the folder the page opens on).</summary>
+public sealed record SavedSearch(string Name, string NameMask, string ContainingText, bool CaseSensitive, bool Recursive, bool IncludeHidden, bool FoldersOnly, string MinSizeKb)
+{
+    const char Sep = '\x1f';
+
+    public string Format() => String.Join(Sep, this.Name, this.NameMask, this.ContainingText, Flag(this.CaseSensitive), Flag(this.Recursive), Flag(this.IncludeHidden), Flag(this.FoldersOnly), this.MinSizeKb);
+
+    public static SavedSearch? Parse(string line)
+    {
+        var x = line.Split(Sep);
+        return x.Length < 8 ? null : new SavedSearch(x[0], x[1], x[2], x[3] == "1", x[4] == "1", x[5] == "1", x[6] == "1", x[7]);
+    }
+
+    static string Flag(bool value) => value ? "1" : "0";
+}
+
+/// <summary>
+/// Alt+F7 "Find files". A search can be kept by name and run again; its results open in the panel as a folder of the
+/// files found, to copy, view, rename or delete like any others.
+/// </summary>
 [ShellMap<SearchPage>("Search")]
-public partial class SearchViewModel(IMediator mediator, INavigator navigator, IAppDialogs dialogs) : ObservableObject, IPageLifecycleAware
+public partial class SearchViewModel(IMediator mediator, INavigator navigator, IAppDialogs dialogs, AppSettings settings, VirtualFileSystem vfs) : ObservableObject, IPageLifecycleAware
 {
     CancellationTokenSource? cts;
 
@@ -186,5 +205,70 @@ public partial class SearchViewModel(IMediator mediator, INavigator navigator, I
     {
         this.cts?.Cancel();
         return navigator.GoBack();
+    }
+
+    // ---- the results as a folder --------------------------------------------------------------------
+
+    /// <summary>Every file found, as a folder in the active panel - copy them all to the other one with F5.</summary>
+    [RelayCommand]
+    async Task ShowInPanel()
+    {
+        if (this.found.Count == 0)
+        {
+            await dialogs.Toast(L.Search_NothingToShow, ToastKind.Warning);
+            return;
+        }
+        this.cts?.Cancel();
+        var title = L.Search_ResultsTitleFormat(this.NameMask.Length > 0 ? this.NameMask : "*");
+        var path = ShinyCommander.Core.Search.SearchResultsFileSystem.Open(vfs.Remote, title, this.found.Select(x => x.Entry).ToList());
+        await navigator.GoBack();
+        await mediator.Publish(new GoToPathEvent(path));
+    }
+
+    // ---- saved searches -----------------------------------------------------------------------------
+
+    IReadOnlyList<SavedSearch> Saved => AppSettings.SplitLines(settings.SavedSearches).Select(SavedSearch.Parse).OfType<SavedSearch>().ToList();
+
+    void Keep(IEnumerable<SavedSearch> list) => settings.SavedSearches = AppSettings.JoinLines(list.Select(x => x.Format()));
+
+    [RelayCommand]
+    async Task SaveSearch()
+    {
+        var name = await dialogs.Prompt(L.Search_SaveTitle, L.Search_SaveMessage, this.NameMask, L.Common_Save);
+        if (String.IsNullOrWhiteSpace(name))
+            return;
+        var search = new SavedSearch(name.Trim(), this.NameMask, this.ContainingText, this.CaseSensitive, this.Recursive, this.IncludeHidden, this.FoldersOnly, this.MinSizeKb);
+        // the same name again replaces it
+        this.Keep(this.Saved.Where(x => x.Name != search.Name).Append(search).OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase));
+        await dialogs.Toast(L.Search_SavedFormat(search.Name), ToastKind.Success);
+    }
+
+    [RelayCommand]
+    async Task LoadSearch()
+    {
+        var saved = this.Saved;
+        if (saved.Count == 0)
+        {
+            await dialogs.Toast(L.Search_NoneSaved);
+            return;
+        }
+        var picked = await dialogs.Choose(L.Search_Saved, [.. saved.Select(x => x.Name), L.Search_ForgetOne]);
+        if (picked == L.Search_ForgetOne)
+        {
+            var forget = await dialogs.Choose(L.Search_ForgetOne, saved.Select(x => x.Name).ToList(), destructive: null);
+            if (forget != null)
+                this.Keep(saved.Where(x => x.Name != forget));
+            return;
+        }
+        if (saved.FirstOrDefault(x => x.Name == picked) is not { } search)
+            return;
+        this.NameMask = search.NameMask;
+        this.ContainingText = search.ContainingText;
+        this.CaseSensitive = search.CaseSensitive;
+        this.Recursive = search.Recursive;
+        this.IncludeHidden = search.IncludeHidden;
+        this.FoldersOnly = search.FoldersOnly;
+        this.MinSizeKb = search.MinSizeKb;
+        await this.Start();
     }
 }

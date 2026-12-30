@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A diff (a DiffModel): one column or side by side, whitespace changes shown or not; added green, removed red, moved
+     lines blue, hunk headers in the accent - with Stage / Unstage / Discard on each hunk where the owner allows it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:vm="clr-namespace:ShinyCommander.ViewModels"
+             xmlns:l="clr-namespace:ShinyCommander"
+             x:Class="ShinyCommander.Views.DiffView"
+             x:DataType="vm:DiffModel">
+    <ContentView.Resources>
+        <Style x:Key="DiffText" TargetType="Label">
+            <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="LineBreakMode" Value="NoWrap" />
+            <Setter Property="MaxLines" Value="1" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="LineNumber" TargetType="Label" BasedOn="{StaticResource DiffText}">
+            <Setter Property="Padding" Value="0,0,4,0" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" />
+        </Style>
+        <Style x:Key="HunkButton" TargetType="shiny:ShinyButton">
+            <Setter Property="Appearance" Value="Text" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="ContentPadding" Value="5,0" />
+            <Setter Property="HeightRequest" Value="20" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentView.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <HorizontalStackLayout Spacing="10" Margin="8,0,8,4" HeightRequest="28">
+            <HorizontalStackLayout Spacing="2" VerticalOptions="Center">
+                <CheckBox x:Name="LayoutBox" IsChecked="{Binding SideBySide}" />
+                <Label Text="{l:Tr Diff_SideBySide}" FontSize="11" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="2" VerticalOptions="Center">
+                <CheckBox x:Name="WhitespaceBox" IsChecked="{Binding IgnoreWhitespace}" />
+                <Label Text="{l:Tr Diff_IgnoreWhitespace}" FontSize="11" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </HorizontalStackLayout>
+
+        <CollectionView x:Name="UnifiedList" Grid.Row="1" ItemsSource="{Binding Lines}" SelectionMode="None" IsVisible="{Binding ShowUnified}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:DiffLine">
+                    <Grid ColumnDefinitions="*,Auto" HeightRequest="17">
+                        <Grid.Triggers>
+                            <DataTrigger TargetType="Grid" Binding="{Binding Kind}" Value="add"><Setter Property="BackgroundColor" Value="#2E2DA44E" /></DataTrigger>
+                            <DataTrigger TargetType="Grid" Binding="{Binding Kind}" Value="del"><Setter Property="BackgroundColor" Value="#2EE5534B" /></DataTrigger>
+                            <DataTrigger TargetType="Grid" Binding="{Binding Kind}" Value="moved-add"><Setter Property="BackgroundColor" Value="#2A8957E5" /></DataTrigger>
+                            <DataTrigger TargetType="Grid" Binding="{Binding Kind}" Value="moved-del"><Setter Property="BackgroundColor" Value="#1A8957E5" /></DataTrigger>
+                            <DataTrigger TargetType="Grid" Binding="{Binding Kind}" Value="hunk">
+                                <Setter Property="BackgroundColor" Value="#144C8EDA" />
+                                <Setter Property="HeightRequest" Value="22" />
+                            </DataTrigger>
+                        </Grid.Triggers>
+                        <Label Text="{Binding Text}" Style="{StaticResource DiffText}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Kind}" Value="hunk"><Setter Property="TextColor" Value="{StaticResource Accent}" /></DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding Kind}" Value="meta"><Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" /></DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <HorizontalStackLayout Grid.Column="1" Spacing="0" IsVisible="{Binding IsHunk}" Margin="0,0,4,0">
+                            <shiny:ShinyButton Text="{l:Tr Diff_StageHunk}" Style="{StaticResource HunkButton}" AutomationId="{Binding Hunk, StringFormat='StageHunk-{0}'}"
+                                               IsVisible="{Binding CanStageHunks, Source={RelativeSource AncestorType={x:Type vm:DiffModel}}, x:DataType=vm:DiffModel}"
+                                               Command="{Binding StageHunkCommand, Source={RelativeSource AncestorType={x:Type vm:DiffModel}}, x:DataType=vm:DiffModel}" CommandParameter="{Binding Hunk}" />
+                            <shiny:ShinyButton Text="{l:Tr Diff_UnstageHunk}" Style="{StaticResource HunkButton}" AutomationId="{Binding Hunk, StringFormat='UnstageHunk-{0}'}"
+                                               IsVisible="{Binding CanUnstageHunks, Source={RelativeSource AncestorType={x:Type vm:DiffModel}}, x:DataType=vm:DiffModel}"
+                                               Command="{Binding UnstageHunkCommand, Source={RelativeSource AncestorType={x:Type vm:DiffModel}}, x:DataType=vm:DiffModel}" CommandParameter="{Binding Hunk}" />
+                            <shiny:ShinyButton Text="{l:Tr Diff_DiscardHunk}" Style="{StaticResource HunkButton}" AutomationId="{Binding Hunk, StringFormat='DiscardHunk-{0}'}"
+                                               IsVisible="{Binding CanDiscardHunks, Source={RelativeSource AncestorType={x:Type vm:DiffModel}}, x:DataType=vm:DiffModel}"
+                                               Command="{Binding DiscardHunkCommand, Source={RelativeSource AncestorType={x:Type vm:DiffModel}}, x:DataType=vm:DiffModel}" CommandParameter="{Binding Hunk}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <CollectionView x:Name="SideList" Grid.Row="1" ItemsSource="{Binding SideRows}" SelectionMode="None" IsVisible="{Binding ShowSideBySide}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:DiffSideRow">
+                    <Grid ColumnDefinitions="36,*,1,36,*" HeightRequest="17">
+                        <Grid.Triggers>
+                            <DataTrigger TargetType="Grid" Binding="{Binding LeftKind}" Value="hunk"><Setter Property="BackgroundColor" Value="#144C8EDA" /></DataTrigger>
+                        </Grid.Triggers>
+                        <Label Text="{Binding LeftNumber}" Style="{StaticResource LineNumber}" />
+                        <Label Grid.Column="1" Text="{Binding LeftText}" Style="{StaticResource DiffText}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding LeftKind}" Value="del"><Setter Property="BackgroundColor" Value="#2EE5534B" /></DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding LeftKind}" Value="moved-del"><Setter Property="BackgroundColor" Value="#1A8957E5" /></DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding LeftKind}" Value="empty"><Setter Property="BackgroundColor" Value="#0A808080" /></DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding LeftKind}" Value="hunk"><Setter Property="TextColor" Value="{StaticResource Accent}" /></DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding LeftKind}" Value="meta"><Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SubtleLight}, Dark={StaticResource SubtleDark}}" /></DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <BoxView Grid.Column="2" Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                        <Label Grid.Column="3" Text="{Binding RightNumber}" Style="{StaticResource LineNumber}" />
+                        <Label Grid.Column="4" Text="{Binding RightText}" Style="{StaticResource DiffText}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding RightKind}" Value="add"><Setter Property="BackgroundColor" Value="#2E2DA44E" /></DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding RightKind}" Value="moved-add"><Setter Property="BackgroundColor" Value="#2A8957E5" /></DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding RightKind}" Value="empty"><Setter Property="BackgroundColor" Value="#0A808080" /></DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentView>

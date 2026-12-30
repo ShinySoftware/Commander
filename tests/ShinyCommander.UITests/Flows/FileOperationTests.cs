@@ -51,9 +51,11 @@ public class FileOperationTests(AppFixture fixture) : UiTest(fixture)
         await this.Start(right: r => r.File("a.txt", "hello").Dir("sub").File("sub/b.txt", "B"));
         await Pasteboard(files: [this.RightTree["a.txt"], this.RightTree["sub"]]);
 
-        var s = await this.App.Key("Primary+V");
-
+        await this.App.Key("Primary+V");
         this.App.LastKeyHandled.ShouldBeTrue();
+
+        // the copy is a job: the folder's contents may still be on their way when the key returns
+        var s = await this.App.WaitFor(_ => this.LeftTree.Exists("sub/b.txt"), "the pasted folder");
         this.LeftTree.Read("a.txt").ShouldBe("hello");
         this.LeftTree.Read("sub/b.txt").ShouldBe("B");
         this.RightTree.Exists("a.txt").ShouldBeTrue();

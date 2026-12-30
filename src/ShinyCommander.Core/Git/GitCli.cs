@@ -110,6 +110,79 @@ public static class GitCli
         return result.Ok ? result.Output : throw new GitException(result.Message.Length > 0 ? result.Message : $"git exited with {result.ExitCode}");
     }
 
+    /// <summary>
+    /// Runs git and writes what it prints, byte for byte, to <paramref name="target"/> (a file's contents at a
+    /// revision may be an image). Throws <see cref="GitException"/> - and leaves no file - unless git succeeds.
+    /// </summary>
+    public static async Task SaveOutputAsync(string workDir, IEnumerable<string> args, string target, CancellationToken ct = default)
+    {
+        try
+        {
+            await using var file = File.Create(target);
+            await RunToStreamAsync(workDir, args, file, null, ct).ConfigureAwait(false);
+        }
+        catch
+        {
+            File.Delete(target);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Runs git and hands back what it printed as bytes - a blob, which may be binary. <paramref name="input"/>, when
+    /// given, is written to git's stdin first (git lfs smudge reads a pointer there). Throws unless git succeeds.
+    /// </summary>
+    public static async Task<byte[]> RunBytesAsync(string workDir, IEnumerable<string> args, byte[]? input = null, CancellationToken ct = default)
+    {
+        using var buffer = new MemoryStream();
+        await RunToStreamAsync(workDir, args, buffer, input, ct).ConfigureAwait(false);
+        return buffer.ToArray();
+    }
+
+    static async Task RunToStreamAsync(string workDir, IEnumerable<string> args, Stream output, byte[]? input, CancellationToken ct)
+    {
+        var git = Path ?? throw new GitException("git isn't installed");
+        var info = new ProcessStartInfo(git)
+        {
+            WorkingDirectory = workDir,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            RedirectStandardInput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            StandardErrorEncoding = Encoding.UTF8
+        };
+        foreach (var arg in args)
+            info.ArgumentList.Add(arg);
+        info.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        info.Environment["GIT_OPTIONAL_LOCKS"] = "0";
+        info.Environment["LC_ALL"] = "C";
+
+        using var process = Process.Start(info) ?? throw new GitException("git didn't start");
+        using var registration = ct.Register(() => Kill(process));
+
+        var error = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        var copy = process.StandardOutput.BaseStream.CopyToAsync(output, CancellationToken.None);
+        if (input != null)
+        {
+            try
+            {
+                await process.StandardInput.BaseStream.WriteAsync(input, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (IOException)
+            {
+                // git stopped reading - its exit code says why
+            }
+        }
+        process.StandardInput.Close();
+        await copy.ConfigureAwait(false);
+        await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+        var message = (await error.ConfigureAwait(false)).Trim();
+        ct.ThrowIfCancellationRequested();
+        if (process.ExitCode != 0)
+            throw new GitException(message.Length > 0 ? message : $"git exited with {process.ExitCode}");
+    }
+
     static async Task<string> ReadErrorAsync(StreamReader reader, Action<string>? onProgress)
     {
         var all = new StringBuilder();

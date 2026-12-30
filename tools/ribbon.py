@@ -50,11 +50,12 @@ RIBBON = [
  # the work-tree groups show only while the active panel is in a git repository; outside one the tab offers just
  # Clone and New Repository (the tab's label dims too - see TAB_LIT)
  ("Git","git",ICON,[
-   ("Changes",[("Commit…","check","GitCommitCommand","L","Primary+Alt+C"),("Show Changes","file-text","GitDiffCommand","S","Primary+Alt+D")],"InGitRepo"),
-   ("Sync",[("Pull","download","GitPullCommand","L",""),("Push","upload","GitPushCommand","S",""),("Fetch","refresh","GitFetchCommand","S","")],"InGitRepo"),
-   ("Branch",[("Switch Branch…","shuffle","GitSwitchBranchCommand","L","Primary+Alt+B")],"InGitRepo"),
+   ("Changes",[("Commit…","check","GitCommitCommand","L","Primary+Alt+C"),("Changes","edit","GitChangesCommand","L","Primary+Alt+S"),("Show Changes","file-text","GitDiffCommand","S","Primary+Alt+D"),("Stash","save","GitStashCommand","S",""),("Undo Commit","undo","GitUndoCommitCommand","S","")],"InGitRepo"),
+   ("Sync",[("Pull","download","GitPullCommand","L",""),("Push","upload","GitPushCommand","S",""),("Fetch","refresh","GitFetchCommand","S",""),("More…","more","GitSyncMoreCommand","S","")],"InGitRepo"),
+   ("History",[("History","clock","GitHistoryCommand","L","Primary+Alt+H"),("Compare","activity","GitCompareCommand","S",""),("Incoming","arrow-down","GitIncomingCommand","S",""),("Outgoing","arrow-up","GitOutgoingCommand","S",""),("File History","file-text","GitFileHistoryCommand","S",""),("Blame","user","GitBlameCommand","S","")],"InGitRepo"),
+   ("Branch",[("Switch Branch…","shuffle","GitSwitchBranchCommand","L","Primary+Alt+B"),("Branches","menu","GitBranchesCommand","S",""),("Merge…","repeat","GitMergeCommand","S",""),("Compare as Folders","folder","GitCompareFoldersCommand","S","")],"InGitRepo"),
    ("Hosting",[("Pull Requests","book","HostingCommand","L","Primary+Alt+G"),("Open on Web","external-link","OpenOnWebCommand","S","")],"InGitRepo"),
-   ("Repository",[("Clone…","copy","GitCloneCommand","L",""),("New Repository","plus","GitInitCommand","S","","NotInGitRepo")]),
+   ("Repository",[("Clone…","copy","GitCloneCommand","L",""),("New Repository","plus","GitInitCommand","S","","NotInGitRepo"),("Ignore…","eye","GitIgnoreCommand","S","","InGitRepo")]),
  ]),
 ]
 

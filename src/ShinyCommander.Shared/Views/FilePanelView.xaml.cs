@@ -231,6 +231,8 @@ public partial class FilePanelView : ContentView
             ForgeViewModel forge => new ForgeView { BindingContext = forge },
             CloneViewModel clone => new CloneView { BindingContext = clone },
             ConnectionsViewModel connections => new ConnectionsView { BindingContext = connections },
+            GitHistoryViewModel history => new GitHistoryView { BindingContext = history },
+            GitChangesViewModel changes => new GitChangesView { BindingContext = changes },
             _ => null
         };
         var shown = this.ModeHost.Content != null;

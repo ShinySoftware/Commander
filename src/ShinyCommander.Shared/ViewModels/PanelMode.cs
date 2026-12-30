@@ -29,6 +29,16 @@ public interface IPanelMode : IPageLifecycleAware, INotifyPropertyChanged
     IReadOnlyList<string> SelectedPaths { get; }
 }
 
+/// <summary>
+/// A mode whose picks aren't files on disk but can be made into one - a file as it was in a commit: F5 writes it into
+/// the other panel's folder instead of copying.
+/// </summary>
+public interface IPanelModeExport
+{
+    /// <summary>Saves what's picked into the other panel; false when nothing is picked (F5 then does nothing).</summary>
+    Task<bool> ExportAsync();
+}
+
 /// <summary>The panel a mode is shown in: how it leaves, and how it sends the panels somewhere.</summary>
 public interface IPanelModeHost
 {
@@ -52,6 +62,15 @@ public interface IPanelModeHost
 
     /// <summary>A text box in the mode has the keyboard - the panel keys leave it alone until it's false again.</summary>
     void SetEditing(bool editing);
+
+    /// <summary>Both panels read their folders again (the mode changed what's on disk - switched a branch).</summary>
+    Task RefreshFilesAsync();
+
+    /// <summary>This panel shows the work tree's changes instead (a merge stopped on conflicts: resolve them there).</summary>
+    void ShowGitChanges(string root);
+
+    /// <summary>This panel shows the repository's history instead - of one file, when a path is given.</summary>
+    void ShowGitHistory(string root, string? path = null, bool pathIsFile = false);
 }
 
 /// <summary>The host for one tab of one panel.</summary>
@@ -89,4 +108,11 @@ sealed class PanelModeHost(MainViewModel main, PanelViewModel panel, PanelTabVie
             main.Activate(panel);
         main.IsModeEditing = editing;
     }
+
+    public Task RefreshFilesAsync() => main.RefreshFoldersAsync();
+
+    public void ShowGitChanges(string root) => main.ShowModeIn<GitChangesViewModel>(panel, tab, vm => vm.Start(root));
+
+    public void ShowGitHistory(string root, string? path = null, bool pathIsFile = false)
+        => main.ShowModeIn<GitHistoryViewModel>(panel, tab, vm => vm.Start(root, 0, path, pathIsFile));
 }

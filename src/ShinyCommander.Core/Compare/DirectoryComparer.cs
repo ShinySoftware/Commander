@@ -1,4 +1,6 @@
+using ShinyCommander.Core.FileSystem;
 using ShinyCommander.Core.Models;
+using ShinyCommander.Core.Remote;
 using ShinyCommander.Core.Search;
 
 namespace ShinyCommander.Core.Compare;
@@ -40,38 +42,61 @@ public sealed record CompareItem(string RelativePath, bool IsDirectory, FileEntr
     };
 }
 
-/// <summary>"Synchronize directories" - compares two folder trees.</summary>
+/// <summary>
+/// "Synchronize directories" - compares two folder trees. On disk it reads the folders directly; given the panels'
+/// <see cref="VirtualFileSystem"/> either side may be anywhere a panel can be - a server, an archive, a commit.
+/// </summary>
 public static class DirectoryComparer
 {
     public static Task<IReadOnlyList<CompareItem>> CompareAsync(string left, string right, CompareOptions options, CancellationToken ct = default)
+        => CompareAsync(left, right, options, null, ct);
+
+    public static Task<IReadOnlyList<CompareItem>> CompareAsync(string left, string right, CompareOptions options, VirtualFileSystem? vfs, CancellationToken ct = default)
         => Task.Run(async () =>
         {
             var mask = new WildcardMask(options.Mask);
             var results = new List<CompareItem>();
-            await Walk(left, right, String.Empty, mask, options, results, ct).ConfigureAwait(false);
+            await Walk(new Side(left, vfs), new Side(right, vfs), String.Empty, mask, options, results, ct).ConfigureAwait(false);
             return (IReadOnlyList<CompareItem>)results;
         }, ct);
 
-    static async Task Walk(string left, string right, string rel, WildcardMask mask, CompareOptions o, List<CompareItem> results, CancellationToken ct)
+    /// <summary>A path below <paramref name="root"/>: <paramref name="relative"/> uses the platform's separator, a URI "/".</summary>
+    public static string Join(string root, string relative)
+    {
+        if (relative.Length == 0)
+            return root;
+        return RemotePath.IsRemote(root) ? RemotePath.Combine(root, relative.Replace('\\', '/')) : Path.Combine(root, relative);
+    }
+
+    /// <summary>One side of the comparison: a folder on disk, or anywhere the panels' file system reaches.</summary>
+    sealed record Side(string Root, VirtualFileSystem? Vfs)
+    {
+        public bool IsLocal => this.Vfs == null || !RemotePath.IsRemote(this.Root) && Directory.Exists(this.Root);
+    }
+
+    static async Task Walk(Side left, Side right, string rel, WildcardMask mask, CompareOptions o, List<CompareItem> results, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        var l = List(Path.Combine(left, rel), o);
-        var r = List(Path.Combine(right, rel), o);
+        var l = await List(left, rel, o, ct).ConfigureAwait(false);
+        var r = await List(right, rel, o, ct).ConfigureAwait(false);
         var names = l.Keys.Union(r.Keys, StringComparer.OrdinalIgnoreCase).OrderBy(x => x, StringComparer.OrdinalIgnoreCase);
 
-        foreach (var name in names)
+        // folders the mask leaves out, and files it doesn't match, aren't compared at all
+        var wanted = names.Where(name =>
+        {
+            var isDir = (l.GetValueOrDefault(name) ?? r.GetValueOrDefault(name))!.IsDirectory;
+            return isDir ? !mask.IsDirectoryExcluded(name) : mask.IsMatch(name);
+        });
+
+        foreach (var name in wanted)
         {
             ct.ThrowIfCancellationRequested();
             l.TryGetValue(name, out var le);
             r.TryGetValue(name, out var re);
             var childRel = rel.Length == 0 ? name : Path.Combine(rel, name);
-            var isDir = (le ?? re)!.IsDirectory;
 
-            if (isDir)
+            if ((le ?? re)!.IsDirectory)
             {
-                if (mask.IsDirectoryExcluded(name))
-                    continue;
-
                 if (le != null && re != null)
                 {
                     if (o.Recursive)
@@ -81,42 +106,55 @@ public static class DirectoryComparer
                 {
                     results.Add(new CompareItem(childRel, true, le, re, le != null ? CompareState.LeftOnly : CompareState.RightOnly));
                 }
-                continue;
             }
-
-            if (!mask.IsMatch(name))
-                continue;
-
-            CompareState state;
-            if (le == null)
-                state = CompareState.RightOnly;
-            else if (re == null)
-                state = CompareState.LeftOnly;
             else
-                state = await CompareFiles(le, re, o, ct).ConfigureAwait(false);
+            {
+                CompareState state;
+                if (le == null)
+                    state = CompareState.RightOnly;
+                else if (re == null)
+                    state = CompareState.LeftOnly;
+                else
+                    state = await CompareFiles(le, re, left, right, o, ct).ConfigureAwait(false);
 
-            results.Add(new CompareItem(childRel, false, le, re, state));
+                results.Add(new CompareItem(childRel, false, le, re, state));
+            }
         }
     }
 
-    static Dictionary<string, FileEntry> List(string path, CompareOptions o)
+    static async Task<Dictionary<string, FileEntry>> List(Side side, string rel, CompareOptions o, CancellationToken ct)
     {
         var dict = new Dictionary<string, FileEntry>(StringComparer.OrdinalIgnoreCase);
-        if (!Directory.Exists(path))
-            return dict;
-
-        var opts = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0 };
-        foreach (var info in new DirectoryInfo(path).EnumerateFileSystemInfos("*", opts))
+        var path = Join(side.Root, rel);
+        if (side.IsLocal)
         {
-            var e = FileEntry.FromInfo(info);
-            if (!o.IncludeHidden && e.IsHidden)
-                continue;
-            dict[e.Name] = e;
+            if (!Directory.Exists(path))
+                return dict;
+
+            var opts = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0 };
+            var entries = new DirectoryInfo(path).EnumerateFileSystemInfos("*", opts)
+                .Select(FileEntry.FromInfo)
+                .Where(e => o.IncludeHidden || !e.IsHidden);
+            foreach (var e in entries)
+                dict[e.Name] = e;
+            return dict;
         }
+
+        IReadOnlyList<FileEntry> listed;
+        try
+        {
+            listed = await side.Vfs!.ListAsync(path, o.IncludeHidden, ct).ConfigureAwait(false);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return dict;
+        }
+        foreach (var e in listed.Where(x => !x.IsParentLink))
+            dict[e.Name] = e;
         return dict;
     }
 
-    static async Task<CompareState> CompareFiles(FileEntry l, FileEntry r, CompareOptions o, CancellationToken ct)
+    static async Task<CompareState> CompareFiles(FileEntry l, FileEntry r, Side left, Side right, CompareOptions o, CancellationToken ct)
     {
         var sameSize = l.Size == r.Size;
         var diff = l.Modified - r.Modified;
@@ -127,7 +165,9 @@ public static class DirectoryComparer
             if (!sameSize)
                 return o.IgnoreDate ? CompareState.Different : TimeState(diff, o);
 
-            var equal = await ContentEqualAsync(l.FullPath, r.FullPath, ct).ConfigureAwait(false);
+            var equal = left.IsLocal && right.IsLocal
+                ? await ContentEqualAsync(l.FullPath, r.FullPath, ct).ConfigureAwait(false)
+                : await StreamsEqualAsync(left.Vfs!, l.FullPath, r.FullPath, ct).ConfigureAwait(false);
             if (equal)
                 return CompareState.Equal;
 
@@ -153,6 +193,20 @@ public static class DirectoryComparer
         await using var fb = new FileStream(b, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, size, true);
         if (fa.Length != fb.Length)
             return false;
+        return await StreamsEqualAsync(fa, fb, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Two files anywhere the panels reach - read side by side, a block at a time.</summary>
+    static async Task<bool> StreamsEqualAsync(VirtualFileSystem vfs, string a, string b, CancellationToken ct)
+    {
+        await using var fa = await vfs.OpenReadAsync(a, ct).ConfigureAwait(false);
+        await using var fb = await vfs.OpenReadAsync(b, ct).ConfigureAwait(false);
+        return await StreamsEqualAsync(fa, fb, ct).ConfigureAwait(false);
+    }
+
+    static async Task<bool> StreamsEqualAsync(Stream fa, Stream fb, CancellationToken ct)
+    {
+        const int size = 64 * 1024;
 
         var ba = new byte[size];
         var bb = new byte[size];

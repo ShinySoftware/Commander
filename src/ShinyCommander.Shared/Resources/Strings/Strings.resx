@@ -3711,4 +3711,769 @@ Try again.</value>
   <data name="Main_CutForPanelsFormat" xml:space="preserve">
     <value>Cut {0} - paste them into a panel here to move them</value>
   </data>
+  <data name="Cmd_GitHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Cmd_GitBranches" xml:space="preserve">
+    <value>Branches</value>
+  </data>
+  <data name="Cmd_GitIncoming" xml:space="preserve">
+    <value>Incoming</value>
+  </data>
+  <data name="Cmd_GitOutgoing" xml:space="preserve">
+    <value>Outgoing</value>
+  </data>
+  <data name="Cmd_GitCompare" xml:space="preserve">
+    <value>Compare</value>
+  </data>
+  <data name="Key_GitHistory" xml:space="preserve">
+    <value>Repository history</value>
+  </data>
+  <data name="History_Title" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="History_TitleFormat" xml:space="preserve">
+    <value>History · {0}</value>
+  </data>
+  <data name="History_ViewHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="History_ViewBranches" xml:space="preserve">
+    <value>Branches</value>
+  </data>
+  <data name="History_Incoming" xml:space="preserve">
+    <value>Incoming</value>
+  </data>
+  <data name="History_IncomingFormat" xml:space="preserve">
+    <value>Incoming ({0})</value>
+  </data>
+  <data name="History_Outgoing" xml:space="preserve">
+    <value>Outgoing</value>
+  </data>
+  <data name="History_OutgoingFormat" xml:space="preserve">
+    <value>Outgoing ({0})</value>
+  </data>
+  <data name="History_Compare" xml:space="preserve">
+    <value>Compare</value>
+  </data>
+  <data name="History_AllBranches" xml:space="preserve">
+    <value>All branches</value>
+  </data>
+  <data name="History_Current" xml:space="preserve">
+    <value>current</value>
+  </data>
+  <data name="History_Gone" xml:space="preserve">
+    <value>upstream gone</value>
+  </data>
+  <data name="History_UpToDate" xml:space="preserve">
+    <value>up to date</value>
+  </data>
+  <data name="History_TracksFormat" xml:space="preserve">
+    <value>tracks {0}, {1}</value>
+  </data>
+  <data name="History_UpstreamGoneFormat" xml:space="preserve">
+    <value>{0} is gone</value>
+  </data>
+  <data name="History_Ahead" xml:space="preserve">
+    <value>Ahead</value>
+  </data>
+  <data name="History_AheadFormat" xml:space="preserve">
+    <value>Only in {0} ({1})</value>
+  </data>
+  <data name="History_Behind" xml:space="preserve">
+    <value>Behind</value>
+  </data>
+  <data name="History_BehindFormat" xml:space="preserve">
+    <value>Only in {0} ({1})</value>
+  </data>
+  <data name="History_CompareSummaryFormat" xml:space="preserve">
+    <value>{0} is {1} commit(s) ahead of and {2} behind {3}</value>
+  </data>
+  <data name="History_SameFormat" xml:space="preserve">
+    <value>{0} and {1} are at the same commit</value>
+  </data>
+  <data name="History_Base" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="History_CompareWith" xml:space="preserve">
+    <value>compared with</value>
+  </data>
+  <data name="History_AllChanges" xml:space="preserve">
+    <value>All changes together</value>
+  </data>
+  <data name="History_AllChangesTitleFormat" xml:space="preserve">
+    <value>All changes: {0} → {1}</value>
+  </data>
+  <data name="History_FilesFormat" xml:space="preserve">
+    <value>{0} file(s) changed in {1} commit(s)</value>
+  </data>
+  <data name="History_MergeOfFormat" xml:space="preserve">
+    <value>Merge of {0}</value>
+  </data>
+  <data name="History_CommittedByFormat" xml:space="preserve">
+    <value>committed by {0}</value>
+  </data>
+  <data name="History_NoCommits" xml:space="preserve">
+    <value>No commits yet</value>
+  </data>
+  <data name="History_NothingIncoming" xml:space="preserve">
+    <value>Nothing incoming - fetch to ask the server what’s new</value>
+  </data>
+  <data name="History_NothingOutgoing" xml:space="preserve">
+    <value>Nothing outgoing - everything here is pushed</value>
+  </data>
+  <data name="History_NothingThatSide" xml:space="preserve">
+    <value>No commits on this side</value>
+  </data>
+  <data name="History_NoUpstream" xml:space="preserve">
+    <value>This branch has no upstream yet - push it to publish it, then its incoming and outgoing commits show here.</value>
+  </data>
+  <data name="History_Fetch" xml:space="preserve">
+    <value>Fetch</value>
+  </data>
+  <data name="History_LoadMore" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="History_ShowHistory" xml:space="preserve">
+    <value>Its history</value>
+  </data>
+  <data name="History_CompareWithHead" xml:space="preserve">
+    <value>Compare with current</value>
+  </data>
+  <data name="History_Switch" xml:space="preserve">
+    <value>Switch to it</value>
+  </data>
+  <data name="History_SaveToOtherPanel" xml:space="preserve">
+    <value>Save this version to other panel</value>
+  </data>
+  <data name="History_ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="History_CopySha" xml:space="preserve">
+    <value>Copy SHA</value>
+  </data>
+  <data name="History_CopiedShaFormat" xml:space="preserve">
+    <value>Copied {0}</value>
+  </data>
+  <data name="History_SavedFormat" xml:space="preserve">
+    <value>Saved {0} to the other panel</value>
+  </data>
+  <data name="History_SaveLocalOnly" xml:space="preserve">
+    <value>The other panel has to show a folder on this computer</value>
+  </data>
+  <data name="History_GoneNow" xml:space="preserve">
+    <value>That folder isn’t in the work tree any more</value>
+  </data>
+  <data name="History_DiffTruncatedFormat" xml:space="preserve">
+    <value>… {0} more line(s) not shown</value>
+  </data>
+  <data name="Cmd_GitChanges" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="Cmd_GitStash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="Cmd_GitUndoCommit" xml:space="preserve">
+    <value>Undo Commit</value>
+  </data>
+  <data name="Cmd_GitSyncMore" xml:space="preserve">
+    <value>More…</value>
+  </data>
+  <data name="Cmd_GitFileHistory" xml:space="preserve">
+    <value>File History</value>
+  </data>
+  <data name="Cmd_GitBlame" xml:space="preserve">
+    <value>Blame</value>
+  </data>
+  <data name="Cmd_GitMerge" xml:space="preserve">
+    <value>Merge…</value>
+  </data>
+  <data name="Cmd_GitCompareFolders" xml:space="preserve">
+    <value>Compare as Folders</value>
+  </data>
+  <data name="Cmd_GitIgnore" xml:space="preserve">
+    <value>Ignore…</value>
+  </data>
+  <data name="Key_GitChanges" xml:space="preserve">
+    <value>Git: staged and unstaged changes, stashes, conflicts</value>
+  </data>
+  <data name="Common_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Diff_SideBySide" xml:space="preserve">
+    <value>Side by side</value>
+  </data>
+  <data name="Diff_IgnoreWhitespace" xml:space="preserve">
+    <value>Ignore whitespace</value>
+  </data>
+  <data name="Diff_StageHunk" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="Diff_UnstageHunk" xml:space="preserve">
+    <value>Unstage</value>
+  </data>
+  <data name="Diff_DiscardHunk" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Changes_Title" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="Changes_TitleFormat" xml:space="preserve">
+    <value>Changes · {0}</value>
+  </data>
+  <data name="Changes_ConflictsFormat" xml:space="preserve">
+    <value>CONFLICTS ({0})</value>
+  </data>
+  <data name="Changes_StagedFormat" xml:space="preserve">
+    <value>STAGED ({0})</value>
+  </data>
+  <data name="Changes_UnstagedFormat" xml:space="preserve">
+    <value>CHANGES ({0})</value>
+  </data>
+  <data name="Changes_StashesFormat" xml:space="preserve">
+    <value>STASHES ({0})</value>
+  </data>
+  <data name="Changes_StageAll" xml:space="preserve">
+    <value>Stage all</value>
+  </data>
+  <data name="Changes_UnstageAll" xml:space="preserve">
+    <value>Unstage all</value>
+  </data>
+  <data name="Changes_Stage" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="Changes_Unstage" xml:space="preserve">
+    <value>Unstage</value>
+  </data>
+  <data name="Changes_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Changes_DiscardAll" xml:space="preserve">
+    <value>Discard all</value>
+  </data>
+  <data name="Changes_DiscardConfirmFormat" xml:space="preserve">
+    <value>Throw away the changes to {0}? It goes back to how it was in the last commit.</value>
+  </data>
+  <data name="Changes_DiscardNewConfirmFormat" xml:space="preserve">
+    <value>Delete {0}? It's new - git has no other copy of it.</value>
+  </data>
+  <data name="Changes_DiscardAllConfirmFormat" xml:space="preserve">
+    <value>Throw away {0} change(s) that aren't staged? New files are deleted. What's staged stays.</value>
+  </data>
+  <data name="Changes_DiscardHunk" xml:space="preserve">
+    <value>Discard this part</value>
+  </data>
+  <data name="Changes_DiscardHunkConfirm" xml:space="preserve">
+    <value>Throw away this part of the file? It goes back to how it was.</value>
+  </data>
+  <data name="Changes_Clean" xml:space="preserve">
+    <value>Nothing changed since the last commit</value>
+  </data>
+  <data name="Changes_PickOne" xml:space="preserve">
+    <value>Pick a file to see what changed</value>
+  </data>
+  <data name="Changes_ConflictMeta" xml:space="preserve">
+    <value>Conflicted - both sides changed it</value>
+  </data>
+  <data name="Changes_StagedMetaFormat" xml:space="preserve">
+    <value>{0} · staged for the next commit</value>
+  </data>
+  <data name="Changes_NoTextChanges" xml:space="preserve">
+    <value>No changes to show (only its mode or a binary file)</value>
+  </data>
+  <data name="Changes_Amend" xml:space="preserve">
+    <value>Amend the last commit</value>
+  </data>
+  <data name="Changes_SignCommit" xml:space="preserve">
+    <value>Sign</value>
+  </data>
+  <data name="Changes_AmendCommit" xml:space="preserve">
+    <value>Amend</value>
+  </data>
+  <data name="Changes_CommitFilesFormat" xml:space="preserve">
+    <value>Commit {0} file(s)</value>
+  </data>
+  <data name="Changes_CommitAll" xml:space="preserve">
+    <value>Commit all</value>
+  </data>
+  <data name="Changes_NeedMessage" xml:space="preserve">
+    <value>Write a message for the commit first</value>
+  </data>
+  <data name="Changes_ResolveFirst" xml:space="preserve">
+    <value>Resolve the conflicts first</value>
+  </data>
+  <data name="Changes_IdentityTitle" xml:space="preserve">
+    <value>Who's committing?</value>
+  </data>
+  <data name="Changes_IdentityName" xml:space="preserve">
+    <value>Git puts your name and email on every commit. Your name:</value>
+  </data>
+  <data name="Changes_IdentityEmail" xml:space="preserve">
+    <value>And your email (it's kept for every repository):</value>
+  </data>
+  <data name="Changes_SigningTitle" xml:space="preserve">
+    <value>Sign commits</value>
+  </data>
+  <data name="Changes_SigningMessage" xml:space="preserve">
+    <value>No signing key is set up yet. Sign with this SSH key (its .pub file):</value>
+  </data>
+  <data name="Changes_UndoCommit" xml:space="preserve">
+    <value>Undo last commit</value>
+  </data>
+  <data name="Changes_UndoCommitConfirmFormat" xml:space="preserve">
+    <value>Undo "{0}"? Its changes come back, staged, so nothing is lost.</value>
+  </data>
+  <data name="Changes_UndoneFormat" xml:space="preserve">
+    <value>Undid "{0}" - its changes are staged</value>
+  </data>
+  <data name="Changes_NoCommitYet" xml:space="preserve">
+    <value>There's no commit yet</value>
+  </data>
+  <data name="Changes_Stash" xml:space="preserve">
+    <value>Stash</value>
+  </data>
+  <data name="Changes_StashMessage" xml:space="preserve">
+    <value>Put the changes aside (new files too) and go back to the last commit. A name for them:</value>
+  </data>
+  <data name="Changes_StashPlaceholder" xml:space="preserve">
+    <value>work in progress</value>
+  </data>
+  <data name="Changes_StashedFormat" xml:space="preserve">
+    <value>Stashed {0} change(s)</value>
+  </data>
+  <data name="Changes_NothingToStash" xml:space="preserve">
+    <value>Nothing to stash - no changes</value>
+  </data>
+  <data name="Changes_PopStash" xml:space="preserve">
+    <value>Restore and remove</value>
+  </data>
+  <data name="Changes_ApplyStash" xml:space="preserve">
+    <value>Restore, keep it</value>
+  </data>
+  <data name="Changes_DropStash" xml:space="preserve">
+    <value>Delete stash</value>
+  </data>
+  <data name="Changes_DropStashConfirmFormat" xml:space="preserve">
+    <value>Delete the stash "{0}"? Its changes are lost.</value>
+  </data>
+  <data name="Changes_KeepMine" xml:space="preserve">
+    <value>Keep mine</value>
+  </data>
+  <data name="Changes_KeepTheirs" xml:space="preserve">
+    <value>Keep theirs</value>
+  </data>
+  <data name="Changes_KeepUpstream" xml:space="preserve">
+    <value>Keep the upstream's</value>
+  </data>
+  <data name="Changes_KeepCommit" xml:space="preserve">
+    <value>Keep the commit's</value>
+  </data>
+  <data name="Changes_CompareSides" xml:space="preserve">
+    <value>Compare the two sides</value>
+  </data>
+  <data name="Changes_MarkResolved" xml:space="preserve">
+    <value>Mark resolved</value>
+  </data>
+  <data name="Changes_SidesFormat" xml:space="preserve">
+    <value>{0} against {1} - both are in the other panel</value>
+  </data>
+  <data name="Changes_OneSideDeleted" xml:space="preserve">
+    <value>One side deleted the file - keep the other side, or mark it resolved</value>
+  </data>
+  <data name="Changes_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Changes_Abort" xml:space="preserve">
+    <value>Abort</value>
+  </data>
+  <data name="Changes_AbortTitleFormat" xml:space="preserve">
+    <value>Abandon the {0}</value>
+  </data>
+  <data name="Changes_AbortConfirm" xml:space="preserve">
+    <value>Go back to how things were before it began? Conflicts you've resolved are lost.</value>
+  </data>
+  <data name="Changes_OperationConflictsFormat" xml:space="preserve">
+    <value>{0} stopped: {1} file(s) conflict. Settle each one, then Continue.</value>
+  </data>
+  <data name="Changes_OperationReadyFormat" xml:space="preserve">
+    <value>{0} in progress - the conflicts are resolved. Continue to finish it.</value>
+  </data>
+  <data name="Changes_OperationDoneFormat" xml:space="preserve">
+    <value>{0} finished</value>
+  </data>
+  <data name="Changes_OpMerge" xml:space="preserve">
+    <value>Merge</value>
+  </data>
+  <data name="Changes_OpRebase" xml:space="preserve">
+    <value>Rebase</value>
+  </data>
+  <data name="Changes_OpCherryPick" xml:space="preserve">
+    <value>Cherry-pick</value>
+  </data>
+  <data name="Changes_OpRevert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="Changes_StoppedOnConflicts" xml:space="preserve">
+    <value>Stopped on conflicts - resolve them here</value>
+  </data>
+  <data name="Changes_FileHistory" xml:space="preserve">
+    <value>File history</value>
+  </data>
+  <data name="Changes_Ignore" xml:space="preserve">
+    <value>Ignore</value>
+  </data>
+  <data name="Changes_IgnoreTitle" xml:space="preserve">
+    <value>Add to .gitignore</value>
+  </data>
+  <data name="Changes_IgnoredFormat" xml:space="preserve">
+    <value>Ignoring {0}</value>
+  </data>
+  <data name="Git_CompareLeft" xml:space="preserve">
+    <value>Compare as folders: the left side</value>
+  </data>
+  <data name="Git_CompareRightFormat" xml:space="preserve">
+    <value>{0} against…</value>
+  </data>
+  <data name="Git_WorkTreeNow" xml:space="preserve">
+    <value>The files now (work tree)</value>
+  </data>
+  <data name="Git_ForcePush" xml:space="preserve">
+    <value>Force push (safely)</value>
+  </data>
+  <data name="Git_ForcePushConfirmFormat" xml:space="preserve">
+    <value>Replace {0} on the server with yours? Commits there that you don't have are lost - unless someone pushed since you last fetched, then it's refused.</value>
+  </data>
+  <data name="Git_ForcePushOk" xml:space="preserve">
+    <value>Force push</value>
+  </data>
+  <data name="Git_PullRebase" xml:space="preserve">
+    <value>Pull, rebasing my commits</value>
+  </data>
+  <data name="Git_PullFastForward" xml:space="preserve">
+    <value>Pull only if it fast-forwards</value>
+  </data>
+  <data name="Git_PushTags" xml:space="preserve">
+    <value>Push tags</value>
+  </data>
+  <data name="Git_PushTagsTitleFormat" xml:space="preserve">
+    <value>Pushing tags of {0}</value>
+  </data>
+  <data name="Git_UpdateSubmodules" xml:space="preserve">
+    <value>Update submodules</value>
+  </data>
+  <data name="Git_SubmodulesTitleFormat" xml:space="preserve">
+    <value>Updating submodules of {0}</value>
+  </data>
+  <data name="Git_LfsPull" xml:space="preserve">
+    <value>Download LFS files</value>
+  </data>
+  <data name="Git_LfsTitleFormat" xml:space="preserve">
+    <value>LFS files of {0}</value>
+  </data>
+  <data name="Git_MergeDetached" xml:space="preserve">
+    <value>You're not on a branch - switch to the one to merge into first.</value>
+  </data>
+  <data name="Git_MergeIntoFormat" xml:space="preserve">
+    <value>Merge into {0}</value>
+  </data>
+  <data name="Git_NoOtherBranches" xml:space="preserve">
+    <value>There's no other branch</value>
+  </data>
+  <data name="Git_PickAFile" xml:space="preserve">
+    <value>Put the cursor on a file in the repository</value>
+  </data>
+  <data name="Git_PickAFileOrFolder" xml:space="preserve">
+    <value>Put the cursor on a file or folder in the repository</value>
+  </data>
+  <data name="Git_UntrackFormat" xml:space="preserve">
+    <value>git already tracks {0}, so ignoring it changes nothing until it's taken out of the repository. Take it out? (It stays on the disk.)</value>
+  </data>
+  <data name="Git_Untrack" xml:space="preserve">
+    <value>Take it out</value>
+  </data>
+  <data name="Git_KeepTracking" xml:space="preserve">
+    <value>Keep tracking it</value>
+  </data>
+  <data name="History_SearchPlaceholder" xml:space="preserve">
+    <value>Search the history</value>
+  </data>
+  <data name="History_SearchMessage" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="History_SearchAuthor" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="History_SearchCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="History_NothingFound" xml:space="preserve">
+    <value>No commits match</value>
+  </data>
+  <data name="History_FileCommits" xml:space="preserve">
+    <value>Commits</value>
+  </data>
+  <data name="History_Blame" xml:space="preserve">
+    <value>Blame</value>
+  </data>
+  <data name="History_AllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="History_OnlyFormat" xml:space="preserve">
+    <value>Only {0}</value>
+  </data>
+  <data name="History_EmptyFile" xml:space="preserve">
+    <value>The file is empty</value>
+  </data>
+  <data name="History_NotCommitted" xml:space="preserve">
+    <value>Not committed yet</value>
+  </data>
+  <data name="History_NotCommittedBody" xml:space="preserve">
+    <value>These lines are only in the files on disk.</value>
+  </data>
+  <data name="History_AsFolders" xml:space="preserve">
+    <value>As folders</value>
+  </data>
+  <data name="History_AsFoldersTip" xml:space="preserve">
+    <value>Both sides as folders, in Sync Dirs</value>
+  </data>
+  <data name="History_More" xml:space="preserve">
+    <value>More…</value>
+  </data>
+  <data name="History_BrowseFiles" xml:space="preserve">
+    <value>Browse files</value>
+  </data>
+  <data name="History_BrowseFilesTip" xml:space="preserve">
+    <value>Every file as it was then, as a folder in the other panel</value>
+  </data>
+  <data name="History_CompareWithNow" xml:space="preserve">
+    <value>Compare with now</value>
+  </data>
+  <data name="History_OpenInOtherPanel" xml:space="preserve">
+    <value>Open in the other panel</value>
+  </data>
+  <data name="History_CherryPickFormat" xml:space="preserve">
+    <value>Cherry-pick onto {0}</value>
+  </data>
+  <data name="History_Revert" xml:space="preserve">
+    <value>Revert (a new commit that undoes it)</value>
+  </data>
+  <data name="History_BranchHere" xml:space="preserve">
+    <value>New branch here…</value>
+  </data>
+  <data name="History_TagHere" xml:space="preserve">
+    <value>Tag here…</value>
+  </data>
+  <data name="History_ResetHereFormat" xml:space="preserve">
+    <value>Reset {0} to here…</value>
+  </data>
+  <data name="History_OpenOnWeb" xml:space="preserve">
+    <value>Open on the web</value>
+  </data>
+  <data name="History_CopyLink" xml:space="preserve">
+    <value>Copy web link</value>
+  </data>
+  <data name="History_CommitActionsFormat" xml:space="preserve">
+    <value>Commit {0}</value>
+  </data>
+  <data name="History_BranchHereTitleFormat" xml:space="preserve">
+    <value>New branch at {0}</value>
+  </data>
+  <data name="History_SwitchToNewFormat" xml:space="preserve">
+    <value>Switch to {0} now?</value>
+  </data>
+  <data name="History_JustCreate" xml:space="preserve">
+    <value>Just create it</value>
+  </data>
+  <data name="History_TagHereTitleFormat" xml:space="preserve">
+    <value>Tag {0}</value>
+  </data>
+  <data name="History_TagName" xml:space="preserve">
+    <value>The tag's name:</value>
+  </data>
+  <data name="History_TagMessage" xml:space="preserve">
+    <value>A message makes it an annotated tag (optional):</value>
+  </data>
+  <data name="History_TagMessagePlaceholder" xml:space="preserve">
+    <value>Release notes…</value>
+  </data>
+  <data name="History_ResetSoft" xml:space="preserve">
+    <value>Soft - keep the changes, staged</value>
+  </data>
+  <data name="History_ResetMixed" xml:space="preserve">
+    <value>Mixed - keep the changes, unstaged</value>
+  </data>
+  <data name="History_ResetHard" xml:space="preserve">
+    <value>Hard - throw the changes away</value>
+  </data>
+  <data name="History_ResetHardConfirmFormat" xml:space="preserve">
+    <value>Move {0} to {1} and throw away every change since, committed or not? This can't be undone here.</value>
+  </data>
+  <data name="History_ResetHardOk" xml:space="preserve">
+    <value>Throw them away</value>
+  </data>
+  <data name="History_NoWebPage" xml:space="preserve">
+    <value>This remote has no web page we know of</value>
+  </data>
+  <data name="History_CopiedLink" xml:space="preserve">
+    <value>Copied the link</value>
+  </data>
+  <data name="History_MergeIntoFormat" xml:space="preserve">
+    <value>Merge {0} into {1}</value>
+  </data>
+  <data name="History_RebaseOntoFormat" xml:space="preserve">
+    <value>Rebase {0} onto {1}</value>
+  </data>
+  <data name="History_CompareAsFoldersWithFormat" xml:space="preserve">
+    <value>Compare as folders with {0}</value>
+  </data>
+  <data name="History_Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="History_RenameBranchFormat" xml:space="preserve">
+    <value>Rename {0}</value>
+  </data>
+  <data name="History_NewWorktree" xml:space="preserve">
+    <value>New work tree…</value>
+  </data>
+  <data name="History_NewWorktreeMessageFormat" xml:space="preserve">
+    <value>Check {0} out in a folder of its own - work on it beside this one. The folder:</value>
+  </data>
+  <data name="History_DeleteBranch" xml:space="preserve">
+    <value>Delete branch</value>
+  </data>
+  <data name="History_DeleteBranchConfirmFormat" xml:space="preserve">
+    <value>Delete the branch {0}?</value>
+  </data>
+  <data name="History_DeleteUnmergedFormat" xml:space="preserve">
+    <value>{0} has commits that aren't merged anywhere - they'd be lost. Delete it anyway?</value>
+  </data>
+  <data name="History_DeleteAnyway" xml:space="preserve">
+    <value>Delete anyway</value>
+  </data>
+  <data name="History_DeleteOnServerFormat" xml:space="preserve">
+    <value>Delete on {0}</value>
+  </data>
+  <data name="History_DeleteRemoteConfirmFormat" xml:space="preserve">
+    <value>Delete {0} on {1}? Everyone who fetches loses it.</value>
+  </data>
+  <data name="History_PushTag" xml:space="preserve">
+    <value>Push tag</value>
+  </data>
+  <data name="History_DeleteTag" xml:space="preserve">
+    <value>Delete tag</value>
+  </data>
+  <data name="History_DeleteTagConfirmFormat" xml:space="preserve">
+    <value>Delete the tag {0}?</value>
+  </data>
+  <data name="History_ThisWorktree" xml:space="preserve">
+    <value>this work tree</value>
+  </data>
+  <data name="History_WorktreeOnFormat" xml:space="preserve">
+    <value>work tree on {0}</value>
+  </data>
+  <data name="History_RemoveWorktree" xml:space="preserve">
+    <value>Remove work tree</value>
+  </data>
+  <data name="History_RemoveWorktreeConfirmFormat" xml:space="preserve">
+    <value>Remove the work tree {0}? Its folder is deleted; its branch stays.</value>
+  </data>
+  <data name="History_SubmoduleNotCheckedOut" xml:space="preserve">
+    <value>not checked out</value>
+  </data>
+  <data name="History_SubmoduleMoved" xml:space="preserve">
+    <value>moved on</value>
+  </data>
+  <data name="History_SubmoduleAtFormat" xml:space="preserve">
+    <value>at {0}</value>
+  </data>
+  <data name="History_UpdateSubmodules" xml:space="preserve">
+    <value>Update submodules</value>
+  </data>
+  <data name="Search_Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Search_SaveSearch" xml:space="preserve">
+    <value>Save search</value>
+  </data>
+  <data name="Search_SaveTitle" xml:space="preserve">
+    <value>Save search</value>
+  </data>
+  <data name="Search_SaveMessage" xml:space="preserve">
+    <value>Keep these settings by name - they run in whatever folder the search opens on:</value>
+  </data>
+  <data name="Search_SavedFormat" xml:space="preserve">
+    <value>Saved "{0}"</value>
+  </data>
+  <data name="Search_NoneSaved" xml:space="preserve">
+    <value>No saved searches yet - Save search keeps one</value>
+  </data>
+  <data name="Search_ForgetOne" xml:space="preserve">
+    <value>Forget one…</value>
+  </data>
+  <data name="Search_ShowInPanel" xml:space="preserve">
+    <value>Show in panel</value>
+  </data>
+  <data name="Search_NothingToShow" xml:space="preserve">
+    <value>Nothing found to show</value>
+  </data>
+  <data name="Search_ResultsTitleFormat" xml:space="preserve">
+    <value>Found: {0}</value>
+  </data>
+  <data name="Rename_Presets" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="Rename_SavePreset" xml:space="preserve">
+    <value>Save these settings…</value>
+  </data>
+  <data name="Rename_ForgetPreset" xml:space="preserve">
+    <value>Forget one…</value>
+  </data>
+  <data name="Rename_PresetName" xml:space="preserve">
+    <value>A name for the masks, search and replace, case and counter:</value>
+  </data>
+  <data name="Rename_PresetSavedFormat" xml:space="preserve">
+    <value>Saved "{0}"</value>
+  </data>
+  <data name="Settings_NavGit" xml:space="preserve">
+    <value>Git</value>
+  </data>
+  <data name="Settings_GitPull" xml:space="preserve">
+    <value>Pull</value>
+  </data>
+  <data name="Settings_GitPullDesc" xml:space="preserve">
+    <value>What Pull does when both sides have new commits</value>
+  </data>
+  <data name="Settings_GitPullMerge" xml:space="preserve">
+    <value>Merge them</value>
+  </data>
+  <data name="Settings_GitPullRebase" xml:space="preserve">
+    <value>Rebase mine on top</value>
+  </data>
+  <data name="Settings_GitPullFastForward" xml:space="preserve">
+    <value>Only fast-forward (stop otherwise)</value>
+  </data>
+  <data name="Settings_GitAutoFetch" xml:space="preserve">
+    <value>Fetch in the background</value>
+  </data>
+  <data name="Settings_GitAutoFetchDesc" xml:space="preserve">
+    <value>The repositories in the panels ask their remotes what's new, so ↓ is current</value>
+  </data>
+  <data name="Settings_GitAutoFetchOff" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="Settings_GitAutoFetch5" xml:space="preserve">
+    <value>Every 5 minutes</value>
+  </data>
+  <data name="Settings_GitAutoFetch15" xml:space="preserve">
+    <value>Every 15 minutes</value>
+  </data>
+  <data name="Settings_GitAutoFetch60" xml:space="preserve">
+    <value>Every hour</value>
+  </data>
+  <data name="Remote_Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="Remote_Found" xml:space="preserve">
+    <value>Search results</value>
+  </data>
 </root>
