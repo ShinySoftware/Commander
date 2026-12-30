@@ -26,7 +26,7 @@ the workflow run number.
 
 ## Required secrets
 
-Set on the `ShinySoftware/Commander` repository (or the org). The Windows and Linux jobs need none.
+Set on the `ShinySoftware/Commander` repository (or the org). The Windows and Linux jobs need only `GLINT_KEY`.
 
 | Secret | What |
 |---|---|
@@ -35,6 +35,7 @@ Set on the `ShinySoftware/Commander` repository (or the org). The Windows and Li
 | `APPLE_MY_IDENTITY_P8_KEY` | An App Store Connect API key (.p8) for `notarytool`, as its PEM text or base64 |
 | `APPLE_MY_IDENTITY_KEY_ID` | That key's ID |
 | `APPLE_MY_IDENTITY_ISSUER_ID` | The issuer ID from App Store Connect → Users and Access → Integrations |
+| `GLINT_KEY` | The Glint project's ingest key, for crash reports and usage. Every platform's build is stamped with it (`-p:GlintKey`); without it the release builds fine and sends nothing. See `src/ShinyCommander.Shared/Services/AppTelemetry.cs` |
 
 ## Moving parts
 
@@ -49,5 +50,8 @@ Set on the `ShinySoftware/Commander` repository (or the org). The Windows and Li
   `libwebkitgtk-6.0-4` / `webkitgtk6.0` to `installers/linux/nfpm.yaml`.
 - **Windows upgrades.** The `AppId` in `installers/windows/ShinyCommander.iss` is how an upgrade finds the copy it
   replaces. Never change it.
+- **Telemetry.** Only a build with `GlintKey` sends anything (Glint, `Services/AppTelemetry.cs`); local builds have no
+  key and hide the two switches in Settings › About. The Glint client is checked in as DLLs (`lib/Glint`), built from
+  the bizsites repository's `src/Glint` in Release: rebuild and copy them to update it.
 - **Debug-only bits.** The DevFlow agent and the UI test hooks are referenced and compiled only in Debug, so none of
   them ship.
