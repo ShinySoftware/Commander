@@ -9,8 +9,9 @@ namespace ShinyCommander.Services;
 /// </summary>
 /// <remarks>
 /// Prereleases count. A release is only offered when it carries this head's download (see
-/// <see cref="IAppUpdater.AssetName"/>), so a release still being built isn't. Without an
-/// <see cref="IAppUpdater"/> (Windows, Linux) nothing is ever checked.
+/// <see cref="IAppUpdater.AssetName"/>), so a release still being built isn't. macOS installs it in place; Windows and
+/// Linux get the same window, whose button opens their download instead (<see cref="IAppUpdater.InstallsInPlace"/>).
+/// Without an <see cref="IAppUpdater"/> (phones and tablets) nothing is ever checked.
 /// </remarks>
 [Singleton]
 public sealed class UpdateService
@@ -41,6 +42,9 @@ public sealed class UpdateService
     }
 
     public bool IsSupported => this.updater != null;
+
+    /// <summary>Install puts the release in place and restarts; otherwise it opens the download in the browser.</summary>
+    public bool InstallsInPlace => this.updater?.InstallsInPlace == true;
 
     /// <summary>Opens the release notes and Install in their window. Set by the app, which owns the windows.</summary>
     public Action<AppRelease>? ShowRelease { get; set; }

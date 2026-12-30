@@ -30,6 +30,8 @@ sealed class MacAppUpdater : IAppUpdater
 
     public string AssetName(string version) => $"ShinyCommander-{version}-macos-arm64.zip";
 
+    public bool InstallsInPlace => true;
+
     public async Task InstallAsync(AppRelease release, IProgress<double> progress, CancellationToken cancellationToken)
     {
         var bundle = NSBundle.MainBundle.BundlePath;

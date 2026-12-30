@@ -12,7 +12,7 @@ public partial class SettingsPage : ContentPage
     {
         this.InitializeComponent();
 
-        // only macOS installs its own updates - elsewhere there is nothing to check with
+        // phones and tablets are updated by their stores - there is nothing to check with
         if (IPlatformApplication.Current?.Services.GetService<UpdateService>() is not { IsSupported: true })
             this.AboutSection.Cells.Remove(this.UpdateCell);
 

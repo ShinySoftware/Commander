@@ -5,7 +5,8 @@ name: Release
 # on its own runner; the last job checksums everything and publishes it as one release.
 #
 # The macOS asset's name, ShinyCommander-<version>-macos-arm64.zip, is what installed copies look for to update
-# themselves (MacAppUpdater.AssetName): never rename it. Windows and Linux have no updater, so theirs are free.
+# themselves (MacAppUpdater.AssetName): never rename it. Nor the Windows installers' or the Linux packages': installed
+# copies find their download by them too (WindowsReleaseDownload.AssetName, LinuxReleaseDownload.AssetName).
 on:
   push:
     tags: [ 'v*' ]

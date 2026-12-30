@@ -1053,6 +1053,9 @@ Quitter les arrête en cours de route et met fin à tous les partages. Ce qui a 
   <data name="Settings_InstallUpdate" xml:space="preserve">
     <value>Installer {0}…</value>
   </data>
+  <data name="Settings_DownloadUpdate" xml:space="preserve">
+    <value>Télécharger {0}…</value>
+  </data>
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Rechercher les mises à jour</value>
   </data>
@@ -1437,6 +1440,9 @@ Quitter les arrête en cours de route et met fin à tous les partages. Ce qui a 
   </data>
   <data name="Update_InstallAndRestart" xml:space="preserve">
     <value>Installer et redémarrer</value>
+  </data>
+  <data name="Update_Download" xml:space="preserve">
+    <value>Télécharger</value>
   </data>
   <data name="Update_Downloading" xml:space="preserve">
     <value>Téléchargement…</value>

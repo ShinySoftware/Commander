@@ -170,9 +170,11 @@ public partial class SettingsViewModel(AppSettings settings, KeepAwakeService ke
     [ObservableProperty]
     public partial string UpdateStatus { get; set; } = updates.Available is { } release ? L.Settings_UpdateAvailableFormat(release.DisplayVersion) : String.Empty;
 
-    public string UpdateButtonText => updates.Available is { } release ? L.Settings_InstallUpdateFormat(release.DisplayVersion) : L.Settings_CheckForUpdates;
+    public string UpdateButtonText => updates.Available is not { } release
+        ? L.Settings_CheckForUpdates
+        : updates.InstallsInPlace ? L.Settings_InstallUpdateFormat(release.DisplayVersion) : L.Settings_DownloadUpdateFormat(release.DisplayVersion);
 
-    /// <summary>Checks GitHub - or, once a newer release is known, opens its notes with Install.</summary>
+    /// <summary>Checks GitHub - or, once a newer release is known, opens its notes with Install (or Download).</summary>
     [RelayCommand]
     async Task Update()
     {

@@ -10,8 +10,14 @@ namespace ShinyCommander.Views;
 /// and from Settings.
 /// </summary>
 /// <remarks>
+/// <para>
+/// Where the app can't install its own updates (Windows, Linux) the button is Download: it opens the release's
+/// installer in the browser and closes the window.
+/// </para>
+/// <para>
 /// "Don't show again" skips this release only, and takes effect however the window closes (Later, Install failing,
 /// the close button).
+/// </para>
 /// </remarks>
 public partial class UpdatePage : ContentPage
 {
@@ -35,6 +41,8 @@ public partial class UpdatePage : ContentPage
         this.NewVersionLabel.Text = release.DisplayVersion;
         this.YouHaveLabel.Text = L.Update_YouHaveFormat(updates.CurrentVersion);
         this.ReleasedLabel.Text = L.Update_ReleasedFormat(release.PublishedAt.LocalDateTime.ToString("D"));
+        if (!updates.InstallsInPlace)
+            this.InstallButton.Text = L.Update_Download;
 
         var missed = release.Missed.Count > 0
             ? release.Missed
@@ -109,6 +117,12 @@ public partial class UpdatePage : ContentPage
 
     async void OnInstallClicked(object? sender, EventArgs e)
     {
+        if (!this.updates.InstallsInPlace)
+        {
+            await this.DownloadAsync();
+            return;
+        }
+
         this.InstallButton.IsEnabled = this.LaterButton.IsEnabled = false;
         this.FooterRow.Height = new GridLength(InstallingFooterHeight);
         this.Progress.Value = 0;
@@ -132,6 +146,23 @@ public partial class UpdatePage : ContentPage
             this.Status.TextColor = Colors.IndianRed;
             this.Status.Text = L.Update_InstallFailedFormat(ex.Message);
             this.InstallButton.IsEnabled = this.LaterButton.IsEnabled = true;
+        }
+    }
+
+    /// <summary>Opens the installer in the browser and closes; the user runs it from there.</summary>
+    async Task DownloadAsync()
+    {
+        try
+        {
+            await this.updates.InstallAsync(new Progress<double>());
+            this.Close();
+        }
+        catch (Exception ex)
+        {
+            this.Status.TextColor = Colors.IndianRed;
+            this.Status.Text = L.Update_InstallFailedFormat(ex.Message);
+            this.FooterRow.Height = new GridLength(InstallingFooterHeight);
+            this.Status.IsVisible = true;
         }
     }
 

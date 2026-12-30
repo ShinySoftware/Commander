@@ -1053,6 +1053,9 @@ Salir las detiene a medias y termina todas las carpetas compartidas. Lo que ya s
   <data name="Settings_InstallUpdate" xml:space="preserve">
     <value>Instalar {0}…</value>
   </data>
+  <data name="Settings_DownloadUpdate" xml:space="preserve">
+    <value>Descargar {0}…</value>
+  </data>
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Buscar actualizaciones</value>
   </data>
@@ -1437,6 +1440,9 @@ Salir las detiene a medias y termina todas las carpetas compartidas. Lo que ya s
   </data>
   <data name="Update_InstallAndRestart" xml:space="preserve">
     <value>Instalar y reiniciar</value>
+  </data>
+  <data name="Update_Download" xml:space="preserve">
+    <value>Descargar</value>
   </data>
   <data name="Update_Downloading" xml:space="preserve">
     <value>Descargando…</value>

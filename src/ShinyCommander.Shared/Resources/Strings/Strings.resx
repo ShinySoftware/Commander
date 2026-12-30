@@ -1080,6 +1080,10 @@ Quitting stops them part-way and ends every shared folder. What's already been c
     <value>Install {0}…</value>
     <comment>{0} = version number</comment>
   </data>
+  <data name="Settings_DownloadUpdate" xml:space="preserve">
+    <value>Download {0}…</value>
+    <comment>{0} = version number</comment>
+  </data>
   <data name="Settings_CheckForUpdates" xml:space="preserve">
     <value>Check for updates</value>
   </data>
@@ -1558,6 +1562,9 @@ Quitting stops them part-way and ends every shared folder. What's already been c
   </data>
   <data name="Update_InstallAndRestart" xml:space="preserve">
     <value>Install and Restart</value>
+  </data>
+  <data name="Update_Download" xml:space="preserve">
+    <value>Download</value>
   </data>
   <data name="Update_Downloading" xml:space="preserve">
     <value>Downloading…</value>

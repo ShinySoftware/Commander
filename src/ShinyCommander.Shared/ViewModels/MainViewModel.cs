@@ -2205,7 +2205,7 @@ public partial class MainViewModel : ObservableObject,
 
     /// <summary>
     /// Asks GitHub now: a newer release opens its window, otherwise a toast says it's up to date or couldn't be
-    /// reached. Off where the app can't install its own updates (only macOS can).
+    /// reached. Off where there's nothing to check with (phones and tablets, which their stores update).
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
     async Task CheckForUpdates()
